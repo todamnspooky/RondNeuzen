@@ -224,26 +224,42 @@
       return shuffled;
     }
 
+    const ANSWER_MIN = 1;
+    const ANSWER_MAX = 100;
+
     function generateChoices(target, config) {
       const margin = Math.max(Math.ceil(target * config.marginFactor), 1);
-      let min = Math.max(0, target - margin);
-      let max = target + margin;
+      let min = Math.max(ANSWER_MIN, Math.min(target - margin, target - config.neededFakes));
+      let max = Math.min(ANSWER_MAX, Math.max(target + margin, target + config.neededFakes));
 
       if ((max - min) < config.minPoolSize) {
-        min = 0;
-        max = Math.max(max, min + config.minPoolSize);
-      }
-
-      const pool = [];
-      for (let num = min; num <= max; num += 1) {
-        if (num !== target) {
-          pool.push(num);
+        if (max === ANSWER_MAX) {
+          min = Math.max(ANSWER_MIN, Math.min(min, max - config.minPoolSize));
+        } else {
+          min = ANSWER_MIN;
+          max = Math.min(ANSWER_MAX, Math.max(max, min + config.minPoolSize));
         }
       }
 
-      const shuffledPool = shuffle(pool);
-      const fakeAnswers = shuffledPool.slice(0, config.neededFakes);
-      return shuffle([target, ...fakeAnswers]);
+      const lowerPool = [];
+      const upperPool = [];
+      for (let num = min; num <= max; num += 1) {
+        if (num < target) {
+          lowerPool.push(num);
+        } else if (num > target) {
+          upperPool.push(num);
+        }
+      }
+
+      const minBelow = Math.max(0, config.neededFakes - upperPool.length);
+      const maxBelow = Math.min(config.neededFakes, lowerPool.length);
+      const countBelow = minBelow + Math.floor(Math.random() * (maxBelow - minBelow + 1));
+      const countAbove = config.neededFakes - countBelow;
+
+      const fakesBelow = shuffle(lowerPool).slice(0, countBelow);
+      const fakesAbove = shuffle(upperPool).slice(0, countAbove);
+
+      return shuffle([target, ...fakesBelow, ...fakesAbove]);
     }
 
     function getSessionLabel(mode, level) {
@@ -312,6 +328,9 @@
         const [a, b] = currentSum.text.split(' = ')[0].split(' + ');
         const [first, second] = shuffle([a, b]);
         question = `${first} + ${second} = ?`;
+      } else if (currentSum.text.includes(' × ')) {
+        const [a, b] = currentSum.text.split(' = ')[0].split(' × ');
+        question = `${b} × ${a} = ?`;
       }
 
       questionText.textContent = question;
