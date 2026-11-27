@@ -770,7 +770,7 @@ h1 {
   height: 56px;
   padding: 0;
   color: var(--deep-blue);
-  font-family: 'OpenDyslexic', Arial, sans-serif;
+  font-family: Arial, sans-serif;
   font-size: 1.8rem;
   font-weight: 700;
   place-items: center;
@@ -861,7 +861,7 @@ h1 {
   height: 52px;
   padding: 0;
   color: var(--deep-blue);
-  font-family: 'OpenDyslexic', Arial, sans-serif;
+  font-family: Arial, sans-serif;
   font-size: 1.5rem;
   font-weight: 700;
   cursor: pointer;
@@ -898,7 +898,7 @@ h1 {
   margin: 0;
   display: grid;
   place-items: center;
-  font-family: 'OpenDyslexic', Arial, sans-serif;
+  font-family: Arial, sans-serif;
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--deep-blue);
