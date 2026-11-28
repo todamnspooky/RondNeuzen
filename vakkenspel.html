@@ -77,9 +77,9 @@
       <div class="setup-group">
         <p class="setup-label">Kies het niveau</p>
         <div class="vakkenspel-level-options" aria-label="Kies het niveau">
-          <button type="button" data-difficulty="easy">Makkelijk (4×4)</button>
-          <button type="button" data-difficulty="medium">Gemiddeld (6×6)</button>
-          <button type="button" data-difficulty="hard">Moeilijk (8×8)</button>
+          <button type="button" data-difficulty="easy">Makkelijk</button>
+          <button type="button" data-difficulty="medium">Gemiddeld</button>
+          <button type="button" data-difficulty="hard">Moeilijk</button>
         </div>
       </div>
 
@@ -140,7 +140,7 @@
           <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
 
           <div class="vakkenspel-footer-links">
-            <button type="button" class="back-link" id="back-to-setup">Opnieuw kiezen</button>
+            <button type="button" class="back-link" id="back-to-setup">Terug naar menu</button>
           </div>
         </div>
       </div>
@@ -223,9 +223,9 @@
     });
 
     const DIFFICULTY_INFO = Object.freeze({
-      easy: Object.freeze({ label: 'Makkelijk (4×4)', size: 4 }),
-      medium: Object.freeze({ label: 'Gemiddeld (6×6)', size: 6 }),
-      hard: Object.freeze({ label: 'Moeilijk (8×8)', size: 8 })
+      easy: Object.freeze({ label: 'Makkelijk', size: 4 }),
+      medium: Object.freeze({ label: 'Gemiddeld', size: 6 }),
+      hard: Object.freeze({ label: 'Moeilijk', size: 6 })
     });
 
     const COMMAND_META = Object.freeze({
@@ -290,6 +290,8 @@
     let selectedDifficulty = 'easy';
     let activeLevels = [];
     let currentLevelIndex = 0;
+    let totalSessionCoinsCollected = 0;
+    let totalSessionCoinsAvailable = 0;
 
     let boardSize = 4;
     let startPos = { row: 0, col: 0, dir: 'up' };
@@ -728,6 +730,8 @@
       }
 
       currentLevelIndex = 0;
+      totalSessionCoinsCollected = 0;
+      totalSessionCoinsAvailable = 0;
 
       answerProgress.forEach((item, index) => {
         item.textContent = '○';
@@ -873,6 +877,9 @@
         isRunning = false;
         trophy.hidden = false;
 
+        totalSessionCoinsCollected += collectedCoinsSet.size;
+        totalSessionCoinsAvailable += initialCoinsSet.size;
+
         const hasNextLevel = currentLevelIndex + 1 < activeLevels.length;
         const hasCoins = initialCoinsSet.size > 0;
 
@@ -886,8 +893,8 @@
           changeSetupButton.hidden = true;
         } else {
           resultTitle.textContent = 'Gefeliciteerd!';
-          resultText.textContent = hasCoins
-            ? `Alle levels gehaald! 🪙 ${collectedCoinsSet.size} van de ${initialCoinsSet.size} muntjes!`
+          resultText.textContent = totalSessionCoinsAvailable > 0
+            ? `Je hebt ${totalSessionCoinsCollected} van de ${totalSessionCoinsAvailable} muntjes in totaal gehaald!`
             : 'Je hebt alle levels gehaald!';
           nextLevelButton.hidden = true;
           restartButton.hidden = false;
@@ -1083,6 +1090,51 @@
     });
 
     updateThemePreview();
+
+    if (new URLSearchParams(window.location.search).get('editorTest') === '1') {
+      try {
+        const raw = localStorage.getItem('vakkenspel_editor_test');
+        if (raw) {
+          const testLevel = JSON.parse(raw);
+          selectedDifficulty = testLevel.difficulty || 'easy';
+          activeLevels = [testLevel];
+          currentLevelIndex = 0;
+      totalSessionCoinsCollected = 0;
+      totalSessionCoinsAvailable = 0;
+
+          backToSetupButton.textContent = 'Terug naar editor';
+          backToSetupButton.addEventListener('click', (event) => {
+            event.stopImmediatePropagation();
+            window.close();
+            window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
+          }, true);
+
+          answerProgress.forEach((item, index) => {
+            item.textContent = '○';
+            item.className = '';
+            item.setAttribute('aria-label', `Ronde ${index + 1}`);
+          });
+
+          const isTank = selectedControlMode === 'tank';
+          tankControls.hidden = !isTank;
+          dirControls.hidden = isTank;
+
+          const isHard = selectedDifficulty === 'hard';
+          btnTest.hidden = isHard;
+          btnTest.parentElement.classList.toggle('no-test', isHard);
+
+          controlSelection.hidden = true;
+          vakkenspelSetup.hidden = true;
+          gameSession.hidden = false;
+          workspace.hidden = false;
+          result.hidden = true;
+
+          loadLevel(testLevel);
+        }
+      } catch (err) {
+        // Negeer ongeldige testdata en start normaal
+      }
+    }
   </script>
 </body>
 </html>

@@ -5,14 +5,29 @@ const levelBank = Object.freeze([
     startDir: 'up',
     grid: Object.freeze([
       '...G',
-      '.C..',
       '....',
-      'S.C.'
+      '....',
+      'S..C'
     ]),
     walls: Object.freeze([
-      '3,0-T',
+      '0,0-R',
+      '0,0-B',
+      '0,1-R',
+      '0,1-B',
+      '0,2-R',
+      '0,2-B',
+      '1,0-R',
+      '1,0-B',
+      '1,1-R',
+      '1,1-B',
+      '1,2-R',
       '1,2-B',
-      '0,2-R'
+      '2,0-R',
+      '2,0-B',
+      '2,1-R',
+      '2,1-B',
+      '2,2-R',
+      '2,2-B'
     ])
   }),
   Object.freeze({
@@ -20,15 +35,25 @@ const levelBank = Object.freeze([
     difficulty: 'easy',
     startDir: 'up',
     grid: Object.freeze([
-      'G...',
+      '.C.G',
       '....',
-      '....',
-      '...S'
+      '.C..',
+      'S...'
     ]),
     walls: Object.freeze([
-      '2,3-T',
+      '0,0-R',
+      '0,0-B',
+      '0,2-B',
+      '1,0-R',
+      '1,0-B',
       '1,1-R',
-      '1,1-B'
+      '1,2-R',
+      '1,2-B',
+      '2,0-R',
+      '2,0-B',
+      '2,1-R',
+      '2,2-R',
+      '2,2-B'
     ])
   }),
   Object.freeze({
@@ -37,23 +62,25 @@ const levelBank = Object.freeze([
     startDir: 'up',
     grid: Object.freeze([
       '...G',
-      '....',
-      '....',
-      'S...'
+      '...C',
+      '.C..',
+      'S..C'
     ]),
     walls: Object.freeze([
+      '0,0-R',
+      '0,0-B',
+      '0,1-R',
+      '0,1-B',
+      '0,2-R',
       '0,2-B',
-      '0,3-B',
-      '1,1-R',
-      '1,2-R',
+      '1,0-R',
+      '1,0-B',
       '1,2-B',
-      '1,3-B',
+      '2,0-R',
+      '2,0-B',
       '2,1-R',
       '2,2-R',
-      '2,2-B',
-      '2,3-B',
-      '3,1-R',
-      '3,2-R'
+      '2,2-B'
     ])
   }),
   Object.freeze({
@@ -62,16 +89,200 @@ const levelBank = Object.freeze([
     startDir: 'up',
     grid: Object.freeze([
       '...G',
-      '....',
-      '....',
+      '..C.',
+      '.C..',
       'S...'
     ]),
     walls: Object.freeze([
+      '0,0-R',
+      '0,0-B',
+      '0,1-R',
+      '0,1-B',
       '0,3-B',
+      '1,0-R',
+      '1,0-B',
+      '1,1-R',
+      '1,1-B',
       '1,2-R',
       '1,3-B',
+      '2,1-B',
       '2,2-R',
-      '2,3-B'
+      '2,2-B',
+      '2,3-B',
+      '3,0-R',
+      '3,1-R',
+      '3,2-R'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-5',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      'C..C',
+      '....',
+      '...S',
+      'G...'
+    ]),
+    walls: Object.freeze([
+      '0,1-B',
+      '0,2-B',
+      '1,0-R',
+      '1,1-R',
+      '1,1-B',
+      '1,2-R',
+      '1,2-B',
+      '2,1-B',
+      '2,2-B',
+      '2,3-B',
+      '3,0-R',
+      '3,1-R',
+      '3,2-R'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-6',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      'G...',
+      '.C..',
+      '....',
+      'SC.C'
+    ]),
+    walls: Object.freeze([
+      '0,0-B',
+      '0,1-R',
+      '0,2-R',
+      '0,2-B',
+      '0,3-B',
+      '1,0-R',
+      '1,0-B',
+      '1,2-B',
+      '2,0-R',
+      '2,0-B',
+      '2,1-R',
+      '2,2-R',
+      '2,2-B'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-7',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      '...G',
+      '.C..',
+      'C...',
+      '.S..'
+    ]),
+    walls: Object.freeze([
+      '0,0-R',
+      '0,0-B',
+      '0,1-R',
+      '0,1-B',
+      '0,2-R',
+      '0,2-B',
+      '1,1-B',
+      '1,2-B',
+      '1,3-B',
+      '2,0-R',
+      '2,1-R',
+      '2,1-B',
+      '2,2-R',
+      '2,2-B',
+      '2,3-B',
+      '3,1-R',
+      '3,2-R'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-8',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      '.C.C',
+      'C...',
+      '.G..',
+      '...S'
+    ]),
+    walls: Object.freeze([
+      '0,1-B',
+      '0,2-B',
+      '1,0-R',
+      '1,1-R',
+      '1,1-B',
+      '1,2-R',
+      '1,2-B',
+      '2,0-B',
+      '2,1-R',
+      '2,1-B',
+      '2,2-R',
+      '2,2-B',
+      '3,0-R',
+      '3,1-R',
+      '3,2-R'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-9',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      '....',
+      'G.C.',
+      'S.C.',
+      '....'
+    ]),
+    walls: Object.freeze([
+      '0,0-R',
+      '0,0-B',
+      '0,1-R',
+      '0,1-B',
+      '0,2-R',
+      '0,2-B',
+      '0,3-B',
+      '1,0-B',
+      '1,1-B',
+      '1,2-B',
+      '2,0-B',
+      '2,1-B',
+      '2,2-B',
+      '2,3-B',
+      '3,0-R',
+      '3,1-R',
+      '3,2-R'
+    ])
+  }),
+  Object.freeze({
+    id: 'makkelijk-10',
+    difficulty: 'easy',
+    startDir: 'up',
+    grid: Object.freeze([
+      'G...',
+      '.C.C',
+      '....',
+      '...S'
+    ]),
+    walls: Object.freeze([
+      '0,0-B',
+      '0,1-R',
+      '0,2-R',
+      '0,2-B',
+      '0,3-B',
+      '1,0-R',
+      '1,0-B',
+      '1,1-B',
+      '1,2-B',
+      '2,0-R',
+      '2,0-B',
+      '2,1-R',
+      '2,1-B',
+      '2,2-R',
+      '2,2-B',
+      '3,0-R',
+      '3,1-R',
+      '3,2-R'
     ])
   }),
   Object.freeze({
@@ -128,17 +339,15 @@ const levelBank = Object.freeze([
     difficulty: 'hard',
     startDir: 'up',
     grid: Object.freeze([
-      '.......G',
-      '........',
-      '........',
-      '......EE',
-      '......EE',
-      '......EE',
-      '........',
-      'S.......'
+      '.....G',
+      '......',
+      '...EE.',
+      '...EE.',
+      '......',
+      'S.....'
     ]),
     walls: Object.freeze([
-      '5,7-B'
+      '4,5-B'
     ])
   }),
   Object.freeze({
@@ -146,14 +355,12 @@ const levelBank = Object.freeze([
     difficulty: 'hard',
     startDir: 'up',
     grid: Object.freeze([
-      'EE.....G',
-      'EE......',
-      'EE......',
-      '........',
-      '........',
-      '........',
-      '........',
-      'S.......'
+      'EE...G',
+      'EE....',
+      '......',
+      '......',
+      '......',
+      'S.....'
     ]),
     walls: Object.freeze([])
   })
