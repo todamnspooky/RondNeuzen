@@ -41,6 +41,7 @@
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
   color: var(--deep-blue);
@@ -218,7 +219,8 @@ body {
 .hero {
   display: grid;
   min-height: 100vh;
-  padding: 12vh 8vw;
+  min-height: 100dvh;
+  padding: clamp(24px, 8vh, 100px) 8vw;
   align-content: center;
   justify-items: center;
   text-align: center;
@@ -264,15 +266,20 @@ h1 {
 .contact-page {
   width: min(100% - 48px, 620px);
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 12vh 0 64px;
+  padding: clamp(32px, 8vh, 88px) 0 clamp(24px, 4vh, 48px);
 }
 
 .games-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: min(100% - 48px, 700px);
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 12vh 0 64px;
+  padding: clamp(24px, 5vh, 64px) 0 clamp(20px, 4vh, 40px);
   text-align: center;
 }
 
@@ -311,17 +318,28 @@ h1 {
 
 .math-game,
 .memory-game,
-.animal-game {
+.animal-game,
+.vakkenspel-game {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   width: min(100% - 48px, 620px);
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 12vh 0 64px;
+  padding: clamp(16px, 3.5vh, 44px) 0 clamp(12px, 2.5vh, 24px);
   text-align: center;
 }
 
-.math-game {
-  display: flex;
-  flex-direction: column;
+.vakkenspel-game {
+  width: min(100% - 48px, 920px);
+}
+
+.vakkenspel-game #control-selection,
+.vakkenspel-game #vakkenspel-setup {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
 }
 
 .math-game .game-session {
@@ -336,7 +354,7 @@ h1 {
 .animal-selection,
 .memory-setup,
 .math-setup {
-  padding-top: 12vh;
+  padding-top: 0;
 }
 
 .table-selection h1,
@@ -717,10 +735,10 @@ h1 {
 
 .animal-photo-card {
   width: 100%;
-  max-width: 240px;
+  max-width: min(240px, 26dvh);
   aspect-ratio: 3 / 4;
   height: auto;
-  margin: 0 auto 20px;
+  margin: 0 auto 16px;
   overflow: hidden;
   background: var(--soft-white);
   border: 4px solid var(--soft-white);
@@ -1192,23 +1210,23 @@ h1 {
 
 .memory-board.cols-3 {
   grid-template-columns: repeat(3, 1fr);
-  max-width: min(100%, 430px, 66vh);
+  max-width: min(100%, 430px, 60dvh);
 }
 
 .memory-board.cols-4.rows-3 {
   grid-template-columns: repeat(4, 1fr);
-  max-width: min(100%, 480px, 58vh);
+  max-width: min(100%, 480px, 56dvh);
 }
 
 .memory-board.cols-4.rows-4 {
   grid-template-columns: repeat(4, 1fr);
-  max-width: min(100%, 410px, 45vh);
+  max-width: min(100%, 410px, 44dvh);
   gap: 10px;
 }
 
 .memory-board.cols-5 {
   grid-template-columns: repeat(5, 1fr);
-  max-width: min(100%, 520px, 56vh);
+  max-width: min(100%, 520px, 54dvh);
   gap: 10px;
 }
 
@@ -1300,6 +1318,646 @@ h1 {
   box-shadow: 0 0 0 3px var(--error-light), 0 6px 16px rgba(22, 67, 84, 0.12);
 }
 
+/* ============================================================================
+   VAKKENSPEL
+   ============================================================================ */
+.control-sub {
+  font-size: 0.9rem;
+  font-weight: 400;
+  opacity: 0.88;
+}
+
+.vakkenspel-animal-options button {
+  gap: 6px;
+  padding: 12px 8px;
+  color: var(--deep-blue);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.vakkenspel-animal-options button img {
+  width: 52px;
+  height: 52px;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.vakkenspel-animal-options button.selected {
+  color: var(--soft-white);
+}
+
+.theme-preview {
+  margin: 12px 0 0;
+  color: var(--secondary-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.vakkenspel-level-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.vakkenspel-level-options button {
+  padding: 18px 12px;
+  color: var(--soft-white);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--deep-blue);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(22, 67, 84, 0.08);
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.vakkenspel-level-options button:active {
+  background: #245e70;
+  transform: translateY(-2px) scale(1.06);
+}
+
+.vakkenspel-session .eyebrow {
+  margin-bottom: 16px;
+}
+
+.vakkenspel-session .game-result {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  background: rgba(207, 234, 243, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.vakkenspel-session .game-result-card {
+  width: min(100%, 460px);
+  padding: 36px 28px;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(22, 67, 84, 0.22);
+}
+
+.vakkenspel-session .game-actions {
+  justify-content: center;
+}
+
+.vakkenspel-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 256px;
+  align-items: end;
+  gap: 20px;
+  margin: 0 auto;
+}
+
+.vakkenspel-stage {
+  position: relative;
+  width: min(100%, 480px, calc(100dvh - 155px));
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--soft-white);
+  border: 4px solid var(--deep-blue);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(22, 67, 84, 0.14);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.vakkenspel-progress {
+  margin-top: 16px;
+}
+
+.vakkenspel-stage.matched {
+  border-color: var(--success-color);
+  box-shadow: 0 0 0 4px var(--success-light), 0 10px 26px rgba(22, 67, 84, 0.14);
+}
+
+.vakkenspel-stage.shake {
+  animation: shake 320ms ease;
+}
+
+.vakkenspel-board {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+.vakkenspel-board.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.vakkenspel-board.grid-6 {
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+
+.vakkenspel-board.grid-8 {
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+}
+
+.vakkenspel-cell {
+  --wt: 0px 0px 0px transparent;
+  --wr: 0px 0px 0px transparent;
+  --wb: 0px 0px 0px transparent;
+  --wl: 0px 0px 0px transparent;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid rgba(22, 67, 84, 0.14);
+  border-bottom: 1px solid rgba(22, 67, 84, 0.14);
+  box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
+  user-select: none;
+}
+
+.vakkenspel-cell.wall-top {
+  --wt: 0 4px 0 0 var(--deep-blue);
+}
+
+.vakkenspel-cell.wall-right {
+  --wr: -4px 0 0 0 var(--deep-blue);
+}
+
+.vakkenspel-cell.wall-bottom {
+  --wb: 0 -4px 0 0 var(--deep-blue);
+}
+
+.vakkenspel-cell.wall-left {
+  --wl: 4px 0 0 0 var(--deep-blue);
+}
+
+.vakkenspel-cell.door-top:not(.door-unlocked) {
+  --wt: 0 4px 0 0 #8c5a2b;
+}
+
+.vakkenspel-cell.door-right:not(.door-unlocked) {
+  --wr: -4px 0 0 0 #8c5a2b;
+}
+
+.vakkenspel-cell.door-bottom:not(.door-unlocked) {
+  --wb: 0 -4px 0 0 #8c5a2b;
+}
+
+.vakkenspel-cell.door-left:not(.door-unlocked) {
+  --wl: 4px 0 0 0 #8c5a2b;
+}
+
+.door-lock-badge {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 1.35rem;
+  line-height: 1;
+  background: var(--soft-white);
+  border: 2px solid #8c5a2b;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(22, 67, 84, 0.2);
+  pointer-events: none;
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.vakkenspel-board.grid-8 .door-lock-badge {
+  width: 30px;
+  height: 30px;
+  font-size: 1.05rem;
+}
+
+.door-lock-right {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.door-lock-bottom {
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+}
+
+.door-lock-badge.door-open {
+  opacity: 0;
+  transform: translate(50%, -50%) scale(0.5);
+}
+
+.door-lock-bottom.door-open {
+  transform: translate(-50%, 50%) scale(0.5);
+}
+
+.cell-coin-icon,
+.cell-key-icon {
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.cell-coin-icon.collected,
+.cell-key-icon.collected {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.vakkenspel-cell.cell-start {
+  background: rgba(207, 234, 243, 0.45);
+}
+
+.vakkenspel-cell.cell-goal {
+  background: var(--success-light);
+}
+
+.vakkenspel-cell.cell-enemy {
+  background: var(--error-light);
+}
+
+.vakkenspel-cell.cell-filled {
+  background: var(--deep-blue);
+}
+
+.vakkenspel-board.grid-4 .cell-icon {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+}
+
+.vakkenspel-board.grid-6 .cell-icon {
+  font-size: clamp(1.4rem, 3.2vw, 2.1rem);
+}
+
+.vakkenspel-board.grid-8 .cell-icon {
+  font-size: clamp(1.1rem, 2.4vw, 1.65rem);
+}
+
+.cell-icon {
+  line-height: 1;
+  pointer-events: none;
+}
+
+.vakkenspel-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 3%;
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.vakkenspel-view {
+  position: absolute;
+  inset: -48% 0 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(242, 182, 160, 0.5) 50%,
+    rgba(242, 182, 160, 0.24) 76%,
+    rgba(242, 182, 160, 0) 100%
+  );
+  clip-path: polygon(40% 50%, 60% 50%, 92% 0%, 8% 0%);
+  transform-origin: 50% 66%;
+  transition: transform 280ms ease;
+  will-change: transform;
+}
+
+.vakkenspel-sprite {
+  position: relative;
+  z-index: 2;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  display: block;
+  transition: transform 280ms ease;
+  will-change: transform;
+}
+
+.vakkenspel-player.no-transition,
+.vakkenspel-view.no-transition,
+.vakkenspel-sprite.no-transition {
+  transition: none !important;
+}
+
+.vakkenspel-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(248, 252, 253, 0.85);
+  border: 1px solid rgba(22, 67, 84, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(22, 67, 84, 0.08);
+}
+
+.command-bar-box {
+  text-align: left;
+}
+
+.command-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.command-bar-title {
+  color: var(--deep-blue);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.command-bar-count {
+  color: var(--secondary-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.command-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 50px;
+  max-height: 142px;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--pastel-blue);
+  border: 2px solid rgba(22, 67, 84, 0.22);
+  border-radius: 8px;
+}
+
+.command-row {
+  display: grid;
+  grid-template-columns: repeat(4, 38px) 18px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.command-wrap-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--secondary-text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.command-empty {
+  width: 100%;
+  margin: auto 0;
+  color: var(--secondary-text);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.command-chip {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+
+.command-chip.active {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: scale(1.14);
+}
+
+.command-chip.done {
+  opacity: 0.5;
+}
+
+.command-chip:disabled {
+  cursor: default;
+}
+
+.control-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.control-key {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 50px;
+  padding: 0;
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(22, 67, 84, 0.1);
+  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.control-key:active:not(:disabled) {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: scale(0.95);
+}
+
+.control-key:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.vakkenspel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.vakkenspel-actions.no-test {
+  grid-template-columns: 1fr;
+}
+
+.action-btn {
+  padding: 13px 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.action-test {
+  color: var(--deep-blue);
+  background: var(--accent);
+  border: 2px solid var(--deep-blue);
+}
+
+.action-start {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  border: 2px solid var(--deep-blue);
+}
+
+.action-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.vakkenspel-panel .game-feedback {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.vakkenspel-footer-links .back-link {
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vakkenspel-player,
+  .vakkenspel-view,
+  .vakkenspel-sprite {
+    transition: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .vakkenspel-workspace {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    gap: 10px;
+  }
+
+  .vakkenspel-stage {
+    width: min(100%, 410px, calc(100dvh - 395px));
+  }
+
+  .vakkenspel-panel {
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .command-bar {
+    max-height: 98px;
+  }
+
+  .control-key {
+    width: 54px;
+    height: 44px;
+    font-size: 1.3rem;
+  }
+
+  .action-btn {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-height: 740px) {
+  .math-game,
+  .memory-game,
+  .animal-game,
+  .vakkenspel-game {
+    padding: 14px 0 12px;
+  }
+
+  .table-selection h1,
+  .player-selection h1,
+  .animal-selection h1,
+  .memory-setup h1,
+  .math-setup h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin-bottom: 14px;
+  }
+
+  .setup-group {
+    margin-bottom: 14px;
+  }
+
+  .back-link {
+    margin-top: 12px;
+  }
+
+  .math-question {
+    padding: 18px 18px 20px;
+  }
+
+  .math-question h2 {
+    margin-bottom: 14px;
+  }
+
+  .math-input-row {
+    margin-bottom: 12px;
+  }
+
+  .math-key {
+    height: 42px;
+  }
+
+  .answer-progress {
+    margin-top: 14px;
+  }
+
+  .game-feedback {
+    margin-top: 10px;
+  }
+
+  .animal-photo-card {
+    max-width: min(200px, 24dvh);
+    margin-bottom: 12px;
+  }
+
+  .letter-slot {
+    width: 44px;
+    height: 48px;
+    font-size: 1.55rem;
+  }
+
+  .letter-key {
+    height: 44px;
+    font-size: 1.3rem;
+  }
+
+  .solo-status,
+  .scoreboard {
+    margin-bottom: 10px;
+  }
+
+  .vakkenspel-session .eyebrow {
+    margin-bottom: 8px;
+  }
+}
+
 .contact-page h1 {
   margin-bottom: 32px;
   font-size: clamp(3rem, 8vw, 5.5rem);
@@ -1353,9 +2011,31 @@ h1 {
   .player-options button:hover,
   .lives-options button:hover,
   .avatar-options button:not(:disabled):hover,
-  .grid-options button:hover {
+  .grid-options button:hover,
+  .vakkenspel-level-options button:hover {
     background: #245e70;
     transform: translateY(-2px) scale(1.10);
+  }
+
+  .vakkenspel-animal-options button:not(:disabled):hover {
+    color: var(--soft-white);
+  }
+
+  .control-key:not(:disabled):hover {
+    color: var(--soft-white);
+    background: var(--deep-blue);
+    transform: translateY(-2px);
+  }
+
+  .command-chip:not(:disabled):hover {
+    color: var(--soft-white);
+    background: var(--error-color);
+    border-color: var(--error-color);
+    transform: translateY(-2px);
+  }
+
+  .action-btn:not(:disabled):hover {
+    transform: translateY(-2px);
   }
 
   .table-options button:first-child:hover,
@@ -1439,8 +2119,22 @@ h1 {
 
   .math-game,
   .memory-game,
-  .animal-game {
-    padding-top: 96px;
+  .animal-game,
+  .vakkenspel-game {
+    padding: 78px 0 16px;
+  }
+
+  .vakkenspel-level-options {
+    grid-template-columns: 1fr;
+  }
+
+  .vakkenspel-stage {
+    width: min(100%, 340px, calc(100dvh - 410px));
+  }
+
+  .control-key {
+    width: 52px;
+    height: 42px;
   }
 
   .table-selection,

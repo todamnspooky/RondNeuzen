@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="83" r="10" fill="#F8FCFD" stroke="#164354" stroke-width="3.5"/>
+  <ellipse cx="50" cy="54" rx="23" ry="28" fill="#E6D2BC" stroke="#164354" stroke-width="4"/>
+  <ellipse cx="50" cy="30" rx="18" ry="16" fill="#E6D2BC" stroke="#164354" stroke-width="4"/>
+  <ellipse cx="36" cy="52" rx="7.5" ry="19" transform="rotate(14 36 52)" fill="#D8BE9F" stroke="#164354" stroke-width="3.5"/>
+  <ellipse cx="36" cy="52" rx="3.5" ry="12" transform="rotate(14 36 52)" fill="#F2B6A0"/>
+  <ellipse cx="64" cy="52" rx="7.5" ry="19" transform="rotate(-14 64 52)" fill="#D8BE9F" stroke="#164354" stroke-width="3.5"/>
+  <ellipse cx="64" cy="52" rx="3.5" ry="12" transform="rotate(-14 64 52)" fill="#F2B6A0"/>
+  <circle cx="42" cy="25" r="3.4" fill="#164354"/>
+  <circle cx="58" cy="25" r="3.4" fill="#164354"/>
+  <circle cx="43" cy="24" r="1.2" fill="#F8FCFD"/>
+  <circle cx="59" cy="24" r="1.2" fill="#F8FCFD"/>
+  <ellipse cx="50" cy="16" rx="4.5" ry="3.2" fill="#F2B6A0" stroke="#164354" stroke-width="2"/>
+</svg>
