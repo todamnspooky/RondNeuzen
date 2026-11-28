@@ -293,7 +293,7 @@
       easy: Object.freeze({ label: 'Makkelijk', size: 4, maxSteps: 15 }),
       medium: Object.freeze({ label: 'Gemiddeld', size: 6, maxSteps: 35 }),
       hard: Object.freeze({ label: 'Moeilijk', size: 6, maxSteps: 55 }),
-      expert: Object.freeze({ label: 'Expert', size: 6, maxSteps: Infinity })
+      expert: Object.freeze({ label: 'Expert', size: 8, maxSteps: Infinity })
     });
 
     const COMMAND_META = Object.freeze({
@@ -1046,7 +1046,19 @@
         const idx = startIdx + localIdx;
         const size = lvl.grid.length;
         const walls = buildWallsSet(lvl.walls, size);
-        const doors = buildWallsSet(lvl.doors || [], size);
+        const miniDoorColors = new Map();
+        const parsedDoorEdges = (lvl.doors || []).map((token) => {
+          const { edge, color } = parseDoorToken(token);
+          miniDoorColors.set(edge, color);
+          const [pos, side] = edge.split('-');
+          const [er, ec] = pos.split(',').map(Number);
+          if (side === 'R' && ec + 1 < size) miniDoorColors.set(`${er},${ec + 1}-L`, color);
+          if (side === 'L' && ec - 1 >= 0) miniDoorColors.set(`${er},${ec - 1}-R`, color);
+          if (side === 'B' && er + 1 < size) miniDoorColors.set(`${er + 1},${ec}-T`, color);
+          if (side === 'T' && er - 1 >= 0) miniDoorColors.set(`${er - 1},${ec}-B`, color);
+          return edge;
+        });
+        const doors = buildWallsSet(parsedDoorEdges, size);
         const enemies = new Set();
         let startRow = size - 1;
         let startCol = 0;
@@ -1080,7 +1092,7 @@
         for (let r = 0; r < size; r += 1) {
           for (let c = 0; c < size; c += 1) {
             const ch = lvl.grid[r][c];
-            if (!'SGEKC'.includes(ch) && isCellFullyBoxed(r, c, size, walls)) {
+            if (!'SGEKCBPTRM'.includes(ch) && isCellFullyBoxed(r, c, size, walls)) {
               filledSet.add(`${r},${c}`);
             }
           }
@@ -1100,10 +1112,22 @@
               if (walls.has(`${r},${c}-L`) && !filledSet.has(`${r},${c - 1}`)) cell.classList.add('wall-left');
             }
 
-            if (doors.has(`${r},${c}-T`)) cell.classList.add('door-top');
-            if (doors.has(`${r},${c}-R`)) cell.classList.add('door-right');
-            if (doors.has(`${r},${c}-B`)) cell.classList.add('door-bottom');
-            if (doors.has(`${r},${c}-L`)) cell.classList.add('door-left');
+            if (doors.has(`${r},${c}-T`)) {
+              cell.classList.add('door-top');
+              cell.style.setProperty('--door-color-top', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-T`) || 0]);
+            }
+            if (doors.has(`${r},${c}-R`)) {
+              cell.classList.add('door-right');
+              cell.style.setProperty('--door-color-right', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-R`) || 0]);
+            }
+            if (doors.has(`${r},${c}-B`)) {
+              cell.classList.add('door-bottom');
+              cell.style.setProperty('--door-color-bottom', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-B`) || 0]);
+            }
+            if (doors.has(`${r},${c}-L`)) {
+              cell.classList.add('door-left');
+              cell.style.setProperty('--door-color-left', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-L`) || 0]);
+            }
 
             if (ch === 'S') {
               cell.classList.add('cell-start');
@@ -1130,6 +1154,24 @@
               if (topB && rightB && bottomB && leftB) {
                 cell.classList.add('cell-filled');
               }
+            }
+
+            if (c < size - 1 && doors.has(`${r},${c}-R`)) {
+              const dColor = miniDoorColors.get(`${r},${c}-R`) || 0;
+              const lock = document.createElement('span');
+              lock.className = 'picker-mini-lock picker-mini-lock-right';
+              lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+              lock.innerHTML = getLockSvgMarkup(dColor, false);
+              cell.append(lock);
+            }
+
+            if (r < size - 1 && doors.has(`${r},${c}-B`)) {
+              const dColor = miniDoorColors.get(`${r},${c}-B`) || 0;
+              const lock = document.createElement('span');
+              lock.className = 'picker-mini-lock picker-mini-lock-bottom';
+              lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+              lock.innerHTML = getLockSvgMarkup(dColor, false);
+              cell.append(lock);
             }
 
             mini.append(cell);
