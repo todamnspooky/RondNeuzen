@@ -1199,5 +1199,387 @@ const levelBank = Object.freeze([
     doors: Object.freeze([
       '0,1-R'
     ])
+  }),
+  Object.freeze({
+    id: 'expert-1',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      '.E......',
+      'E.CE.EE.',
+      '..E..CC.',
+      'CEK.EGEE',
+      '.....C.S',
+      'PE......',
+      '.E.EECEC',
+      '.C.EECET'
+    ]),
+    walls: Object.freeze([
+      '0,0-R',
+      '0,0-B',
+      '1,2-R',
+      '1,4-R',
+      '2,2-R',
+      '2,4-R',
+      '3,2-R',
+      '3,4-R',
+      '3,5-B',
+      '3,6-B',
+      '3,7-B',
+      '4,0-B',
+      '4,1-B',
+      '4,2-R',
+      '4,2-B',
+      '4,5-B',
+      '4,6-B',
+      '4,7-B',
+      '5,3-R',
+      '6,3-R',
+      '7,3-R'
+    ]),
+    doors: Object.freeze([
+      '0,4-R:3',
+      '4,3-B',
+      '4,4-B:2'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-2',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'EME.ECEG',
+      '..C.....',
+      '.E.E.ECE',
+      'B..C....',
+      'E.E.E.ET',
+      'K.C.R.C.',
+      '.E.E.E..',
+      'S.......'
+    ]),
+    walls: Object.freeze([
+      '0,0-R',
+      '0,1-R',
+      '0,6-R',
+      '2,0-B',
+      '3,0-B',
+      '4,0-B',
+      '4,4-B',
+      '4,6-R',
+      '4,7-B',
+      '5,0-B',
+      '5,3-R',
+      '5,4-R',
+      '6,0-R',
+      '6,0-B'
+    ]),
+    doors: Object.freeze([
+      '0,1-B:1',
+      '0,7-B:5',
+      '3,0-R:3',
+      '3,7-B:4',
+      '5,4-B'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-3',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'EC.CM...',
+      'CE.EC.ET',
+      '....E..E',
+      '.EE....S',
+      '..EECEPC',
+      'ECE...E.',
+      '..E.E...',
+      '....CE.G'
+    ]),
+    walls: Object.freeze([
+      '0,3-R',
+      '0,4-B',
+      '3,1-B',
+      '3,2-B',
+      '3,3-B',
+      '3,4-B',
+      '3,5-R',
+      '3,5-B',
+      '3,6-B',
+      '3,7-B',
+      '6,1-B',
+      '6,7-B'
+    ]),
+    doors: Object.freeze([
+      '0,4-R:2',
+      '3,0-B:3',
+      '7,6-R:5'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-4',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'PE.C.CEP',
+      'C..E.EEC',
+      'EE..S...',
+      'C..CCE.E',
+      '.EEEG...',
+      '......EC',
+      'EE..E..E',
+      'PC.E.ECP'
+    ]),
+    walls: Object.freeze([
+      '1,3-R',
+      '2,3-R',
+      '2,4-B',
+      '3,2-R',
+      '3,4-R',
+      '4,2-R',
+      '4,3-B',
+      '4,4-R',
+      '4,4-B',
+      '5,2-B',
+      '6,1-R'
+    ]),
+    doors: Object.freeze([
+      '2,3-B:2'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-5',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'KP...E.G',
+      '.C.E...E',
+      '..CE...M',
+      'E.EC.E.B',
+      'C..E.C.E',
+      '.E...E.C',
+      '..CE.C.K',
+      'S.TPCEEE'
+    ]),
+    walls: Object.freeze([
+      '0,1-R',
+      '1,1-R',
+      '1,1-B',
+      '1,3-B',
+      '1,4-B',
+      '1,5-B',
+      '1,6-B',
+      '1,7-B',
+      '2,7-B',
+      '5,7-B',
+      '6,2-B',
+      '6,3-B',
+      '6,5-R',
+      '7,3-R',
+      '7,5-R'
+    ]),
+    doors: Object.freeze([
+      '1,0-B:3',
+      '1,2-B',
+      '2,6-R:2',
+      '5,6-B:5',
+      '7,1-R:1'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-6',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'RE..C.BG',
+      '...E.E..',
+      'CE.C..CE',
+      '..E..EEB',
+      'E..E..C.',
+      '.E.C.EER',
+      'S..C...E',
+      'KEE.TECR'
+    ]),
+    walls: Object.freeze([
+      '0,6-R',
+      '2,3-R',
+      '5,3-B',
+      '5,6-R',
+      '5,7-B',
+      '6,4-B',
+      '7,0-R',
+      '7,2-R',
+      '7,4-R'
+    ]),
+    doors: Object.freeze([
+      '0,7-B',
+      '4,7-B:3',
+      '6,0-B:4',
+      '6,3-B:1'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-7',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      '.C...E.G',
+      'TE.C.ECE',
+      'EC.E....',
+      '..EME...',
+      'KEC.CE..',
+      'K..E.ME.',
+      '..EM.EK.',
+      'SE.EC..C'
+    ]),
+    walls: Object.freeze([
+      '0,3-B',
+      '1,3-R',
+      '2,5-R',
+      '2,6-B',
+      '3,7-B',
+      '4,0-B',
+      '5,0-R',
+      '6,2-B',
+      '7,1-R',
+      '7,2-R'
+    ]),
+    doors: Object.freeze([
+      '0,3-R:5',
+      '2,7-B',
+      '5,0-B:3'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-8',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      '.......E',
+      '.EEEM..G',
+      '....E..E',
+      '..E..TCK',
+      '...E..E.',
+      '.EC.E..E',
+      '.ME..E..',
+      'S....CE.'
+    ]),
+    walls: Object.freeze([
+      '0,5-B',
+      '1,5-R',
+      '1,6-B',
+      '1,7-B',
+      '2,0-R',
+      '2,5-B',
+      '3,0-R',
+      '3,4-R',
+      '3,5-R',
+      '3,7-B',
+      '4,0-R',
+      '4,6-R',
+      '4,7-B',
+      '6,3-B'
+    ]),
+    doors: Object.freeze([
+      '0,5-R',
+      '2,5-R:3',
+      '3,5-B:5'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-9',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'M.EEC.CG',
+      'EC.E.ER.',
+      'RE.....E',
+      '.CEBECER',
+      '.E......',
+      '..CE.E.E',
+      '.EE.CE.C',
+      'S.C.RKCT'
+    ]),
+    walls: Object.freeze([
+      '0,5-B',
+      '0,6-B',
+      '0,7-B',
+      '1,5-R',
+      '1,6-R',
+      '1,7-B',
+      '6,4-B',
+      '6,5-B',
+      '6,7-B',
+      '7,4-R'
+    ]),
+    doors: Object.freeze([
+      '0,4-R:4',
+      '1,6-B',
+      '2,0-B:5',
+      '2,2-R:3',
+      '3,7-B:3',
+      '7,3-R',
+      '7,5-R:5',
+      '7,6-R:1'
+    ])
+  }),
+  Object.freeze({
+    id: 'expert-10',
+    difficulty: 'expert',
+    startDir: 'up',
+    grid: Object.freeze([
+      'EC..EMEG',
+      'T.E.C.E.',
+      'EEC.EPE.',
+      'EBE.EEE.',
+      'C..C....',
+      'EREKEKE.',
+      'CERETEC.',
+      'S......E'
+    ]),
+    walls: Object.freeze([
+      '0,0-B',
+      '0,4-R',
+      '0,5-R',
+      '0,6-R',
+      '1,0-B',
+      '1,6-R',
+      '2,1-B',
+      '2,4-R',
+      '2,5-R',
+      '2,5-B',
+      '2,6-R',
+      '3,0-R',
+      '3,1-R',
+      '3,6-R',
+      '5,0-R',
+      '5,1-R',
+      '5,1-B',
+      '5,2-R',
+      '5,2-B',
+      '5,3-R',
+      '5,3-B',
+      '5,4-R',
+      '5,4-B',
+      '5,5-R',
+      '5,5-B',
+      '6,1-R',
+      '6,2-R',
+      '6,3-R',
+      '6,4-R'
+    ]),
+    doors: Object.freeze([
+      '0,5-B:2',
+      '0,7-B:4',
+      '1,0-R:1',
+      '1,7-B:2',
+      '2,7-B:3',
+      '3,1-B:5',
+      '3,7-B:5',
+      '4,1-B:2',
+      '4,3-B:3',
+      '4,5-B:2',
+      '6,2-B',
+      '6,4-B:5'
+    ])
   })
 ]);

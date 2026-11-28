@@ -80,6 +80,7 @@
           <button type="button" data-difficulty="easy">Makkelijk</button>
           <button type="button" data-difficulty="medium">Gemiddeld</button>
           <button type="button" data-difficulty="hard">Moeilijk</button>
+          <button type="button" data-difficulty="expert">Expert</button>
         </div>
         <button type="button" class="vakkenspel-pick-btn" id="open-level-picker">Kies zelf een level</button>
       </div>
@@ -96,6 +97,7 @@
         <button type="button" class="selected" data-picker-diff="easy" aria-pressed="true">Makkelijk</button>
         <button type="button" data-picker-diff="medium" aria-pressed="false">Gemiddeld</button>
         <button type="button" data-picker-diff="hard" aria-pressed="false">Moeilijk</button>
+        <button type="button" data-picker-diff="expert" aria-pressed="false">Expert</button>
       </div>
 
       <div class="picker-stage">
@@ -451,14 +453,14 @@
     }
 
     const KEY_CHARS = ['K', 'B', 'P', 'T', 'R', 'M'];
-    const KEY_BADGE_COLORS = ['#8c5a2b', '#1d4ed8', '#6d28d9', '#047857', '#b91c1c', '#be185d'];
+    const KEY_BADGE_COLORS = ['#d97706', '#2563eb', '#6d28d9', '#059669', '#1f2937', '#ff2e97'];
     const KEY_FILTERS = [
       '',
-      'hue-rotate(190deg) saturate(1.45)',
-      'hue-rotate(250deg) saturate(1.45)',
-      'hue-rotate(95deg) saturate(1.35)',
-      'hue-rotate(-40deg) saturate(1.6)',
-      'hue-rotate(290deg) saturate(1.5)'
+      'hue-rotate(185deg) saturate(1.9) brightness(0.86) contrast(1.12)',
+      'hue-rotate(232deg) saturate(2.4) brightness(0.60) contrast(1.25)',
+      'hue-rotate(82deg) saturate(1.7) brightness(0.82) contrast(1.12)',
+      'grayscale(1) brightness(0.34) contrast(1.35)',
+      'hue-rotate(288deg) saturate(3.2) brightness(1.08) contrast(1.15)'
     ];
 
     function getSpriteImgEl(src, sizePct = 52, filter = '') {
@@ -524,14 +526,28 @@
       return 'up';
     }
 
-    // BFS haalbaarheidscheck (inclusief sleutel & deuren met slot)
+    // BFS haalbaarheidscheck (inclusief gekleurde sleutels & deuren met slot)
     function isLevelSolvable(grid, rawWalls, rawDoors = []) {
       if (!Array.isArray(grid) || grid.length === 0) return false;
       const size = grid.length;
       const walls = buildWallsSet(rawWalls, size);
-      const doors = buildWallsSet(rawDoors, size);
+      const doorColors = new Map();
+      const parsedDoorEdges = (rawDoors || []).map((token) => {
+        const { edge, color } = parseDoorToken(token);
+        doorColors.set(edge, color);
+        const [pos, side] = edge.split('-');
+        const [er, ec] = pos.split(',').map(Number);
+        if (side === 'R' && ec + 1 < size) doorColors.set(`${er},${ec + 1}-L`, color);
+        if (side === 'L' && ec - 1 >= 0) doorColors.set(`${er},${ec - 1}-R`, color);
+        if (side === 'B' && er + 1 < size) doorColors.set(`${er + 1},${ec}-T`, color);
+        if (side === 'T' && er - 1 >= 0) doorColors.set(`${er - 1},${ec}-B`, color);
+        return edge;
+      });
+      const doors = buildWallsSet(parsedDoorEdges, size);
       const enemies = new Set();
-      const keys = new Set();
+      const keyBitByPos = new Map();
+      const requiredMaskByColor = Array(KEY_CHARS.length).fill(0n);
+      let keyIndex = 0;
       let start = null;
       let goal = null;
 
@@ -541,30 +557,44 @@
           if (ch === 'S') start = { row: r, col: c };
           if (ch === 'G') goal = { row: r, col: c };
           if (ch === 'E') enemies.add(`${r},${c}`);
-          if (ch === 'K') keys.add(`${r},${c}`);
+          const kIdx = getKeyColorIndex(ch);
+          if (kIdx !== -1) {
+            const bit = 1n << BigInt(keyIndex++);
+            keyBitByPos.set(`${r},${c}`, bit);
+            requiredMaskByColor[kIdx] |= bit;
+          }
         }
       }
 
       if (!start || !goal) return false;
 
-      const startKey = keys.has(`${start.row},${start.col}`) ? 1 : 0;
-      const visited = new Set([`${start.row},${start.col},${startKey}`]);
-      const queue = [{ row: start.row, col: start.col, hasKey: startKey }];
+      const startMask = keyBitByPos.get(`${start.row},${start.col}`) || 0n;
+      const visited = new Set([`${start.row},${start.col},${startMask}`]);
+      const queue = [{ row: start.row, col: start.col, keyMask: startMask }];
 
       while (queue.length > 0) {
         const cur = queue.shift();
         if (cur.row === goal.row && cur.col === goal.col) return true;
 
         for (const dir of DIR_ORDER) {
-          if (!isDirectionOpen(cur.row, cur.col, dir, size, walls, enemies, doors, cur.hasKey === 1)) continue;
           const delta = DIR_DELTAS[dir];
           const nr = cur.row + delta.dr;
           const nc = cur.col + delta.dc;
-          const nextKey = cur.hasKey || (keys.has(`${nr},${nc}`) ? 1 : 0);
-          const stateKey = `${nr},${nc},${nextKey}`;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+          const edge = `${cur.row},${cur.col}-${delta.wall}`;
+          if (walls.has(edge)) continue;
+          if (doors.has(edge)) {
+            const reqColor = doorColors.get(edge) || 0;
+            const reqMask = requiredMaskByColor[reqColor] || 0n;
+            if (reqMask === 0n || (cur.keyMask & reqMask) !== reqMask) continue;
+          }
+          if (enemies.has(`${nr},${nc}`)) continue;
+          const nextBit = keyBitByPos.get(`${nr},${nc}`) || 0n;
+          const nextMask = cur.keyMask | nextBit;
+          const stateKey = `${nr},${nc},${nextMask}`;
           if (!visited.has(stateKey)) {
             visited.add(stateKey);
-            queue.push({ row: nr, col: nc, hasKey: nextKey });
+            queue.push({ row: nr, col: nc, keyMask: nextMask });
           }
         }
       }
