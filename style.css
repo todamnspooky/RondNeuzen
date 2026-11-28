@@ -1382,6 +1382,210 @@ h1 {
   transform: translateY(-2px) scale(1.06);
 }
 
+.vakkenspel-pick-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(248, 252, 253, 0.9);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.vakkenspel-pick-btn:active {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.vakkenspel-picker {
+  width: 100%;
+}
+
+.vakkenspel-picker h1 {
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  margin-bottom: 18px;
+}
+
+.picker-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.picker-tabs button {
+  padding: 10px 20px;
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(248, 252, 253, 0.9);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.picker-tabs button.selected {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+}
+
+.picker-stage {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+}
+
+.picker-side-btn {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  flex-shrink: 0;
+  padding: 0;
+  color: var(--soft-white);
+  font: inherit;
+  font-size: 1.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--deep-blue);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(22, 67, 84, 0.14);
+  transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+}
+
+.picker-side-btn:disabled {
+  cursor: default;
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+.picker-side-btn:not(:disabled):active {
+  background: #245e70;
+  transform: scale(0.96);
+}
+
+.picker-page-info {
+  margin: 14px 0 0;
+  color: var(--deep-blue);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .picker-stage {
+    gap: 8px;
+  }
+
+  .picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .picker-side-btn {
+    width: 40px;
+    font-size: 1.3rem;
+  }
+}
+
+.picker-empty {
+  grid-column: 1 / -1;
+  color: var(--secondary-text);
+  font-weight: 700;
+}
+
+.picker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  color: var(--deep-blue);
+  font: inherit;
+  cursor: pointer;
+  background: var(--soft-white);
+  border: 2px solid rgba(22, 67, 84, 0.28);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(22, 67, 84, 0.08);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.picker-card:active {
+  border-color: var(--deep-blue);
+  transform: translateY(-2px) scale(1.03);
+}
+
+.picker-card-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--deep-blue);
+}
+
+.picker-mini-board {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.picker-mini-cell {
+  --wt: 0px 0px 0px transparent;
+  --wr: 0px 0px 0px transparent;
+  --wb: 0px 0px 0px transparent;
+  --wl: 0px 0px 0px transparent;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  line-height: 1;
+  border-right: 1px solid rgba(22, 67, 84, 0.14);
+  border-bottom: 1px solid rgba(22, 67, 84, 0.14);
+  box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
+}
+
+.picker-mini-cell.wall-top { --wt: 0 2px 0 0 var(--deep-blue); }
+.picker-mini-cell.wall-right { --wr: -2px 0 0 0 var(--deep-blue); }
+.picker-mini-cell.wall-bottom { --wb: 0 -2px 0 0 var(--deep-blue); }
+.picker-mini-cell.wall-left { --wl: 2px 0 0 0 var(--deep-blue); }
+.picker-mini-cell.door-top { --wt: 0 2px 0 0 #8c5a2b; }
+.picker-mini-cell.door-right { --wr: -2px 0 0 0 #8c5a2b; }
+.picker-mini-cell.door-bottom { --wb: 0 -2px 0 0 #8c5a2b; }
+.picker-mini-cell.door-left { --wl: 2px 0 0 0 #8c5a2b; }
+.picker-mini-cell.cell-filled { background: var(--deep-blue); }
+.picker-mini-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
+.picker-mini-cell.cell-goal { background: var(--success-light); }
+.picker-mini-cell.cell-enemy { background: var(--error-light); }
+
+.picker-mini-cell img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  display: block;
+}
+
 .vakkenspel-session .eyebrow {
   margin-bottom: 16px;
 }
@@ -1648,6 +1852,15 @@ h1 {
   transition: none !important;
 }
 
+.vakkenspel-stage.test-speed .vakkenspel-player {
+  transition-duration: 210ms;
+}
+
+.vakkenspel-stage.test-speed .vakkenspel-view,
+.vakkenspel-stage.test-speed .vakkenspel-sprite {
+  transition-duration: 180ms;
+}
+
 .vakkenspel-panel {
   display: flex;
   flex-direction: column;
@@ -1657,6 +1870,65 @@ h1 {
   border: 1px solid rgba(22, 67, 84, 0.16);
   border-radius: 12px;
   box-shadow: 0 6px 16px rgba(22, 67, 84, 0.08);
+}
+
+.direction-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 8px;
+  background: var(--soft-white);
+  border: 2px solid rgba(22, 67, 84, 0.16);
+  border-radius: 10px;
+}
+
+.direction-preview-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgba(207, 234, 243, 0.35);
+}
+
+.direction-preview-view {
+  position: absolute;
+  inset: -12% 0 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(242, 182, 160, 0.55) 48%,
+    rgba(242, 182, 160, 0.24) 76%,
+    rgba(242, 182, 160, 0) 100%
+  );
+  clip-path: polygon(38% 48%, 62% 48%, 90% 0%, 10% 0%);
+  transform-origin: 50% 56%;
+  transition: transform 280ms ease;
+}
+
+.direction-preview-sprite {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  display: block;
+  transition: transform 280ms ease;
+}
+
+.direction-preview-view.no-transition,
+.direction-preview-sprite.no-transition {
+  transition: none !important;
+}
+
+.direction-preview-label {
+  color: var(--deep-blue);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .command-bar-box {
@@ -1746,6 +2018,13 @@ h1 {
   transform: scale(1.14);
 }
 
+.command-chip.error {
+  color: var(--soft-white);
+  background: var(--error-color);
+  border-color: var(--error-color);
+  transform: scale(1.14);
+}
+
 .command-chip.done {
   opacity: 0.5;
 }
@@ -1768,14 +2047,16 @@ h1 {
 }
 
 .control-key {
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 50px;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 72px;
+  height: 54px;
+  padding: 4px 2px;
   color: var(--deep-blue);
   font: inherit;
-  font-size: 1.45rem;
   font-weight: 700;
   cursor: pointer;
   background: var(--soft-white);
@@ -1783,6 +2064,17 @@ h1 {
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(22, 67, 84, 0.1);
   transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.control-key-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.control-key-label {
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }
 
 .control-key:active:not(:disabled) {
@@ -1847,12 +2139,18 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .vakkenspel-player,
   .vakkenspel-view,
-  .vakkenspel-sprite {
+  .vakkenspel-sprite,
+  .direction-preview-view,
+  .direction-preview-sprite {
     transition: none;
   }
 }
 
 @media (max-width: 860px) {
+  .direction-preview {
+    display: none;
+  }
+
   .vakkenspel-workspace {
     grid-template-columns: 1fr;
     max-width: 460px;
@@ -1860,7 +2158,11 @@ h1 {
   }
 
   .vakkenspel-stage {
-    width: min(100%, 410px, calc(100dvh - 395px));
+    width: min(100%, 400px, calc(100dvh - 435px));
+  }
+
+  .vakkenspel-session .answer-progress {
+    margin-top: 10px;
   }
 
   .vakkenspel-panel {
@@ -1872,13 +2174,12 @@ h1 {
   }
 
   .command-bar {
-    max-height: 98px;
+    max-height: 92px;
   }
 
   .control-key {
-    width: 54px;
-    height: 44px;
-    font-size: 1.3rem;
+    width: 68px;
+    height: 46px;
   }
 
   .action-btn {
@@ -2041,6 +2342,24 @@ h1 {
     transform: translateY(-2px);
   }
 
+  .vakkenspel-pick-btn:hover,
+  .picker-tabs button:hover {
+    color: var(--soft-white);
+    background: var(--deep-blue);
+    transform: translateY(-2px);
+  }
+
+  .picker-card:hover {
+    border-color: var(--deep-blue);
+    box-shadow: 0 8px 20px rgba(22, 67, 84, 0.16);
+    transform: translateY(-3px) scale(1.03);
+  }
+
+  .picker-side-btn:not(:disabled):hover {
+    background: #245e70;
+    transform: translateY(-2px);
+  }
+
   .table-options button:first-child:hover,
   .lives-options button:hover {
     color: var(--soft-white);
@@ -2124,7 +2443,7 @@ h1 {
   .memory-game,
   .animal-game,
   .vakkenspel-game {
-    padding: 78px 0 16px;
+    padding: 64px 0 12px;
   }
 
   .vakkenspel-level-options {
@@ -2132,12 +2451,12 @@ h1 {
   }
 
   .vakkenspel-stage {
-    width: min(100%, 340px, calc(100dvh - 410px));
+    width: min(100%, 340px, calc(100dvh - 465px));
   }
 
   .control-key {
-    width: 52px;
-    height: 42px;
+    width: 66px;
+    height: 46px;
   }
 
   .table-selection,
