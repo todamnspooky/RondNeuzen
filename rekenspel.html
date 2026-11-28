@@ -131,6 +131,7 @@
     </section>
   </main>
 
+  <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Rekenspel/Sommen-Data.js"></script>
   <script>
     if (
@@ -463,6 +464,7 @@
 
       if (progressItem) {
         progressItem.textContent = isCorrect ? '😊' : '😢';
+        if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(progressItem);
         progressItem.className = isCorrect ? 'correct' : 'incorrect';
         progressItem.setAttribute('aria-label', isCorrect ? `Ronde ${currentRound + 1}: goed` : `Ronde ${currentRound + 1}: fout`);
       }
@@ -590,6 +592,7 @@
       tableSelection.hidden = true;
       modeSelection.hidden = false;
     });
+    if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
   </script>
 </body>
 </html>

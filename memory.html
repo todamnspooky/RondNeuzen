@@ -140,6 +140,7 @@
     </section>
   </main>
 
+  <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js"></script>
   <script>
     if (
@@ -161,6 +162,10 @@
     ) {
       throw new Error('Ongeldige dierenbank: controleer Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js.');
     }
+
+    const applyEmojis = (el) => {
+      if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(el);
+    };
 
     const playerSelection = document.querySelector('#player-selection');
     const memorySetup = document.querySelector('#memory-setup');
@@ -235,6 +240,7 @@
     function updateLivesDisplay() {
       if (selectedLives === 'infinite') {
         livesDisplay.textContent = '♾️';
+        applyEmojis(livesDisplay);
         livesDisplay.setAttribute('aria-label', 'Onbeperkt aantal levens');
         return;
       }
@@ -242,6 +248,7 @@
       const fullHearts = '❤️'.repeat(remainingLives);
       const emptyHearts = '🤍'.repeat(maxLives - remainingLives);
       livesDisplay.textContent = fullHearts + emptyHearts;
+      applyEmojis(livesDisplay);
       livesDisplay.setAttribute('aria-label', `${remainingLives} van de ${maxLives} levens over`);
     }
 
@@ -302,6 +309,8 @@
       } else {
         player1Avatar.textContent = playerAvatars[1];
         player2Avatar.textContent = playerAvatars[2];
+        applyEmojis(player1Avatar);
+        applyEmojis(player2Avatar);
         player1Score.textContent = '0';
         player2Score.textContent = '0';
         updateActivePlayerUI();
@@ -497,6 +506,7 @@
         const isSinglePlayer = selectedPlayers === 1;
 
         setupModeLabel.textContent = isSinglePlayer ? '1 Speler 😁' : '2 Spelers 😎 ⚔️ 😎';
+        applyEmojis(setupModeLabel);
         livesGroup.hidden = !isSinglePlayer;
         avatarsGroup.hidden = isSinglePlayer;
         updateAvatarPickersUI();
@@ -557,6 +567,7 @@
       memorySetup.hidden = true;
       playerSelection.hidden = false;
     });
+    if (typeof replaceEmojisInElement === 'function') applyEmojis(document.body);
   </script>
 </body>
 </html>

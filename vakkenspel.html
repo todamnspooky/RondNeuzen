@@ -198,6 +198,7 @@
 
           <div class="vakkenspel-footer-links">
             <button type="button" class="back-link" id="back-to-setup">Terug naar menu</button>
+            <button type="button" class="clear-all-link" id="btn-clear-all" hidden>Wis alles</button>
           </div>
         </div>
       </div>
@@ -230,6 +231,7 @@
     </section>
   </main>
 
+  <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Levels-Data.js"></script>
   <script>
     if (
@@ -246,8 +248,10 @@
         label: 'Lieveheersbeestje',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/lieveheersbeestje.svg',
         goalIcon: '🌿',
+        goalSprite: 'Data/Emoji-Data/blad.webp',
         goalLabel: 'Blaadje',
         enemyIcon: '🐦',
+        enemySprite: 'Data/Emoji-Data/vogel.webp',
         enemyLabel: 'Vogel'
       }),
       mouse: Object.freeze({
@@ -255,8 +259,10 @@
         label: 'Muisje',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/muis.svg',
         goalIcon: '🧀',
+        goalSprite: 'Data/Emoji-Data/kaas.webp',
         goalLabel: 'Kaas',
         enemyIcon: '🐱',
+        enemySprite: 'Data/Emoji-Data/kat.webp',
         enemyLabel: 'Kat'
       }),
       rabbit: Object.freeze({
@@ -264,8 +270,10 @@
         label: 'Konijn',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/konijn.svg',
         goalIcon: '🥕',
+        goalSprite: 'Data/Emoji-Data/wortel.webp',
         goalLabel: 'Wortel',
         enemyIcon: '🦊',
+        enemySprite: 'Data/Emoji-Data/vos.webp',
         enemyLabel: 'Vos'
       }),
       frog: Object.freeze({
@@ -273,16 +281,19 @@
         label: 'Kikker',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/kikker.svg',
         goalIcon: '🪷',
+        goalSprite: 'Data/Emoji-Data/lotus.webp',
         goalLabel: 'Waterlelie',
         enemyIcon: '🐍',
+        enemySprite: 'Data/Emoji-Data/slang.webp',
         enemyLabel: 'Slang'
       })
     });
 
     const DIFFICULTY_INFO = Object.freeze({
       easy: Object.freeze({ label: 'Makkelijk', size: 4, maxSteps: 15 }),
-      medium: Object.freeze({ label: 'Gemiddeld', size: 6, maxSteps: 25 }),
-      hard: Object.freeze({ label: 'Moeilijk', size: 6, maxSteps: 40 })
+      medium: Object.freeze({ label: 'Gemiddeld', size: 6, maxSteps: 35 }),
+      hard: Object.freeze({ label: 'Moeilijk', size: 6, maxSteps: 55 }),
+      expert: Object.freeze({ label: 'Expert', size: 6, maxSteps: Infinity })
     });
 
     const COMMAND_META = Object.freeze({
@@ -345,6 +356,7 @@
     const dirControls = document.querySelector('#dir-controls');
     const btnTest = document.querySelector('#btn-test');
     const btnStart = document.querySelector('#btn-start');
+    const btnClearAll = document.querySelector('#btn-clear-all');
     const answerProgress = [...document.querySelectorAll('#answer-progress li')];
     const feedback = document.querySelector('#game-feedback');
     const result = document.querySelector('#game-result');
@@ -388,9 +400,10 @@
     let enemiesSet = new Set();
     let initialCoinsSet = new Set();
     let collectedCoinsSet = new Set();
-    let initialKeysSet = new Set();
-    let hasKey = false;
-    let doorsOpen = false;
+    let initialKeysMap = new Map();
+    let collectedKeysPos = new Set();
+    let collectedKeyColors = new Set();
+    let doorColorsMap = new Map();
     let commands = [];
 
     let isRunning = false;
@@ -437,7 +450,54 @@
       return set;
     }
 
-    function isDirectionOpen(row, col, dir, size, walls, enemies, doors = null, canPassDoors = false) {
+    const KEY_CHARS = ['K', 'B', 'P', 'T', 'R', 'M'];
+    const KEY_BADGE_COLORS = ['#8c5a2b', '#1d4ed8', '#6d28d9', '#047857', '#b91c1c', '#be185d'];
+    const KEY_FILTERS = [
+      '',
+      'hue-rotate(190deg) saturate(1.45)',
+      'hue-rotate(250deg) saturate(1.45)',
+      'hue-rotate(95deg) saturate(1.35)',
+      'hue-rotate(-40deg) saturate(1.6)',
+      'hue-rotate(290deg) saturate(1.5)'
+    ];
+
+    function getSpriteImgEl(src, sizePct = 52, filter = '') {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      const flt = filter ? `;filter:${filter}` : '';
+      img.style.cssText = `display:block;width:${sizePct}%;height:${sizePct}%;margin:auto;object-fit:contain;pointer-events:none${flt}`;
+      return img;
+    }
+
+    function getSpriteImgMarkup(src, sizePct = 52, filter = '') {
+      return getSpriteImgEl(src, sizePct, filter).outerHTML;
+    }
+
+    function getKeySvgMarkup(colorIdx) {
+      const idx = Math.max(0, Math.min(KEY_CHARS.length - 1, Number(colorIdx) || 0));
+      return getSpriteImgMarkup(getEmojiSrc('sleutel'), 52, KEY_FILTERS[idx]);
+    }
+
+    function getLockSvgMarkup(colorIdx, isOpen = false) {
+      const idx = Math.max(0, Math.min(KEY_CHARS.length - 1, Number(colorIdx) || 0));
+      const key = isOpen ? 'slot-open' : 'slot';
+      return getSpriteImgMarkup(getEmojiSrc(key), 60, KEY_FILTERS[idx]);
+    }
+
+    function getKeyColorIndex(ch) {
+      return KEY_CHARS.indexOf(ch);
+    }
+
+    function parseDoorToken(token) {
+      const [edge, colorStr] = String(token).split(':');
+      const color = Number.isInteger(Number(colorStr)) && colorStr !== undefined ? Number(colorStr) : 0;
+      return { edge, color: Math.max(0, Math.min(KEY_CHARS.length - 1, color)) };
+    }
+
+    function isDirectionOpen(row, col, dir, size, walls, enemies, doors = null, canPassDoors = false, doorColors = null, collectedKeyColors = null) {
       const delta = DIR_DELTAS[dir];
       if (!delta) return false;
       const nr = row + delta.dr;
@@ -512,9 +572,18 @@
       return false;
     }
 
+    function isCellFullyBoxed(r, c, size, walls) {
+      const topB = r === 0 || walls.has(`${r},${c}-T`);
+      const rightB = c === size - 1 || walls.has(`${r},${c}-R`);
+      const bottomB = r === size - 1 || walls.has(`${r},${c}-B`);
+      const leftB = c === 0 || walls.has(`${r},${c}-L`);
+      return topB && rightB && bottomB && leftB;
+    }
+
     function updateThemePreview() {
       const theme = ANIMAL_THEMES[selectedAnimal];
       themePreview.textContent = `Doel: ${theme.goalIcon} ${theme.goalLabel} • Vijand (Moeilijk): ${theme.enemyIcon} ${theme.enemyLabel}`;
+      replaceEmojisInElement(themePreview);
     }
 
     function computePlannedDirection() {
@@ -545,7 +614,7 @@
     }
 
     function updateDirectionPreview(instant = false) {
-      if (selectedDifficulty === 'hard') return;
+      if (selectedDifficulty === 'hard' || selectedDifficulty === 'expert') return;
 
       const target = isRunning
         ? { dir: playerPos.dir, angle: visualAngle }
@@ -597,6 +666,7 @@
       const diffLabel = DIFFICULTY_INFO[selectedDifficulty].label;
       if (initialCoinsSet.size > 0) {
         sessionInfoLabel.textContent = `${controlLabel} • ${diffLabel} • 🪙 ${collectedCoinsSet.size} van ${initialCoinsSet.size}`;
+        replaceEmojisInElement(sessionInfoLabel);
       } else {
         sessionInfoLabel.textContent = `${controlLabel} • ${diffLabel}`;
       }
@@ -604,17 +674,18 @@
 
     function resetItemsAndDoors() {
       collectedCoinsSet = new Set();
-      hasKey = false;
-      doorsOpen = false;
+      collectedKeysPos = new Set();
+      collectedKeyColors = new Set();
       board.querySelectorAll('.cell-coin-icon, .cell-key-icon').forEach((el) => {
         el.classList.remove('collected');
       });
       board.querySelectorAll('.vakkenspel-cell').forEach((cell) => {
-        cell.classList.remove('door-unlocked');
+        cell.classList.remove('door-unlocked', 'door-unlocked-top', 'door-unlocked-right', 'door-unlocked-bottom', 'door-unlocked-left');
       });
       board.querySelectorAll('.door-lock-badge').forEach((badge) => {
         badge.classList.remove('door-open');
-        badge.textContent = '🔒';
+        const cIdx = Number(badge.dataset.keyColor) || 0;
+        badge.innerHTML = getLockSvgMarkup(cIdx, false);
       });
       updateSessionHeader();
     }
@@ -637,6 +708,7 @@
       const hasCommands = commands.length > 0;
       btnTest.disabled = locked || !hasCommands;
       btnStart.disabled = locked || !hasCommands;
+      btnClearAll.disabled = locked || !hasCommands;
 
       commandBar.querySelectorAll('button').forEach((chip) => {
         chip.disabled = locked;
@@ -669,10 +741,12 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'command-chip';
-          if (index === activeIndex) {
-            chip.classList.add(isErrorStep ? 'error' : 'active');
-          } else if (activeIndex > index) {
-            chip.classList.add('done');
+          if (selectedDifficulty !== 'expert') {
+            if (index === activeIndex) {
+              chip.classList.add(isErrorStep ? 'error' : 'active');
+            } else if (activeIndex > index) {
+              chip.classList.add('done');
+            }
           }
           chip.textContent = meta.icon;
           chip.disabled = isRunning;
@@ -723,6 +797,17 @@
       updateDirectionPreview(false);
     }
 
+    function clearAllCommands() {
+      if (isRunning || commands.length === 0) return;
+      commands = [];
+      feedback.textContent = '';
+      feedback.className = 'game-feedback';
+      resetItemsAndDoors();
+      resetPlayerToStart(false);
+      renderCommandBar();
+      updateDirectionPreview(false);
+    }
+
     function loadLevel(level) {
       clearTimeout(stepTimeoutId);
       stepTimeoutId = null;
@@ -732,13 +817,27 @@
       const theme = ANIMAL_THEMES[selectedAnimal];
       boardSize = level.grid.length;
       wallsSet = buildWallsSet(level.walls, boardSize);
-      doorsSet = buildWallsSet(level.doors || [], boardSize);
+      doorColorsMap = new Map();
+      const parsedDoorEdges = (level.doors || []).map((token) => {
+        const { edge, color } = parseDoorToken(token);
+        if (color > 0) {
+          doorColorsMap.set(edge, color);
+          const [pos, side] = edge.split('-');
+          const [er, ec] = pos.split(',').map(Number);
+          if (side === 'R' && ec + 1 < boardSize) doorColorsMap.set(`${er},${ec + 1}-L`, color);
+          if (side === 'L' && ec - 1 >= 0) doorColorsMap.set(`${er},${ec - 1}-R`, color);
+          if (side === 'B' && er + 1 < boardSize) doorColorsMap.set(`${er + 1},${ec}-T`, color);
+          if (side === 'T' && er - 1 >= 0) doorColorsMap.set(`${er - 1},${ec}-B`, color);
+        }
+        return edge;
+      });
+      doorsSet = buildWallsSet(parsedDoorEdges, boardSize);
       enemiesSet = new Set();
       initialCoinsSet = new Set();
       collectedCoinsSet = new Set();
-      initialKeysSet = new Set();
-      hasKey = false;
-      doorsOpen = false;
+      initialKeysMap = new Map();
+      collectedKeysPos = new Set();
+      collectedKeyColors = new Set();
       commands = [];
 
       let startRow = boardSize - 1;
@@ -750,6 +849,16 @@
       board.replaceChildren();
       stage.classList.remove('shake', 'matched');
 
+      const filledSet = new Set();
+      for (let r = 0; r < boardSize; r += 1) {
+        for (let c = 0; c < boardSize; c += 1) {
+          const ch = level.grid[r][c];
+          if (!'SGEKCBPTRM'.includes(ch) && isCellFullyBoxed(r, c, boardSize, wallsSet)) {
+            filledSet.add(`${r},${c}`);
+          }
+        }
+      }
+
       // Leesrichting: van linksboven (rij 0, kolom 0) naar rechts, dan 1 rij omlaag
       for (let row = 0; row < boardSize; row += 1) {
         const line = level.grid[row];
@@ -759,30 +868,59 @@
           cell.className = 'vakkenspel-cell';
           cell.dataset.row = String(row);
           cell.dataset.col = String(col);
+          const curFilled = filledSet.has(`${row},${col}`);
 
-          if (wallsSet.has(`${row},${col}-T`)) cell.classList.add('wall-top');
-          if (wallsSet.has(`${row},${col}-R`)) cell.classList.add('wall-right');
-          if (wallsSet.has(`${row},${col}-B`)) cell.classList.add('wall-bottom');
-          if (wallsSet.has(`${row},${col}-L`)) cell.classList.add('wall-left');
+          if (!curFilled) {
+            if (wallsSet.has(`${row},${col}-T`) && !filledSet.has(`${row - 1},${col}`)) cell.classList.add('wall-top');
+            if (wallsSet.has(`${row},${col}-R`) && !filledSet.has(`${row},${col + 1}`)) cell.classList.add('wall-right');
+            if (wallsSet.has(`${row},${col}-B`) && !filledSet.has(`${row + 1},${col}`)) cell.classList.add('wall-bottom');
+            if (wallsSet.has(`${row},${col}-L`) && !filledSet.has(`${row},${col - 1}`)) cell.classList.add('wall-left');
+          }
 
-          if (doorsSet.has(`${row},${col}-T`)) cell.classList.add('door-top');
-          if (doorsSet.has(`${row},${col}-R`)) cell.classList.add('door-right');
-          if (doorsSet.has(`${row},${col}-B`)) cell.classList.add('door-bottom');
-          if (doorsSet.has(`${row},${col}-L`)) cell.classList.add('door-left');
+          if (doorsSet.has(`${row},${col}-T`)) {
+            cell.classList.add('door-top');
+            const dc = doorColorsMap.get(`${row},${col}-T`) || 0;
+            cell.dataset.doorTopColor = String(dc);
+            cell.style.setProperty('--door-color-top', KEY_BADGE_COLORS[dc]);
+          }
+          if (doorsSet.has(`${row},${col}-R`)) {
+            cell.classList.add('door-right');
+            const dc = doorColorsMap.get(`${row},${col}-R`) || 0;
+            cell.dataset.doorRightColor = String(dc);
+            cell.style.setProperty('--door-color-right', KEY_BADGE_COLORS[dc]);
+          }
+          if (doorsSet.has(`${row},${col}-B`)) {
+            cell.classList.add('door-bottom');
+            const dc = doorColorsMap.get(`${row},${col}-B`) || 0;
+            cell.dataset.doorBottomColor = String(dc);
+            cell.style.setProperty('--door-color-bottom', KEY_BADGE_COLORS[dc]);
+          }
+          if (doorsSet.has(`${row},${col}-L`)) {
+            cell.classList.add('door-left');
+            const dc = doorColorsMap.get(`${row},${col}-L`) || 0;
+            cell.dataset.doorLeftColor = String(dc);
+            cell.style.setProperty('--door-color-left', KEY_BADGE_COLORS[dc]);
+          }
 
           if (col < boardSize - 1 && doorsSet.has(`${row},${col}-R`)) {
             const lock = document.createElement('span');
+            const dColor = doorColorsMap.get(`${row},${col}-R`) || 0;
             lock.className = 'door-lock-badge door-lock-right';
+            lock.dataset.keyColor = String(dColor);
+            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
             lock.setAttribute('aria-hidden', 'true');
-            lock.textContent = '🔒';
+            lock.innerHTML = getLockSvgMarkup(dColor, false);
             cell.append(lock);
           }
 
           if (row < boardSize - 1 && doorsSet.has(`${row},${col}-B`)) {
             const lock = document.createElement('span');
+            const dColor = doorColorsMap.get(`${row},${col}-B`) || 0;
             lock.className = 'door-lock-badge door-lock-bottom';
+            lock.dataset.keyColor = String(dColor);
+            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
             lock.setAttribute('aria-hidden', 'true');
-            lock.textContent = '🔒';
+            lock.innerHTML = getLockSvgMarkup(dColor, false);
             cell.append(lock);
           }
 
@@ -796,7 +934,7 @@
             cell.classList.add('cell-goal');
             const goalBadge = document.createElement('span');
             goalBadge.className = 'cell-icon';
-            goalBadge.textContent = theme.goalIcon;
+            goalBadge.innerHTML = getSpriteImgMarkup(theme.goalSprite, 52);
             goalBadge.setAttribute('aria-label', theme.goalLabel);
             cell.append(goalBadge);
           } else if (ch === 'E') {
@@ -804,7 +942,7 @@
             cell.classList.add('cell-enemy');
             const enemyBadge = document.createElement('span');
             enemyBadge.className = 'cell-icon';
-            enemyBadge.textContent = theme.enemyIcon;
+            enemyBadge.innerHTML = getSpriteImgMarkup(theme.enemySprite, 54);
             enemyBadge.setAttribute('aria-label', theme.enemyLabel);
             cell.append(enemyBadge);
           } else if (ch === 'C') {
@@ -812,15 +950,16 @@
             const coinBadge = document.createElement('span');
             coinBadge.className = 'cell-icon cell-coin-icon';
             coinBadge.dataset.pos = `${row},${col}`;
-            coinBadge.textContent = '🪙';
+            coinBadge.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 48);
             coinBadge.setAttribute('aria-label', 'Muntje');
             cell.append(coinBadge);
-          } else if (ch === 'K') {
-            initialKeysSet.add(`${row},${col}`);
+          } else if (getKeyColorIndex(ch) !== -1) {
+            const kIdx = getKeyColorIndex(ch);
+            initialKeysMap.set(`${row},${col}`, kIdx);
             const keyBadge = document.createElement('span');
             keyBadge.className = 'cell-icon cell-key-icon';
             keyBadge.dataset.pos = `${row},${col}`;
-            keyBadge.textContent = '🔑';
+            keyBadge.innerHTML = getKeySvgMarkup(kIdx);
             keyBadge.setAttribute('aria-label', 'Sleutel');
             cell.append(keyBadge);
           } else {
@@ -937,16 +1076,29 @@
         mini.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
         mini.style.gridTemplateRows = `repeat(${size}, 1fr)`;
 
+        const filledSet = new Set();
+        for (let r = 0; r < size; r += 1) {
+          for (let c = 0; c < size; c += 1) {
+            const ch = lvl.grid[r][c];
+            if (!'SGEKC'.includes(ch) && isCellFullyBoxed(r, c, size, walls)) {
+              filledSet.add(`${r},${c}`);
+            }
+          }
+        }
+
         for (let r = 0; r < size; r += 1) {
           for (let c = 0; c < size; c += 1) {
             const ch = lvl.grid[r][c];
             const cell = document.createElement('span');
             cell.className = 'picker-mini-cell';
+            const curFilled = filledSet.has(`${r},${c}`);
 
-            if (walls.has(`${r},${c}-T`)) cell.classList.add('wall-top');
-            if (walls.has(`${r},${c}-R`)) cell.classList.add('wall-right');
-            if (walls.has(`${r},${c}-B`)) cell.classList.add('wall-bottom');
-            if (walls.has(`${r},${c}-L`)) cell.classList.add('wall-left');
+            if (!curFilled) {
+              if (walls.has(`${r},${c}-T`) && !filledSet.has(`${r - 1},${c}`)) cell.classList.add('wall-top');
+              if (walls.has(`${r},${c}-R`) && !filledSet.has(`${r},${c + 1}`)) cell.classList.add('wall-right');
+              if (walls.has(`${r},${c}-B`) && !filledSet.has(`${r + 1},${c}`)) cell.classList.add('wall-bottom');
+              if (walls.has(`${r},${c}-L`) && !filledSet.has(`${r},${c - 1}`)) cell.classList.add('wall-left');
+            }
 
             if (doors.has(`${r},${c}-T`)) cell.classList.add('door-top');
             if (doors.has(`${r},${c}-R`)) cell.classList.add('door-right');
@@ -962,14 +1114,14 @@
               cell.append(img);
             } else if (ch === 'G') {
               cell.classList.add('cell-goal');
-              cell.textContent = theme.goalIcon;
+              cell.innerHTML = getSpriteImgMarkup(theme.goalSprite, 60);
             } else if (ch === 'E') {
               cell.classList.add('cell-enemy');
-              cell.textContent = theme.enemyIcon;
+              cell.innerHTML = getSpriteImgMarkup(theme.enemySprite, 62);
             } else if (ch === 'C') {
-              cell.textContent = '🪙';
-            } else if (ch === 'K') {
-              cell.textContent = '🔑';
+              cell.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 54);
+            } else if (getKeyColorIndex(ch) !== -1) {
+              cell.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
             } else {
               const topB = r === 0 || walls.has(`${r},${c}-T`);
               const rightB = c === size - 1 || walls.has(`${r},${c}-R`);
@@ -1005,10 +1157,11 @@
       tankControls.hidden = !isTank;
       dirControls.hidden = isTank;
 
-      const isHard = selectedDifficulty === 'hard';
-      btnTest.hidden = isHard;
-      btnTest.parentElement.classList.toggle('no-test', isHard);
-      directionPreview.hidden = isHard;
+      const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+      btnTest.hidden = isHardOrExpert;
+      btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
+      directionPreview.hidden = isHardOrExpert;
+      btnClearAll.hidden = selectedDifficulty === 'easy';
       answerProgressContainer.hidden = true;
       backToSetupButton.textContent = 'Ander level kiezen';
 
@@ -1062,10 +1215,11 @@
       tankControls.hidden = !isTank;
       dirControls.hidden = isTank;
 
-      const isHard = selectedDifficulty === 'hard';
-      btnTest.hidden = isHard;
-      btnTest.parentElement.classList.toggle('no-test', isHard);
-      directionPreview.hidden = isHard;
+      const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+      btnTest.hidden = isHardOrExpert;
+      btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
+      directionPreview.hidden = isHardOrExpert;
+      btnClearAll.hidden = selectedDifficulty === 'easy';
 
       controlSelection.hidden = true;
       vakkenspelSetup.hidden = true;
@@ -1124,7 +1278,8 @@
         return { kind: 'wall' };
       }
 
-      if (!doorsOpen && doorsSet.has(`${playerPos.row},${playerPos.col}-${delta.wall}`)) {
+      const doorEdge = `${playerPos.row},${playerPos.col}-${delta.wall}`;
+      if (doorsSet.has(doorEdge) && !collectedKeyColors.has(doorColorsMap.get(doorEdge) || 0)) {
         return { kind: 'door' };
       }
 
@@ -1139,18 +1294,34 @@
         updateSessionHeader();
       }
 
-      if (initialKeysSet.has(posKey) && !hasKey) {
-        hasKey = true;
-        doorsOpen = true;
+      if (initialKeysMap.has(posKey) && !collectedKeysPos.has(posKey)) {
+        collectedKeysPos.add(posKey);
+        const kColor = initialKeysMap.get(posKey);
         const keyEl = board.querySelector(`.cell-key-icon[data-pos="${posKey}"]`);
         if (keyEl) keyEl.classList.add('collected');
-        board.querySelectorAll('.vakkenspel-cell').forEach((cell) => {
-          cell.classList.add('door-unlocked');
-        });
-        board.querySelectorAll('.door-lock-badge').forEach((badge) => {
-          badge.classList.add('door-open');
-          badge.textContent = '🔓';
-        });
+
+        let allOfColorCollected = true;
+        for (const [kPos, cIdx] of initialKeysMap.entries()) {
+          if (cIdx === kColor && !collectedKeysPos.has(kPos)) {
+            allOfColorCollected = false;
+            break;
+          }
+        }
+
+        if (allOfColorCollected && !collectedKeyColors.has(kColor)) {
+          collectedKeyColors.add(kColor);
+          const colorStr = String(kColor);
+          board.querySelectorAll('.vakkenspel-cell').forEach((cell) => {
+            if (cell.dataset.doorTopColor === colorStr) cell.classList.add('door-unlocked-top');
+            if (cell.dataset.doorRightColor === colorStr) cell.classList.add('door-unlocked-right');
+            if (cell.dataset.doorBottomColor === colorStr) cell.classList.add('door-unlocked-bottom');
+            if (cell.dataset.doorLeftColor === colorStr) cell.classList.add('door-unlocked-left');
+          });
+          board.querySelectorAll(`.door-lock-badge[data-key-color="${kColor}"]`).forEach((badge) => {
+            badge.classList.add('door-open');
+            badge.innerHTML = getLockSvgMarkup(kColor, true);
+          });
+        }
       }
 
       if (enemiesSet.has(`${nr},${nc}`)) {
@@ -1197,14 +1368,14 @@
     }
 
     function finishStartWin() {
-      const theme = ANIMAL_THEMES[selectedAnimal];
       stage.classList.add('matched');
-      feedback.textContent = `Goed gedaan! Je hebt de ${theme.goalLabel.toLowerCase()} bereikt!`;
-      feedback.className = 'game-feedback correct';
+      feedback.textContent = '';
+      feedback.className = 'game-feedback';
 
       const progressItem = answerProgress[currentLevelIndex];
       if (progressItem) {
         progressItem.textContent = '😊';
+        replaceEmojisInElement(progressItem);
         progressItem.className = 'correct';
         progressItem.setAttribute('aria-label', `Ronde ${currentLevelIndex + 1}: goed`);
       }
@@ -1224,6 +1395,7 @@
           resultText.textContent = hasCoins
             ? `🪙 ${collectedCoinsSet.size} van de ${initialCoinsSet.size} muntjes verzameld!`
             : '';
+          replaceEmojisInElement(resultText);
           nextLevelButton.hidden = false;
           restartButton.hidden = true;
           changeSetupButton.hidden = true;
@@ -1232,6 +1404,7 @@
           resultText.textContent = hasCoins
             ? `🪙 ${collectedCoinsSet.size} van de ${initialCoinsSet.size} muntjes verzameld!`
             : '';
+          replaceEmojisInElement(resultText);
           nextLevelButton.hidden = true;
           restartButton.hidden = false;
           changeSetupButton.textContent = 'Ander level kiezen';
@@ -1260,9 +1433,10 @@
       stage.classList.remove('shake', 'matched');
 
       // Altijd opnieuw vanaf het beginpunt starten
-      const stepDelay = mode === 'test' ? 320 : 540;
-      const startDelay = mode === 'test' ? 140 : 260;
-      stage.classList.toggle('test-speed', mode === 'test');
+      const isFast = mode === 'test' || selectedDifficulty === 'expert';
+      const stepDelay = isFast ? 320 : 540;
+      const startDelay = isFast ? 140 : 260;
+      stage.classList.toggle('test-speed', isFast);
       resetItemsAndDoors();
       resetPlayerToStart(true);
       renderCommandBar(-1);
@@ -1317,7 +1491,7 @@
           const theme = ANIMAL_THEMES[selectedAnimal];
           finishStartFailure(
             `Oeps! Pas op voor de ${theme.enemyLabel.toLowerCase()}!`,
-            selectedDifficulty === 'hard',
+            selectedDifficulty === 'hard' || selectedDifficulty === 'expert',
             stepIndex
           );
           return;
@@ -1410,6 +1584,7 @@
 
     btnTest.addEventListener('click', () => runSequence('test'));
     btnStart.addEventListener('click', () => runSequence('start'));
+    btnClearAll.addEventListener('click', clearAllCommands);
 
     backToSetupButton.addEventListener('click', () => {
       clearTimeout(stepTimeoutId);
@@ -1486,6 +1661,7 @@
         const raw = localStorage.getItem('vakkenspel_editor_test');
         if (raw) {
           const testLevel = JSON.parse(raw);
+          isSingleLevelMode = true;
           selectedDifficulty = testLevel.difficulty || 'easy';
           activeLevels = [testLevel];
           currentLevelIndex = 0;
@@ -1509,10 +1685,11 @@
           tankControls.hidden = !isTank;
           dirControls.hidden = isTank;
 
-          const isHard = selectedDifficulty === 'hard';
-          btnTest.hidden = isHard;
-          btnTest.parentElement.classList.toggle('no-test', isHard);
-          directionPreview.hidden = isHard;
+          const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+          btnTest.hidden = isHardOrExpert;
+          btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
+          directionPreview.hidden = isHardOrExpert;
+          btnClearAll.hidden = selectedDifficulty === 'easy';
 
           controlSelection.hidden = true;
           vakkenspelSetup.hidden = true;
@@ -1526,6 +1703,7 @@
         // Negeer ongeldige testdata en start normaal
       }
     }
+    replaceEmojisInElement(document.body);
   </script>
 </body>
 </html>

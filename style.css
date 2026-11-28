@@ -39,6 +39,17 @@
   outline-offset: 4px;
 }
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -1554,15 +1565,13 @@ h1 {
 
 .picker-mini-cell {
   --wt: 0px 0px 0px transparent;
-  --wr: 0px 0px 0px transparent;
-  --wb: 0px 0px 0px transparent;
+  --wr: -1px 0 0 0 rgba(22, 67, 84, 0.14);
+  --wb: 0 -1px 0 0 rgba(22, 67, 84, 0.14);
   --wl: 0px 0px 0px transparent;
   display: grid;
   place-items: center;
   font-size: 0.72rem;
   line-height: 1;
-  border-right: 1px solid rgba(22, 67, 84, 0.14);
-  border-bottom: 1px solid rgba(22, 67, 84, 0.14);
   box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
 }
 
@@ -1574,7 +1583,10 @@ h1 {
 .picker-mini-cell.door-right { --wr: -2px 0 0 0 #8c5a2b; }
 .picker-mini-cell.door-bottom { --wb: 0 -2px 0 0 #8c5a2b; }
 .picker-mini-cell.door-left { --wl: 2px 0 0 0 #8c5a2b; }
-.picker-mini-cell.cell-filled { background: var(--deep-blue); }
+.picker-mini-cell.cell-filled {
+  background: var(--deep-blue);
+  box-shadow: 0 0 0 1px var(--deep-blue);
+}
 .picker-mini-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
 .picker-mini-cell.cell-goal { background: var(--success-light); }
 .picker-mini-cell.cell-enemy { background: var(--error-light); }
@@ -1673,14 +1685,12 @@ h1 {
 
 .vakkenspel-cell {
   --wt: 0px 0px 0px transparent;
-  --wr: 0px 0px 0px transparent;
-  --wb: 0px 0px 0px transparent;
+  --wr: -1px 0 0 0 rgba(22, 67, 84, 0.14);
+  --wb: 0 -1px 0 0 rgba(22, 67, 84, 0.14);
   --wl: 0px 0px 0px transparent;
   position: relative;
   display: grid;
   place-items: center;
-  border-right: 1px solid rgba(22, 67, 84, 0.14);
-  border-bottom: 1px solid rgba(22, 67, 84, 0.14);
   box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
   user-select: none;
 }
@@ -1701,20 +1711,20 @@ h1 {
   --wl: 4px 0 0 0 var(--deep-blue);
 }
 
-.vakkenspel-cell.door-top:not(.door-unlocked) {
-  --wt: 0 4px 0 0 #8c5a2b;
+.vakkenspel-cell.door-top:not(.door-unlocked-top) {
+  --wt: 0 4px 0 0 var(--door-color-top, #8c5a2b);
 }
 
-.vakkenspel-cell.door-right:not(.door-unlocked) {
-  --wr: -4px 0 0 0 #8c5a2b;
+.vakkenspel-cell.door-right:not(.door-unlocked-right) {
+  --wr: -4px 0 0 0 var(--door-color-right, #8c5a2b);
 }
 
-.vakkenspel-cell.door-bottom:not(.door-unlocked) {
-  --wb: 0 -4px 0 0 #8c5a2b;
+.vakkenspel-cell.door-bottom:not(.door-unlocked-bottom) {
+  --wb: 0 -4px 0 0 var(--door-color-bottom, #8c5a2b);
 }
 
-.vakkenspel-cell.door-left:not(.door-unlocked) {
-  --wl: 4px 0 0 0 #8c5a2b;
+.vakkenspel-cell.door-left:not(.door-unlocked-left) {
+  --wl: 4px 0 0 0 var(--door-color-left, #8c5a2b);
 }
 
 .door-lock-badge {
@@ -1722,8 +1732,8 @@ h1 {
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: clamp(20px, 4.8vmin, 38px);
+  height: clamp(20px, 4.8vmin, 38px);
   font-size: 1.35rem;
   line-height: 1;
   background: var(--soft-white);
@@ -1786,6 +1796,7 @@ h1 {
 
 .vakkenspel-cell.cell-filled {
   background: var(--deep-blue);
+  box-shadow: 0 0 0 1px var(--deep-blue);
 }
 
 .vakkenspel-board.grid-4 .cell-icon {
@@ -2132,8 +2143,39 @@ h1 {
   font-size: 0.98rem;
 }
 
+.vakkenspel-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
 .vakkenspel-footer-links .back-link {
   margin-top: 2px;
+}
+
+.clear-all-link {
+  margin-top: 2px;
+  padding: 6px 10px;
+  color: var(--error-color);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(162, 55, 55, 0.35);
+  border-radius: 6px;
+  transition: background 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.clear-all-link:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.clear-all-link:not(:disabled):active {
+  color: var(--soft-white);
+  background: var(--error-color);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2446,17 +2488,111 @@ h1 {
     padding: 64px 0 12px;
   }
 
+  .vakkenspel-game {
+    padding: clamp(20px, 2.8dvh, 38px) 0 6px;
+  }
+
+  .vakkenspel-game .eyebrow {
+    padding: 0 74px;
+    font-size: clamp(0.64rem, 2.5vw, 0.82rem);
+    margin-bottom: clamp(4px, 0.7dvh, 8px);
+  }
+
+  .vakkenspel-workspace {
+    gap: clamp(6px, 1dvh, 10px);
+  }
+
   .vakkenspel-level-options {
     grid-template-columns: 1fr;
   }
 
   .vakkenspel-stage {
-    width: min(100%, 340px, calc(100dvh - 465px));
+    width: min(82vw, 330px, 39dvh);
+  }
+
+  .vakkenspel-panel {
+    width: min(92vw, 330px);
+    padding: clamp(6px, 1dvh, 10px);
+    gap: clamp(4px, 0.7dvh, 8px);
+  }
+
+  .vakkenspel-panel .game-feedback:empty {
+    display: none;
+  }
+
+  .direction-preview {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+
+  .direction-preview-stage {
+    width: clamp(44px, 7dvh, 68px);
+    height: clamp(44px, 7dvh, 68px);
+  }
+
+  .direction-preview-label {
+    font-size: clamp(0.72rem, 1.4dvh, 0.82rem);
+  }
+
+  .command-bar-header {
+    margin-bottom: 3px;
+  }
+
+  .command-bar-title,
+  .command-bar-count {
+    font-size: clamp(0.72rem, 1.5dvh, 0.82rem);
+  }
+
+  .command-bar {
+    min-height: 36px;
+    max-height: clamp(44px, 10dvh, 88px);
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .command-row {
+    grid-template-columns: repeat(4, clamp(26px, 4.4dvh, 36px)) 14px;
+    gap: 4px;
+  }
+
+  .command-chip {
+    width: clamp(26px, 4.4dvh, 36px);
+    height: clamp(26px, 4.4dvh, 36px);
+    font-size: clamp(0.85rem, 1.8dvh, 1.05rem);
+  }
+
+  .control-pad,
+  .control-row {
+    gap: clamp(4px, 0.7dvh, 7px);
   }
 
   .control-key {
-    width: 66px;
-    height: 46px;
+    width: clamp(56px, 17vw, 68px);
+    height: clamp(34px, 5.2dvh, 46px);
+    padding: 2px;
+  }
+
+  .control-key-icon {
+    font-size: clamp(0.95rem, 2dvh, 1.25rem);
+  }
+
+  .control-key-label {
+    font-size: clamp(0.58rem, 1.2dvh, 0.68rem);
+  }
+
+  .action-btn {
+    padding: clamp(7px, 1.1dvh, 11px) 10px;
+    font-size: clamp(0.85rem, 1.8dvh, 0.96rem);
+  }
+
+  .vakkenspel-panel .back-link,
+  .vakkenspel-clear-btn {
+    margin-top: 0;
+    font-size: clamp(0.78rem, 1.5dvh, 0.9rem);
+  }
+
+  .vakkenspel-game .answer-progress {
+    margin-top: clamp(6px, 1dvh, 12px);
   }
 
   .table-selection,
