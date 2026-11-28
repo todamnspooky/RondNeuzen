@@ -1336,9 +1336,12 @@ h1 {
 }
 
 .vakkenspel-animal-options button img {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
+  padding: 5px;
   display: block;
+  background: var(--soft-white);
+  border-radius: 50%;
   pointer-events: none;
   user-select: none;
 }
