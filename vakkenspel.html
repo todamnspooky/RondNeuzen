@@ -2117,6 +2117,26 @@
       }
     }
 
+    function clearCellWallsPreservingBoxed(walls, size, r, c) {
+      const neighbors = [
+        ['T', -1, 0],
+        ['R', 0, 1],
+        ['B', 1, 0],
+        ['L', 0, -1]
+      ];
+      const keep = new Set();
+      neighbors.forEach(([side, dr, dc]) => {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size && isCellFullyBoxed(nr, nc, size, walls)) {
+          keep.add(side);
+        }
+      });
+      ['T', 'R', 'B', 'L'].forEach((s) => {
+        if (!keep.has(s)) setMakerEdge(walls, size, r, c, s, false);
+      });
+    }
+
     function handleMakerCellClick(r, c) {
       const draft = makerDrafts[activeMakerIndex];
       const size = draft.size;
@@ -2152,7 +2172,7 @@
         if (cur === 'S' || cur === 'G') return;
         const alreadyFilled = isCellFullyBoxed(r, c, size, draft.walls);
         if (alreadyFilled) {
-          ['T', 'R', 'B', 'L'].forEach((s) => setMakerEdge(draft.walls, size, r, c, s, false));
+          clearCellWallsPreservingBoxed(draft.walls, size, r, c);
         } else {
           draft.grid[r][c] = '.';
           ['T', 'R', 'B', 'L'].forEach((s) => {
@@ -2166,8 +2186,8 @@
         }
       } else if (activeMakerTool === 'erase') {
         if (cur === 'E' || cur === 'C' || cur === '#' || getKeyColorIndex(cur) !== -1) draft.grid[r][c] = '.';
+        clearCellWallsPreservingBoxed(draft.walls, size, r, c);
         ['T', 'R', 'B', 'L'].forEach((s) => {
-          setMakerEdge(draft.walls, size, r, c, s, false);
           setMakerEdge(draft.doors, size, r, c, s, false);
         });
         draft.doorColors.delete(`${r},${c}-R`);
