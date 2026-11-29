@@ -134,6 +134,8 @@
 
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Rekenspel/Sommen-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
   <script>
     if (
       typeof timesBank === 'undefined' || timesBank.length !== 100 ||
@@ -547,6 +549,7 @@
 
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented) return;
         if (gameSession.hidden || !result.hidden || selectedChoiceMode !== 'input' || isTransitioning) return;
         if (event.key >= '0' && event.key <= '9') {
           event.preventDefault();
@@ -594,6 +597,38 @@
       modeSelection.hidden = false;
     });
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: modeSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !modeSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: tableSelection,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !tableSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: document.getElementById('math-question'),
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && result.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: result,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !result.hidden,
+        isNavigable: isVisible
+      });
+    }
   </script>
 </body>
 </html>

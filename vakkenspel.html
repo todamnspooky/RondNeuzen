@@ -301,6 +301,8 @@
 
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Levels-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
   <script>
     if (
       typeof levelBank === 'undefined' ||
@@ -2572,6 +2574,38 @@
     });
 
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: controlSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !controlSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: vakkenspelSetup,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !vakkenspelSetup.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: levelPicker,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !levelPicker.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: result,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !result.hidden,
+        isNavigable: isVisible
+      });
+    }
   </script>
 </body>
 </html>

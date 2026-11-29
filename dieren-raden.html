@@ -94,6 +94,8 @@
 
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
   <script>
     // -------------------------------------------------------------------------
     // Fisher-Yates Shuffle Engine
@@ -313,7 +315,7 @@
         btn.type = 'button';
         btn.className = 'letter-key';
         btn.textContent = key.char;
-        btn.disabled = key.used;
+        btn.setAttribute('aria-disabled', key.used ? 'true' : 'false');
         btn.setAttribute('aria-label', `Letter ${key.char}`);
 
         if (!key.used) {
@@ -402,7 +404,7 @@
     // Interactie: Letter plaatsen
     // -------------------------------------------------------------------------
     function addLetterToNextSlot(key, sourceEl) {
-      if (isTransitioning) return;
+      if (isTransitioning || key.used) return;
 
       // Zoek het eerste lege, niet-gelockte slot
       const emptySlotIndex = slotStates.findIndex((s) => !s.locked && !s.current);
@@ -615,6 +617,39 @@
       }
     }
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: categorySelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !categorySelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: difficultySelection,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !difficultySelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: gameSession,
+        selector: '#word-slots button, #check-btn, #letter-keyboard button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && gameResult.hidden,
+        isNavigable: (el) => !el.hidden && el.offsetParent !== null && (el.id !== 'check-btn' || !el.disabled),
+        isSelectable: (el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true'
+      });
+      createGridNav({
+        container: gameResult,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !gameResult.hidden,
+        isNavigable: isVisible
+      });
+    }
   </script>
 </body>
 </html>

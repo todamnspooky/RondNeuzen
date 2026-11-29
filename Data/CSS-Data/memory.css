@@ -145,11 +145,12 @@
   transition: transform 180ms ease;
 }
 
-.memory-card:disabled {
+.memory-card:disabled,
+.memory-card[aria-disabled="true"] {
   cursor: default;
 }
 
-.memory-card:not(:disabled):active {
+.memory-card:not(:disabled):not([aria-disabled="true"]):active {
   transform: translateY(-2px) scale(1.05);
 }
 
@@ -220,11 +221,11 @@
 }
 
 @media (hover: hover) {
-  .memory-card:not(:disabled):hover {
+  .memory-card:not(:disabled):not([aria-disabled="true"]):hover {
     transform: translateY(-2px) scale(1.05);
   }
 
-  .memory-card:not(:disabled):hover .card-back {
+  .memory-card:not(:disabled):not([aria-disabled="true"]):hover .card-back {
     background: #245e70;
   }
 }

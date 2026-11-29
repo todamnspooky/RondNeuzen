@@ -143,6 +143,8 @@
 
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
   <script>
     if (
       typeof animalBank === 'undefined' ||
@@ -406,12 +408,12 @@
     function handleCardClick(event) {
       const card = event.currentTarget;
 
-      if (isBoardLocked || card.classList.contains('flipped') || card.classList.contains('matched')) {
+      if (isBoardLocked || card.getAttribute('aria-disabled') === 'true' || card.classList.contains('flipped') || card.classList.contains('matched')) {
         return;
       }
 
       card.classList.add('flipped');
-      card.disabled = true;
+      card.setAttribute('aria-disabled', 'true');
       card.setAttribute('aria-label', card.dataset.label);
       flippedCards.push(card);
 
@@ -480,7 +482,7 @@
           turnTimeoutId = setTimeout(() => {
             [firstCard, secondCard].forEach((unmatchedCard) => {
               unmatchedCard.classList.remove('flipped', 'mismatch');
-              unmatchedCard.disabled = false;
+              unmatchedCard.setAttribute('aria-disabled', 'false');
               unmatchedCard.setAttribute('aria-label', `Kaart ${unmatchedCard.dataset.index}`);
             });
             flippedCards = [];
@@ -492,7 +494,7 @@
           turnTimeoutId = setTimeout(() => {
             [firstCard, secondCard].forEach((unmatchedCard) => {
               unmatchedCard.classList.remove('flipped', 'mismatch');
-              unmatchedCard.disabled = false;
+              unmatchedCard.setAttribute('aria-disabled', 'false');
               unmatchedCard.setAttribute('aria-label', `Kaart ${unmatchedCard.dataset.index}`);
             });
             flippedCards = [];
@@ -573,6 +575,38 @@
       memorySetup.hidden = true;
       playerSelection.hidden = false;
     });
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: playerSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !playerSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: memorySetup,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !memorySetup.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: memoryBoard,
+        selector: 'button',
+        isActive: () => !gameSession.hidden && result.hidden,
+        isNavigable: (el) => !el.hidden,
+        isSelectable: (el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !el.classList.contains('flipped')
+      });
+      createGridNav({
+        container: result,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !result.hidden,
+        isNavigable: isVisible
+      });
+    }
     if (typeof replaceEmojisInElement === 'function') applyEmojis(document.body);
   </script>
 </body>

@@ -38,6 +38,14 @@
     </nav>
   </main>
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
-  <script>replaceEmojisInElement(document.body);</script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script>
+    replaceEmojisInElement(document.body);
+    createGridNav({
+      container: document.querySelector('.games-menu'),
+      selector: 'a'
+    });
+  </script>
 </body>
 </html>

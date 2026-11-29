@@ -1,7 +1,7 @@
 # Lokale test- en auditomgeving
 website test/
 __pycache__/
-brainstorm-route-spel.txt
+Data/Games-Data/Vakkenspel/vakkenspel-regels.txt
 Data/Games-Data/Vakkenspel/vakkenspel-editor.html
 Data/Games-Data/Vakkenspel/editor-server.py
 Data/Games-Data/Vakkenspel/start-editor.bat
