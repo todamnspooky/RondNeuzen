@@ -38,7 +38,8 @@
   display: none !important;
 }
 
-:focus-visible {
+:focus-visible,
+html.gamepad-active :focus {
   outline: 4px solid var(--deep-blue);
   outline-offset: 4px;
 }
@@ -128,7 +129,8 @@ body {
   opacity: 0;
 }
 
-.menu-toggle:focus-visible + .menu-button {
+.menu-toggle:focus-visible + .menu-button,
+html.gamepad-active .menu-toggle:focus + .menu-button {
   outline: 4px solid var(--deep-blue);
   outline-offset: 4px;
 }

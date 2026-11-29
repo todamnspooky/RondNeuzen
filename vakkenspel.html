@@ -303,6 +303,7 @@
   <script src="Data/Games-Data/Vakkenspel/Levels-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
   <script>
     if (
       typeof levelBank === 'undefined' ||
@@ -1820,7 +1821,20 @@
 
     // Toetsenbord-ondersteuning
     window.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented) return;
       if (gameSession.hidden || !result.hidden || isRunning) return;
+
+      const menuToggleEl = document.getElementById('menu-toggle');
+      if (menuToggleEl && menuToggleEl.checked) return;
+
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.closest && activeEl.closest('.games-link, #menu-toggle, .menu')) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        backToSetupButton.click();
+        return;
+      }
 
       if (selectedControlMode === 'tank') {
         if (event.key === 'ArrowUp') { event.preventDefault(); addCommand('forward'); }
@@ -1837,8 +1851,11 @@
       if (event.key === 'Backspace' && commands.length > 0) {
         event.preventDefault();
         removeCommandAt(commands.length - 1);
-      } else if (event.key === 'Enter' && commands.length > 0) {
-        const activeTag = document.activeElement?.tagName;
+      } else if ((event.key === 't' || event.key === 'T') && !btnTest.hidden && !btnTest.disabled && commands.length > 0) {
+        event.preventDefault();
+        runSequence('test');
+      } else if ((event.key === 'Enter' || event.key === ' ') && commands.length > 0) {
+        const activeTag = activeEl?.tagName;
         if (activeTag === 'BUTTON' || activeTag === 'A' || activeTag === 'INPUT') return;
         event.preventDefault();
         runSequence('start');
