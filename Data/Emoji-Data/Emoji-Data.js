@@ -258,7 +258,18 @@ const emojiBank = Object.freeze([
   Object.freeze({ id: "speedboot", emoji: "🚤", label: "Speedboot", category: "voertuigen", src: "Data/Emoji-Data/speedboot.webp" }),
   Object.freeze({ id: "veerboot", emoji: "⛴️", label: "Veerboot", category: "voertuigen", src: "Data/Emoji-Data/veerboot.webp" }),
   Object.freeze({ id: "kano", emoji: "🛶", label: "Kano", category: "voertuigen", src: "Data/Emoji-Data/kano.webp" }),
-  Object.freeze({ id: "sportvliegtuig", emoji: "🛩️", label: "Sportvliegtuig", category: "voertuigen", src: "Data/Emoji-Data/sportvliegtuig.webp" })
+  Object.freeze({ id: "sportvliegtuig", emoji: "🛩️", label: "Sportvliegtuig", category: "voertuigen", src: "Data/Emoji-Data/sportvliegtuig.webp" }),
+  Object.freeze({ id: "nul", emoji: "0️⃣", label: "Cijfer nul", category: "symbolen", src: "Data/Emoji-Data/cijfer-nul.webp" }),
+  Object.freeze({ id: "een", emoji: "1️⃣", label: "Cijfer een", category: "symbolen", src: "Data/Emoji-Data/een.webp" }),
+  Object.freeze({ id: "twee", emoji: "2️⃣", label: "Cijfer twee", category: "symbolen", src: "Data/Emoji-Data/twee.webp" }),
+  Object.freeze({ id: "drie", emoji: "3️⃣", label: "Cijfer drie", category: "symbolen", src: "Data/Emoji-Data/drie.webp" }),
+  Object.freeze({ id: "vier", emoji: "4️⃣", label: "Cijfer vier", category: "symbolen", src: "Data/Emoji-Data/vier.webp" }),
+  Object.freeze({ id: "vijf", emoji: "5️⃣", label: "Cijfer vijf", category: "symbolen", src: "Data/Emoji-Data/vijf.webp" }),
+  Object.freeze({ id: "zes", emoji: "6️⃣", label: "Cijfer zes", category: "symbolen", src: "Data/Emoji-Data/zes.webp" }),
+  Object.freeze({ id: "zeven", emoji: "7️⃣", label: "Cijfer zeven", category: "symbolen", src: "Data/Emoji-Data/zeven.webp" }),
+  Object.freeze({ id: "acht", emoji: "8️⃣", label: "Cijfer acht", category: "symbolen", src: "Data/Emoji-Data/acht.webp" }),
+  Object.freeze({ id: "negen", emoji: "9️⃣", label: "Cijfer negen", category: "symbolen", src: "Data/Emoji-Data/negen.webp" }),
+  Object.freeze({ id: "toetsenbord", emoji: "⌨️", label: "Toetsenbord", category: "voorwerpen", src: "Data/Emoji-Data/toetsenbord.webp" })
 ]);
 
 const emojiById = new Map();
@@ -313,7 +324,7 @@ function replaceEmojisInElement(root, options = {}) {
     if (node.parentElement && (node.parentElement.tagName === 'SCRIPT' || node.parentElement.tagName === 'STYLE')) continue;
     textNodes.push(node);
   }
-  const emojiRegex = /[\u{1F004}-\u{1F0CF}\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu;
+  const emojiRegex = /(?:[0-9#*]\uFE0F?\u20E3|[\u{1F004}-\u{1F0CF}\u{1F300}-\u{1FAFF}\u231A-\u23FF\u25AA-\u25FE\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?)/gu;
   textNodes.forEach((textNode) => {
     const val = textNode.nodeValue;
     if (!val || !emojiRegex.test(val)) return;
@@ -323,6 +334,7 @@ function replaceEmojisInElement(root, options = {}) {
     let match;
     let changed = false;
     while ((match = emojiRegex.exec(val)) !== null) {
+      if (match[0] === '\u25B6') continue;
       const entry = getEmojiEntry(match[0]);
       if (!entry) continue;
       changed = true;

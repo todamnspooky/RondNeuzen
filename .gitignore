@@ -1,11 +1,5 @@
 # Lokale test- en auditomgeving
 website test/
-nieuwe_fotoselectie/
-Data/NIEUWE DIEREN/
-download_photos.py
-process_crops.py
-fetch_and_crop.py
-finish_selection.py
 __pycache__/
 brainstorm-route-spel.txt
 Data/Games-Data/Vakkenspel/vakkenspel-editor.html

@@ -8,7 +8,8 @@
   <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
   <link rel="manifest" href="Data/Favicon/site.webmanifest">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/vakkenspel.css">
 </head>
 <body>
   <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
@@ -81,6 +82,8 @@
           <button type="button" data-difficulty="medium">Gemiddeld</button>
           <button type="button" data-difficulty="hard">Moeilijk</button>
           <button type="button" data-difficulty="expert">Expert</button>
+          <button type="button" data-difficulty="hardplus">Moeilijk+</button>
+          <button type="button" data-difficulty="expertplus">Expert+</button>
         </div>
         <button type="button" class="vakkenspel-pick-btn" id="open-level-picker">Kies zelf een level</button>
         <button type="button" class="vakkenspel-pick-btn" id="open-level-maker">Maak een level</button>
@@ -358,8 +361,20 @@
       easy: Object.freeze({ label: 'Makkelijk', size: 4, maxSteps: 15 }),
       medium: Object.freeze({ label: 'Gemiddeld', size: 6, maxSteps: 35 }),
       hard: Object.freeze({ label: 'Moeilijk', size: 6, maxSteps: 55 }),
-      expert: Object.freeze({ label: 'Expert', size: 8, maxSteps: Infinity })
+      // Moeilijk+ gebruikt dezelfde levels en regels als Moeilijk, maar je route wordt gewist bij een vijand
+      hardplus: Object.freeze({ label: 'Moeilijk+', size: 6, maxSteps: 55, levelSet: 'hard' }),
+      expert: Object.freeze({ label: 'Expert', size: 8, maxSteps: Infinity }),
+      // Expert+ gebruikt dezelfde levels en regels als Expert, maar je route wordt gewist bij een vijand
+      expertplus: Object.freeze({ label: 'Expert+', size: 8, maxSteps: Infinity, levelSet: 'expert' })
     });
+
+    function isNoHelpDifficulty(diff) {
+      return diff === 'hard' || diff === 'hardplus' || diff === 'expert' || diff === 'expertplus';
+    }
+
+    function isExpertLike(diff) {
+      return diff === 'expert' || diff === 'expertplus';
+    }
 
     const COMMAND_META = Object.freeze({
       forward: Object.freeze({ icon: '▲', label: 'Vooruit' }),
@@ -464,6 +479,7 @@
     let wallsSet = new Set();
     let doorsSet = new Set();
     let enemiesSet = new Set();
+    let filledBlocksSet = new Set();
     let initialCoinsSet = new Set();
     let collectedCoinsSet = new Set();
     let initialKeysMap = new Map();
@@ -708,7 +724,7 @@
     }
 
     function updateDirectionPreview(instant = false) {
-      if (selectedDifficulty === 'hard' || selectedDifficulty === 'expert') return;
+      if (isNoHelpDifficulty(selectedDifficulty)) return;
 
       const target = isRunning
         ? { dir: playerPos.dir, angle: visualAngle }
@@ -791,6 +807,7 @@
     }
 
     function getMaxSteps() {
+      if (isCustomMakerMode) return Infinity;
       return (DIFFICULTY_INFO[selectedDifficulty] && DIFFICULTY_INFO[selectedDifficulty].maxSteps) || 15;
     }
 
@@ -809,7 +826,8 @@
       });
     }
 
-    function renderCommandBar(activeIndex = -1, isErrorStep = false) {
+    function renderCommandBar(activeIndex = -1, isErrorStep = false, scrollToBottom = false) {
+      const prevScrollTop = commandBar.scrollTop;
       commandBar.replaceChildren();
       commandCount.textContent = commands.length === 1 ? '1 stap' : `${commands.length} stappen`;
 
@@ -823,6 +841,7 @@
       }
 
       const STEPS_PER_ROW = 4;
+      let activeRowEl = null;
 
       for (let rowStart = 0; rowStart < commands.length; rowStart += STEPS_PER_ROW) {
         const rowEl = document.createElement('div');
@@ -835,7 +854,10 @@
           const chip = document.createElement('button');
           chip.type = 'button';
           chip.className = 'command-chip';
-          if (selectedDifficulty !== 'expert') {
+          if (index === activeIndex) {
+            activeRowEl = rowEl;
+          }
+          if (!isExpertLike(selectedDifficulty)) {
             if (index === activeIndex) {
               chip.classList.add(isErrorStep ? 'error' : 'active');
             } else if (activeIndex > index) {
@@ -860,6 +882,15 @@
         commandBar.append(rowEl);
       }
 
+      if (activeRowEl) {
+        const targetTop = activeRowEl.offsetTop - commandBar.offsetTop - (commandBar.clientHeight - activeRowEl.offsetHeight) / 2;
+        commandBar.scrollTop = Math.max(0, targetTop);
+      } else if (scrollToBottom) {
+        commandBar.scrollTop = commandBar.scrollHeight;
+      } else {
+        commandBar.scrollTop = prevScrollTop;
+      }
+
       setControlsLocked(isRunning);
     }
 
@@ -878,7 +909,7 @@
         feedback.textContent = '';
         feedback.className = 'game-feedback';
       }
-      renderCommandBar();
+      renderCommandBar(-1, false, true);
       updateDirectionPreview(false);
     }
 
@@ -927,6 +958,7 @@
       });
       doorsSet = buildWallsSet(parsedDoorEdges, boardSize);
       enemiesSet = new Set();
+      filledBlocksSet = new Set();
       initialCoinsSet = new Set();
       collectedCoinsSet = new Set();
       initialKeysMap = new Map();
@@ -1018,8 +1050,11 @@
             cell.append(lock);
           }
 
-          if (ch === 'E' || ch === '#') enemiesSet.add(`${row},${col}`);
-          if (ch === '#') cell.classList.add('cell-filled');
+          if (ch === 'E') enemiesSet.add(`${row},${col}`);
+          if (ch === '#') {
+            filledBlocksSet.add(`${row},${col}`);
+            cell.classList.add('cell-filled');
+          }
           if (ch === 'S') {
             startRow = row;
             startCol = col;
@@ -1077,7 +1112,7 @@
         startCol,
         boardSize,
         wallsSet,
-        enemiesSet,
+        new Set([...enemiesSet, ...filledBlocksSet]),
         level.startDir,
         doorsSet
       );
@@ -1286,6 +1321,7 @@
       stepTimeoutId = null;
       isRunning = false;
       isSingleLevelMode = true;
+      isCustomMakerMode = false;
       selectedDifficulty = level.difficulty || 'easy';
       activeLevels = [level];
       currentLevelIndex = 0;
@@ -1296,7 +1332,7 @@
       tankControls.hidden = !isTank;
       dirControls.hidden = isTank;
 
-      const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+      const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
       btnTest.hidden = isHardOrExpert;
       btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
       directionPreview.hidden = isHardOrExpert;
@@ -1326,7 +1362,8 @@
       backToSetupButton.textContent = 'Terug naar menu';
 
       const matchingLevels = levelBank.filter(
-        (lvl) => lvl.difficulty === selectedDifficulty && isLevelSolvable(lvl.grid, lvl.walls, lvl.doors)
+        (lvl) => lvl.difficulty === (DIFFICULTY_INFO[selectedDifficulty].levelSet || selectedDifficulty)
+          && isLevelSolvable(lvl.grid, lvl.walls, lvl.doors)
       );
       if (selectedDifficulty === 'easy') {
         const introLevels = matchingLevels.slice(0, 3);
@@ -1357,7 +1394,7 @@
       tankControls.hidden = !isTank;
       dirControls.hidden = isTank;
 
-      const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+      const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
       btnTest.hidden = isHardOrExpert;
       btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
       directionPreview.hidden = isHardOrExpert;
@@ -1416,7 +1453,7 @@
         return { kind: 'edge' };
       }
 
-      if (wallsSet.has(`${playerPos.row},${playerPos.col}-${delta.wall}`)) {
+      if (wallsSet.has(`${playerPos.row},${playerPos.col}-${delta.wall}`) || filledBlocksSet.has(`${nr},${nc}`)) {
         return { kind: 'wall' };
       }
 
@@ -1558,7 +1595,7 @@
             : 'Je hebt alle levels gehaald!';
           nextLevelButton.hidden = true;
           restartButton.hidden = false;
-          changeSetupButton.textContent = 'Opnieuw kiezen!';
+          changeSetupButton.textContent = isCustomMakerMode ? 'Terug naar editor' : 'Opnieuw kiezen!';
           changeSetupButton.hidden = false;
         }
 
@@ -1575,7 +1612,7 @@
       stage.classList.remove('shake', 'matched');
 
       // Altijd opnieuw vanaf het beginpunt starten
-      const isFast = mode === 'test' || selectedDifficulty === 'expert';
+      const isFast = mode === 'test' || isExpertLike(selectedDifficulty);
       const stepDelay = isFast ? 320 : 540;
       const startDelay = isFast ? 140 : 260;
       stage.classList.toggle('test-speed', isFast);
@@ -1633,7 +1670,7 @@
           const theme = ANIMAL_THEMES[selectedAnimal];
           finishStartFailure(
             `Oeps! Pas op voor de ${theme.enemyLabel.toLowerCase()}!`,
-            selectedDifficulty === 'hard' || selectedDifficulty === 'expert',
+            selectedDifficulty === 'hardplus' || selectedDifficulty === 'expertplus',
             stepIndex
           );
           return;
@@ -1799,6 +1836,8 @@
         event.preventDefault();
         removeCommandAt(commands.length - 1);
       } else if (event.key === 'Enter' && commands.length > 0) {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'BUTTON' || activeTag === 'A' || activeTag === 'INPUT') return;
         event.preventDefault();
         runSequence('start');
       }
@@ -1812,6 +1851,7 @@
         if (raw) {
           const testLevel = JSON.parse(raw);
           isSingleLevelMode = true;
+      isCustomMakerMode = false;
           selectedDifficulty = testLevel.difficulty || 'easy';
           activeLevels = [testLevel];
           currentLevelIndex = 0;
@@ -1835,7 +1875,7 @@
           tankControls.hidden = !isTank;
           dirControls.hidden = isTank;
 
-          const isHardOrExpert = selectedDifficulty === 'hard' || selectedDifficulty === 'expert';
+          const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
           btnTest.hidden = isHardOrExpert;
           btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
           directionPreview.hidden = isHardOrExpert;
@@ -1887,7 +1927,7 @@
       L: { dr: 0, dc: -1, side: 'R' }
     };
 
-    function createBlankMakerDraft(size = 6) {
+    function createBlankBoardState(size = 6) {
       const grid = Array.from({ length: size }, () => Array(size).fill('.'));
       grid[size - 1][0] = 'S';
       grid[0][size - 1] = 'G';
@@ -1898,6 +1938,37 @@
         doors: new Set(),
         doorColors: new Map()
       };
+    }
+
+    function applyBoardStateToDraft(draft, state) {
+      draft.size = state.size;
+      draft.grid = state.grid;
+      draft.walls = state.walls;
+      draft.doors = state.doors;
+      draft.doorColors = state.doorColors;
+      draft._previewAngle = state._previewAngle;
+    }
+
+    function createBlankMakerDraft(size = 6) {
+      const initial = createBlankBoardState(size);
+      const draft = { bySize: { [size]: initial } };
+      applyBoardStateToDraft(draft, initial);
+      return draft;
+    }
+
+    function switchMakerDraftSize(draft, newSize) {
+      if (!draft.bySize) draft.bySize = {};
+      draft.bySize[draft.size] = {
+        size: draft.size,
+        grid: draft.grid,
+        walls: draft.walls,
+        doors: draft.doors,
+        doorColors: draft.doorColors,
+        _previewAngle: draft._previewAngle
+      };
+      const next = draft.bySize[newSize] || createBlankBoardState(newSize);
+      draft.bySize[newSize] = next;
+      applyBoardStateToDraft(draft, next);
     }
 
     function setMakerEdge(edgeSet, size, r, c, side, value) {
@@ -1933,7 +2004,7 @@
       });
       return {
         id: `eigen-${idx + 1}`,
-        difficulty: draft.size === 4 ? 'easy' : 'medium',
+        difficulty: draft.size === 4 ? 'easy' : (draft.size === 8 ? 'expert' : 'medium'),
         startDir: 'up',
         grid: draft.grid.map((row) => row.join('')),
         walls: canonicalEdgesFromSet(draft.walls, draft.size),
@@ -1941,9 +2012,12 @@
       };
     }
 
-    function deserializeMakerDraft(lvl) {
-      const size = Array.isArray(lvl?.grid) ? lvl.grid.length : 6;
-      const grid = (lvl?.grid || []).map((row) => row.split(''));
+    function deserializeBoardState(lvl) {
+      const rawSize = Array.isArray(lvl?.grid) ? lvl.grid.length : 6;
+      const size = (rawSize === 4 || rawSize === 6 || rawSize === 8) ? rawSize : 6;
+      const grid = (lvl?.grid && lvl.grid.length === size)
+        ? lvl.grid.map((row) => String(row).padEnd(size, '.').slice(0, size).split(''))
+        : createBlankBoardState(size).grid;
       const walls = buildWallsSet(lvl?.walls || [], size);
       const doorColors = new Map();
       const parsedDoorEdges = (lvl?.doors || []).map((token) => {
@@ -1952,7 +2026,35 @@
         return edge;
       });
       const doors = buildWallsSet(parsedDoorEdges, size);
+      // Oude opslag: '#' omzetten naar een dichtgemuurd vakje (zelfde systeem als de editor)
+      grid.forEach((row, r) => {
+        row.forEach((ch, c) => {
+          if (ch !== '#') return;
+          row[c] = '.';
+          ['T', 'R', 'B', 'L'].forEach((s) => setMakerEdge(walls, size, r, c, s, true));
+        });
+      });
       return { size, grid, walls, doors, doorColors };
+    }
+
+    function deserializeMakerDraft(entry) {
+      if (entry && entry.boards && typeof entry.boards === 'object') {
+        const bySize = {};
+        [4, 6, 8].forEach((sz) => {
+          if (entry.boards[sz]) bySize[sz] = deserializeBoardState(entry.boards[sz]);
+        });
+        const activeSize = (entry.activeSize === 4 || entry.activeSize === 6 || entry.activeSize === 8)
+          ? entry.activeSize
+          : 6;
+        if (!bySize[activeSize]) bySize[activeSize] = createBlankBoardState(activeSize);
+        const draft = { bySize };
+        applyBoardStateToDraft(draft, bySize[activeSize]);
+        return draft;
+      }
+      const state = deserializeBoardState(entry);
+      const draft = { bySize: { [state.size]: state } };
+      applyBoardStateToDraft(draft, state);
+      return draft;
     }
 
     let makerDrafts = [createBlankMakerDraft(6)];
@@ -1976,7 +2078,22 @@
 
     function saveMakerDrafts() {
       try {
-        const serialized = makerDrafts.map((d, i) => serializeMakerDraft(d, i));
+        const serialized = makerDrafts.map((d, i) => {
+          if (!d.bySize) d.bySize = {};
+          d.bySize[d.size] = {
+            size: d.size,
+            grid: d.grid,
+            walls: d.walls,
+            doors: d.doors,
+            doorColors: d.doorColors,
+            _previewAngle: d._previewAngle
+          };
+          const boards = {};
+          Object.keys(d.bySize).forEach((sz) => {
+            boards[sz] = serializeMakerDraft(d.bySize[sz], i);
+          });
+          return { activeSize: d.size, boards };
+        });
         localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(serialized));
       } catch (err) {
         // Negeer opslagfouten
@@ -2033,7 +2150,20 @@
         draft.grid[r][c] = cur === targetChar ? '.' : targetChar;
       } else if (activeMakerTool === 'fill') {
         if (cur === 'S' || cur === 'G') return;
-        draft.grid[r][c] = cur === '#' ? '.' : '#';
+        const alreadyFilled = isCellFullyBoxed(r, c, size, draft.walls);
+        if (alreadyFilled) {
+          ['T', 'R', 'B', 'L'].forEach((s) => setMakerEdge(draft.walls, size, r, c, s, false));
+        } else {
+          draft.grid[r][c] = '.';
+          ['T', 'R', 'B', 'L'].forEach((s) => {
+            setMakerEdge(draft.doors, size, r, c, s, false);
+            setMakerEdge(draft.walls, size, r, c, s, true);
+          });
+          draft.doorColors.delete(`${r},${c}-R`);
+          draft.doorColors.delete(`${r},${c}-B`);
+          draft.doorColors.delete(`${r - 1},${c}-B`);
+          draft.doorColors.delete(`${r},${c - 1}-R`);
+        }
       } else if (activeMakerTool === 'erase') {
         if (cur === 'E' || cur === 'C' || cur === '#' || getKeyColorIndex(cur) !== -1) draft.grid[r][c] = '.';
         ['T', 'R', 'B', 'L'].forEach((s) => {
@@ -2119,18 +2249,40 @@
       makerBoardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
       makerBoardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
 
+      const isMakerFilled = (rr, cc) => rr >= 0 && rr < size && cc >= 0 && cc < size
+        && draft.grid[rr][cc] === '.' && isCellFullyBoxed(rr, cc, size, draft.walls);
+
+      const makerBlocked = new Set();
+      let makerStartRow = size - 1;
+      let makerStartCol = 0;
+      for (let rr = 0; rr < size; rr += 1) {
+        for (let cc = 0; cc < size; cc += 1) {
+          if (draft.grid[rr][cc] === 'S') { makerStartRow = rr; makerStartCol = cc; }
+          if (draft.grid[rr][cc] === 'E' || isMakerFilled(rr, cc)) makerBlocked.add(`${rr},${cc}`);
+        }
+      }
+      const makerStartDir = resolveStartDir(makerStartRow, makerStartCol, size, draft.walls, makerBlocked, 'up', draft.doors);
+      const baseAngle = DIR_TO_ANGLE[makerStartDir] || 0;
+      const prevAngle = typeof draft._previewAngle === 'number' ? draft._previewAngle : baseAngle;
+      const prevMod = ((prevAngle % 360) + 360) % 360;
+      let diffAngle = baseAngle - prevMod;
+      if (diffAngle > 180) diffAngle -= 360;
+      if (diffAngle < -180) diffAngle += 360;
+      const makerStartAngle = prevAngle + diffAngle;
+      draft._previewAngle = makerStartAngle;
+
       for (let r = 0; r < size; r += 1) {
         for (let c = 0; c < size; c += 1) {
           const ch = draft.grid[r][c];
           const cell = document.createElement('div');
           cell.className = 'maker-cell';
-          const curFilled = ch === '#';
+          const curFilled = isMakerFilled(r, c);
 
           if (!curFilled) {
-            if (draft.walls.has(`${r},${c}-T`)) cell.classList.add('wall-top');
-            if (draft.walls.has(`${r},${c}-R`)) cell.classList.add('wall-right');
-            if (draft.walls.has(`${r},${c}-B`)) cell.classList.add('wall-bottom');
-            if (draft.walls.has(`${r},${c}-L`)) cell.classList.add('wall-left');
+            if (draft.walls.has(`${r},${c}-T`) && !isMakerFilled(r - 1, c)) cell.classList.add('wall-top');
+            if (draft.walls.has(`${r},${c}-R`) && !isMakerFilled(r, c + 1)) cell.classList.add('wall-right');
+            if (draft.walls.has(`${r},${c}-B`) && !isMakerFilled(r + 1, c)) cell.classList.add('wall-bottom');
+            if (draft.walls.has(`${r},${c}-L`) && !isMakerFilled(r, c - 1)) cell.classList.add('wall-left');
           }
 
           if (draft.doors.has(`${r},${c}-T`)) {
@@ -2158,6 +2310,15 @@
             const img = document.createElement('img');
             img.src = theme.sprite;
             img.alt = theme.label;
+            if (prevAngle !== makerStartAngle) {
+              img.style.transform = `rotate(${prevAngle}deg)`;
+              requestAnimationFrame(() => {
+                void img.offsetWidth;
+                img.style.transform = `rotate(${makerStartAngle}deg)`;
+              });
+            } else {
+              img.style.transform = `rotate(${makerStartAngle}deg)`;
+            }
             content.append(img);
           } else if (ch === 'G') {
             cell.classList.add('cell-goal');
@@ -2333,8 +2494,9 @@
     makerSizeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const newSize = Number(btn.dataset.makerSize);
-        if (makerDrafts[activeMakerIndex].size === newSize) return;
-        makerDrafts[activeMakerIndex] = createBlankMakerDraft(newSize);
+        const draft = makerDrafts[activeMakerIndex];
+        if (draft.size === newSize) return;
+        switchMakerDraftSize(draft, newSize);
         saveMakerDrafts();
         renderMaker();
       });

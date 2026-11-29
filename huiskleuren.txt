@@ -63,7 +63,7 @@ Error - Achtergrond (Licht rood)
 
 KOPIEERTIP
 ==========
-Kopieëer de HEX-codes direct naar je design-tool. De RGB-waarden zijn voor tools
+Kopieer de HEX-codes direct naar je design-tool. De RGB-waarden zijn voor tools
 die geen HEX accepteren.
 
 QUICK REFERENCE (Kopiëren)

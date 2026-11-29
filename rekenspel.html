@@ -8,7 +8,8 @@
   <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
   <link rel="manifest" href="Data/Favicon/site.webmanifest">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/rekenspel.css">
 </head>
 <body>
   <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
@@ -546,7 +547,7 @@
 
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', (event) => {
-        if (gameSession.hidden || selectedChoiceMode !== 'input' || isTransitioning) return;
+        if (gameSession.hidden || !result.hidden || selectedChoiceMode !== 'input' || isTransitioning) return;
         if (event.key >= '0' && event.key <= '9') {
           event.preventDefault();
           handleKeypadInput(event.key);

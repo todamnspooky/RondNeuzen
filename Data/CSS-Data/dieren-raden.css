@@ -1,0 +1,237 @@
+/* ==========================================================================
+   DIEREN RADEN (Spelling & Fotoraadsel) - Paginaspecifieke stijl
+   ========================================================================== */
+
+#difficulty-selection .table-options button {
+  font-size: clamp(1.2rem, 3.5vw, 1.45rem);
+  letter-spacing: 0.06em;
+  min-height: 58px;
+}
+
+.game-feedback.incorrect .feedback-target-word {
+  color: var(--deep-blue);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.game-feedback.incorrect .correct-letter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 2px;
+  vertical-align: 0;
+  line-height: 1;
+  color: var(--success-color);
+  background: var(--success-light);
+  border: 2px solid var(--success-color);
+  border-radius: 50%;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(23, 107, 69, 0.18);
+}
+
+.animal-photo-card {
+  width: 100%;
+  max-width: min(240px, 26dvh);
+  aspect-ratio: 3 / 4;
+  height: auto;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  background: var(--soft-white);
+  border: 4px solid var(--soft-white);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(22, 67, 84, 0.16);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.animal-photo-card.matched {
+  border-color: var(--success-color);
+  box-shadow: 0 0 0 3px var(--success-light), 0 8px 24px rgba(22, 67, 84, 0.16);
+}
+
+.animal-photo-card.mismatch {
+  border-color: var(--error-color);
+  box-shadow: 0 0 0 3px var(--error-light), 0 8px 24px rgba(22, 67, 84, 0.16);
+}
+
+.animal-photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  transform: translateZ(0);
+}
+
+.word-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 24px;
+}
+
+.word-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.letter-slot {
+  display: grid;
+  width: 48px;
+  height: 56px;
+  padding: 0;
+  color: var(--deep-blue);
+  font-family: Arial, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  place-items: center;
+  user-select: none;
+  background: rgba(248, 252, 253, 0.9);
+  border: 2px dashed rgba(22, 67, 84, 0.35);
+  border-radius: 8px;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.letter-slot.filled {
+  cursor: pointer;
+  background: var(--soft-white);
+  border-style: solid;
+  border-color: var(--deep-blue);
+  box-shadow: 0 4px 10px rgba(22, 67, 84, 0.12);
+}
+
+.letter-slot.locked {
+  cursor: default;
+  background: rgba(207, 234, 243, 0.5);
+  border-style: solid;
+  border-color: rgba(22, 67, 84, 0.5);
+}
+
+.letter-slot.correct-wave {
+  color: var(--soft-white);
+  background: var(--success-color);
+  border-color: var(--success-color);
+  transform: scale(1.08);
+}
+
+.letter-slot.correct-slot {
+  color: var(--soft-white);
+  background: var(--success-color);
+  border-color: var(--success-color);
+  box-shadow: 0 0 0 2px var(--success-light), 0 4px 10px rgba(23, 107, 69, 0.2);
+}
+
+.letter-slot.wrong-slot {
+  color: var(--soft-white);
+  background: var(--error-color);
+  border-color: var(--error-color);
+  box-shadow: 0 0 0 2px var(--error-light), 0 4px 10px rgba(162, 55, 55, 0.2);
+}
+
+.letter-keyboard {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  max-width: 380px;
+  gap: 8px;
+  margin: 0 auto;
+}
+
+.letter-key {
+  display: grid;
+  height: 52px;
+  padding: 0;
+  color: var(--deep-blue);
+  font-family: Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--soft-white);
+  border: 2px solid rgba(22, 67, 84, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(22, 67, 84, 0.08);
+  place-items: center;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background 180ms ease, opacity 180ms ease;
+}
+
+.letter-key:hover:not(:disabled) {
+  background: rgba(248, 252, 253, 1);
+  border-color: var(--deep-blue);
+  transform: translateY(-2px);
+}
+
+.letter-key:disabled {
+  cursor: default;
+  opacity: 0.25;
+  background: rgba(22, 67, 84, 0.06);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.word-row.shake {
+  animation: shake 300ms ease;
+}
+
+.flying-letter {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-family: Arial, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--deep-blue);
+  pointer-events: none;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(22, 67, 84, 0.12);
+  will-change: transform, box-shadow;
+  transform-origin: 50% 50%;
+}
+
+.letter-slot.incoming,
+.letter-key.incoming {
+  color: transparent !important;
+}
+
+@keyframes letterPop {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.letter-slot.pop,
+.letter-key.pop {
+  animation: letterPop 190ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-height: 740px) {
+  .animal-photo-card {
+    max-width: min(200px, 24dvh);
+    margin-bottom: 12px;
+  }
+
+  .letter-slot {
+    width: 44px;
+    height: 48px;
+    font-size: 1.55rem;
+  }
+
+  .letter-key {
+    height: 44px;
+    font-size: 1.3rem;
+  }
+}

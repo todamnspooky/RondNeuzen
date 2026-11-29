@@ -8,7 +8,8 @@
   <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
   <link rel="manifest" href="Data/Favicon/site.webmanifest">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/memory.css">
 </head>
 <body>
   <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
@@ -317,6 +318,7 @@
         soloStatus.hidden = true;
         versusScoreboard.hidden = false;
         feedback.textContent = `${playerAvatars[1]} Speler 1 mag beginnen!`;
+        applyEmojis(feedback);
       }
 
       const deck = createDeck(totalPairs);
@@ -386,9 +388,11 @@
 
         if (scores[1] > scores[2]) {
           resultTitle.textContent = `${playerAvatars[1]} wint!`;
+          applyEmojis(resultTitle);
           scoreText.textContent = `Met ${scores[1]} : ${scores[2]}`;
         } else if (scores[2] > scores[1]) {
           resultTitle.textContent = `${playerAvatars[2]} wint!`;
+          applyEmojis(resultTitle);
           scoreText.textContent = `Met ${scores[2]} : ${scores[1]}`;
         } else {
           resultTitle.textContent = 'Gelijkspel!';
@@ -437,6 +441,7 @@
           feedback.textContent = matchedPairs < totalPairs
             ? `Goed zo! ${playerAvatars[currentPlayer]} Speler ${currentPlayer} mag nog een keer!`
             : 'Alle dieren gevonden!';
+          applyEmojis(feedback);
         }
 
         if (matchedPairs === totalPairs) {
@@ -494,6 +499,7 @@
             currentPlayer = currentPlayer === 1 ? 2 : 1;
             updateActivePlayerUI();
             feedback.textContent = `${playerAvatars[currentPlayer]} Speler ${currentPlayer} is aan de beurt!`;
+            applyEmojis(feedback);
             isBoardLocked = false;
           }, 1400);
         }
