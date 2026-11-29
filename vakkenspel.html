@@ -184,11 +184,14 @@
       <p class="eyebrow" id="session-info-label">Draaien &amp; Rijden &bull; Makkelijk (4×4)</p>
 
       <div class="vakkenspel-workspace" id="vakkenspel-workspace">
-        <div class="vakkenspel-stage" id="vakkenspel-stage">
-          <div class="vakkenspel-board grid-4" id="vakkenspel-board" aria-label="Speelbord"></div>
-          <div class="vakkenspel-player" id="vakkenspel-player" aria-hidden="true">
-            <div class="vakkenspel-view" id="vakkenspel-view"></div>
-            <img class="vakkenspel-sprite" id="vakkenspel-sprite" src="Data/Games-Data/Vakkenspel/Sprite/lieveheersbeestje.svg" alt="Speler diertje">
+        <div class="vakkenspel-stage-wrap">
+          <div class="vakkenspel-inventory" id="session-inventory" aria-live="polite" aria-label="Opgepakte voorwerpen"></div>
+          <div class="vakkenspel-stage" id="vakkenspel-stage">
+            <div class="vakkenspel-board grid-4" id="vakkenspel-board" aria-label="Speelbord"></div>
+            <div class="vakkenspel-player" id="vakkenspel-player" aria-hidden="true">
+              <div class="vakkenspel-view" id="vakkenspel-view"></div>
+              <img class="vakkenspel-sprite" id="vakkenspel-sprite" src="Data/Games-Data/Vakkenspel/Sprite/lieveheersbeestje.svg" alt="Speler diertje">
+            </div>
           </div>
         </div>
 
@@ -379,6 +382,10 @@
       return diff === 'expert' || diff === 'expertplus';
     }
 
+    function isStrictPlusMode(diff) {
+      return diff === 'hardplus' || diff === 'expertplus';
+    }
+
     const COMMAND_META = Object.freeze({
       forward: Object.freeze({ icon: '▲', label: 'Vooruit' }),
       backward: Object.freeze({ icon: '▼', label: 'Achteruit' }),
@@ -422,6 +429,7 @@
     const answerProgressContainer = document.querySelector('#answer-progress');
     const setupControlLabel = document.querySelector('#setup-control-label');
     const themePreview = document.querySelector('#theme-preview');
+    const sessionInventory = document.querySelector('#session-inventory');
     const sessionInfoLabel = document.querySelector('#session-info-label');
     const workspace = document.querySelector('#vakkenspel-workspace');
     const stage = document.querySelector('#vakkenspel-stage');
@@ -489,6 +497,7 @@
     let collectedKeysPos = new Set();
     let collectedKeyColors = new Set();
     let doorColorsMap = new Map();
+    let lastErrorIndex = -1;
     let commands = [];
 
     let isRunning = false;
@@ -783,24 +792,126 @@
       } else {
         sessionInfoLabel.textContent = `${controlLabel} • ${diffLabel}`;
       }
+
+      if (sessionInventory) {
+        sessionInventory.replaceChildren();
+        if (collectedCoinsSet.size > 0) {
+          const coinPill = document.createElement('span');
+          coinPill.className = 'inv-pill inv-coin';
+          coinPill.innerHTML = `${getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 80)}<span>${collectedCoinsSet.size}</span>`;
+          coinPill.setAttribute('aria-label', `${collectedCoinsSet.size} muntjes`);
+          sessionInventory.append(coinPill);
+        }
+        const keyCounts = new Map();
+        collectedKeysPos.forEach((kPos) => {
+          const cIdx = initialKeysMap.get(kPos) || 0;
+          keyCounts.set(cIdx, (keyCounts.get(cIdx) || 0) + 1);
+        });
+        [...keyCounts.entries()].sort((a, b) => a[0] - b[0]).forEach(([cIdx, count]) => {
+          const keyPill = document.createElement('span');
+          keyPill.className = 'inv-pill inv-key';
+          keyPill.innerHTML = count > 1
+            ? `${getKeySvgMarkup(cIdx)}<span>${count}</span>`
+            : getKeySvgMarkup(cIdx);
+          keyPill.setAttribute('aria-label', count > 1 ? `${count} opgepakte sleutels` : 'Opgepakte sleutel');
+          sessionInventory.append(keyPill);
+        });
+      }
+    }
+
+    function applyItemsAndDoorsState() {
+      board.querySelectorAll('.cell-coin-icon').forEach((el) => {
+        el.classList.toggle('collected', collectedCoinsSet.has(el.dataset.pos));
+      });
+      board.querySelectorAll('.cell-key-icon').forEach((el) => {
+        el.classList.toggle('collected', collectedKeysPos.has(el.dataset.pos));
+      });
+      board.querySelectorAll('.vakkenspel-cell').forEach((cell) => {
+        const topUnlocked = cell.dataset.doorTopColor !== undefined && collectedKeyColors.has(Number(cell.dataset.doorTopColor));
+        const rightUnlocked = cell.dataset.doorRightColor !== undefined && collectedKeyColors.has(Number(cell.dataset.doorRightColor));
+        const bottomUnlocked = cell.dataset.doorBottomColor !== undefined && collectedKeyColors.has(Number(cell.dataset.doorBottomColor));
+        const leftUnlocked = cell.dataset.doorLeftColor !== undefined && collectedKeyColors.has(Number(cell.dataset.doorLeftColor));
+        cell.classList.toggle('door-unlocked-top', topUnlocked);
+        cell.classList.toggle('door-unlocked-right', rightUnlocked);
+        cell.classList.toggle('door-unlocked-bottom', bottomUnlocked);
+        cell.classList.toggle('door-unlocked-left', leftUnlocked);
+      });
+      board.querySelectorAll('.door-lock-badge').forEach((badge) => {
+        const cIdx = Number(badge.dataset.keyColor) || 0;
+        const isOpen = collectedKeyColors.has(cIdx);
+        badge.classList.toggle('door-open', isOpen);
+        badge.innerHTML = getLockSvgMarkup(cIdx, isOpen);
+      });
+      updateSessionHeader();
     }
 
     function resetItemsAndDoors() {
       collectedCoinsSet = new Set();
       collectedKeysPos = new Set();
       collectedKeyColors = new Set();
-      board.querySelectorAll('.cell-coin-icon, .cell-key-icon').forEach((el) => {
-        el.classList.remove('collected');
-      });
-      board.querySelectorAll('.vakkenspel-cell').forEach((cell) => {
-        cell.classList.remove('door-unlocked', 'door-unlocked-top', 'door-unlocked-right', 'door-unlocked-bottom', 'door-unlocked-left');
-      });
-      board.querySelectorAll('.door-lock-badge').forEach((badge) => {
-        badge.classList.remove('door-open');
-        const cIdx = Number(badge.dataset.keyColor) || 0;
-        badge.innerHTML = getLockSvgMarkup(cIdx, false);
-      });
-      updateSessionHeader();
+      applyItemsAndDoorsState();
+    }
+
+    function syncExpertItemsWithCommands() {
+      if (isStrictPlusMode(selectedDifficulty)) return;
+      if (collectedCoinsSet.size === 0 && collectedKeysPos.size === 0) return;
+
+      let simRow = startPos.row;
+      let simCol = startPos.col;
+      let simDir = startPos.dir;
+      const simCoins = new Set();
+      const simKeysPos = new Set();
+      const simKeyColors = new Set();
+
+      for (const cmd of commands) {
+        let moveDir = null;
+        if (selectedControlMode === 'tank') {
+          if (cmd === 'turn-left') { simDir = TURN_LEFT[simDir]; continue; }
+          if (cmd === 'turn-right') { simDir = TURN_RIGHT[simDir]; continue; }
+          if (cmd === 'forward') moveDir = simDir;
+          else if (cmd === 'backward') moveDir = OPPOSITE_DIR[simDir];
+        } else {
+          if (DIR_DELTA[cmd]) {
+            simDir = cmd;
+            moveDir = cmd;
+          }
+        }
+        if (!moveDir) continue;
+        const delta = DIR_DELTA[moveDir];
+        const nr = simRow + delta.dr;
+        const nc = simCol + delta.dc;
+        if (nr < 0 || nr >= boardSize || nc < 0 || nc >= boardSize) break;
+        if (wallsSet.has(`${simRow},${simCol}-${delta.wall}`) || filledBlocksSet.has(`${nr},${nc}`)) break;
+        const doorEdge = `${simRow},${simCol}-${delta.wall}`;
+        if (doorsSet.has(doorEdge) && !simKeyColors.has(doorColorsMap.get(doorEdge) || 0)) break;
+
+        simRow = nr;
+        simCol = nc;
+        const posKey = `${nr},${nc}`;
+        if (initialCoinsSet.has(posKey)) simCoins.add(posKey);
+        if (initialKeysMap.has(posKey)) {
+          simKeysPos.add(posKey);
+          const kColor = initialKeysMap.get(posKey);
+          let allOfColor = true;
+          for (const [kPos, cIdx] of initialKeysMap.entries()) {
+            if (cIdx === kColor && !simKeysPos.has(kPos)) {
+              allOfColor = false;
+              break;
+            }
+          }
+          if (allOfColor) simKeyColors.add(kColor);
+        }
+        if (enemiesSet.has(posKey)) {
+          resetItemsAndDoors();
+          return;
+        }
+        if (nr === goalPos.row && nc === goalPos.col) break;
+      }
+
+      collectedCoinsSet = new Set([...collectedCoinsSet].filter((p) => simCoins.has(p)));
+      collectedKeysPos = new Set([...collectedKeysPos].filter((p) => simKeysPos.has(p)));
+      collectedKeyColors = new Set([...collectedKeyColors].filter((c) => simKeyColors.has(c)));
+      applyItemsAndDoorsState();
     }
 
     function resetPlayerToStart(instant) {
@@ -843,7 +954,9 @@
         return;
       }
 
-      const STEPS_PER_ROW = 4;
+      const cssSteps = parseInt(getComputedStyle(commandBar).getPropertyValue('--steps-per-row'), 10);
+      const STEPS_PER_ROW = cssSteps > 0 ? cssSteps : 4;
+      commandBar.dataset.lastCols = String(STEPS_PER_ROW);
       let activeRowEl = null;
 
       for (let rowStart = 0; rowStart < commands.length; rowStart += STEPS_PER_ROW) {
@@ -860,12 +973,17 @@
           if (index === activeIndex) {
             activeRowEl = rowEl;
           }
-          if (!isExpertLike(selectedDifficulty)) {
+          if (!isStrictPlusMode(selectedDifficulty)) {
             if (index === activeIndex) {
               chip.classList.add(isErrorStep ? 'error' : 'active');
             } else if (activeIndex > index) {
               chip.classList.add('done');
+            } else if (activeIndex === -1 && index === lastErrorIndex) {
+              chip.classList.add('error');
             }
+          }
+          if (scrollToBottom && index === commands.length - 1) {
+            chip.classList.add('just-added');
           }
           chip.textContent = meta.icon;
           chip.disabled = isRunning;
@@ -919,8 +1037,12 @@
     function removeCommandAt(index) {
       if (isRunning) return;
       commands.splice(index, 1);
+      if (index <= lastErrorIndex) {
+        lastErrorIndex = -1;
+      }
       feedback.textContent = '';
       feedback.className = 'game-feedback';
+      syncExpertItemsWithCommands();
       renderCommandBar();
       updateDirectionPreview(false);
     }
@@ -928,6 +1050,7 @@
     function clearAllCommands() {
       if (isRunning || commands.length === 0) return;
       commands = [];
+      lastErrorIndex = -1;
       feedback.textContent = '';
       feedback.className = 'game-feedback';
       resetItemsAndDoors();
@@ -968,6 +1091,7 @@
       collectedKeysPos = new Set();
       collectedKeyColors = new Set();
       commands = [];
+      lastErrorIndex = -1;
 
       let startRow = boardSize - 1;
       let startCol = 0;
@@ -1504,6 +1628,7 @@
             badge.innerHTML = getLockSvgMarkup(kColor, true);
           });
         }
+        updateSessionHeader();
       }
 
       if (enemiesSet.has(`${nr},${nc}`)) {
@@ -1529,7 +1654,8 @@
       }, 550);
     }
 
-    function finishStartFailure(message, clearPlan = false, errorIndex = -1) {
+    function finishStartFailure(message, clearPlan = false, errorIndex = -1, hitEnemy = false) {
+      lastErrorIndex = (!clearPlan && !isStrictPlusMode(selectedDifficulty) && errorIndex >= 0) ? errorIndex : -1;
       if (errorIndex >= 0) {
         renderCommandBar(errorIndex, true);
       }
@@ -1542,7 +1668,9 @@
         if (clearPlan) {
           commands = [];
         }
-        resetItemsAndDoors();
+        if (isStrictPlusMode(selectedDifficulty) || hitEnemy) {
+          resetItemsAndDoors();
+        }
         resetPlayerToStart(false);
         isRunning = false;
         renderCommandBar();
@@ -1610,6 +1738,7 @@
       if (isRunning || commands.length === 0) return;
       clearTimeout(stepTimeoutId);
       isRunning = true;
+      lastErrorIndex = -1;
       feedback.textContent = '';
       feedback.className = 'game-feedback';
       stage.classList.remove('shake', 'matched');
@@ -1619,7 +1748,9 @@
       const stepDelay = isFast ? 320 : 540;
       const startDelay = isFast ? 140 : 260;
       stage.classList.toggle('test-speed', isFast);
-      resetItemsAndDoors();
+      if (mode === 'test' || isStrictPlusMode(selectedDifficulty)) {
+        resetItemsAndDoors();
+      }
       resetPlayerToStart(true);
       renderCommandBar(-1);
 
@@ -1673,8 +1804,9 @@
           const theme = ANIMAL_THEMES[selectedAnimal];
           finishStartFailure(
             `Oeps! Pas op voor de ${theme.enemyLabel.toLowerCase()}!`,
-            selectedDifficulty === 'hardplus' || selectedDifficulty === 'expertplus',
-            stepIndex
+            true,
+            stepIndex,
+            true
           );
           return;
         }
@@ -2591,6 +2723,14 @@
     });
 
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    window.addEventListener('resize', () => {
+      if (gameSession.hidden || isRunning) return;
+      const cssSteps = parseInt(getComputedStyle(commandBar).getPropertyValue('--steps-per-row'), 10) || 4;
+      if (String(cssSteps) !== commandBar.dataset.lastCols) {
+        renderCommandBar();
+      }
+    });
 
     if (typeof createGridNav === 'function') {
       const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
