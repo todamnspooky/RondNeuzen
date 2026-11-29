@@ -216,7 +216,7 @@
           <div class="control-pad" id="tank-controls" aria-label="Besturingsknoppen draaien en rijden">
             <div class="control-row">
               <button type="button" class="control-key" data-cmd="forward" aria-label="Vooruit">
-                <span class="control-key-icon" aria-hidden="true">▲</span>
+                <span class="control-key-icon arrow-svg arrow-up" aria-hidden="true"></span>
                 <span class="control-key-label">Vooruit</span>
               </button>
             </div>
@@ -226,7 +226,7 @@
                 <span class="control-key-label">Linksom</span>
               </button>
               <button type="button" class="control-key" data-cmd="backward" aria-label="Achteruit">
-                <span class="control-key-icon" aria-hidden="true">▼</span>
+                <span class="control-key-icon arrow-svg arrow-down" aria-hidden="true"></span>
                 <span class="control-key-label">Achteruit</span>
               </button>
               <button type="button" class="control-key" data-cmd="turn-right" aria-label="Rechtsom draaien">
@@ -240,25 +240,27 @@
           <div class="control-pad" id="dir-controls" aria-label="Besturingsknoppen richtingen" hidden>
             <div class="control-row">
               <button type="button" class="control-key" data-cmd="up" aria-label="Omhoog">
-                <span class="control-key-icon" aria-hidden="true">▲</span>
+                <span class="control-key-icon arrow-svg arrow-up" aria-hidden="true"></span>
                 <span class="control-key-label">Omhoog</span>
               </button>
             </div>
             <div class="control-row">
               <button type="button" class="control-key" data-cmd="left" aria-label="Links">
-                <span class="control-key-icon" aria-hidden="true">◀</span>
+                <span class="control-key-icon arrow-svg arrow-left" aria-hidden="true"></span>
                 <span class="control-key-label">Links</span>
               </button>
               <button type="button" class="control-key" data-cmd="down" aria-label="Omlaag">
-                <span class="control-key-icon" aria-hidden="true">▼</span>
+                <span class="control-key-icon arrow-svg arrow-down" aria-hidden="true"></span>
                 <span class="control-key-label">Omlaag</span>
               </button>
               <button type="button" class="control-key" data-cmd="right" aria-label="Rechts">
-                <span class="control-key-icon" aria-hidden="true">▶</span>
+                <span class="control-key-icon arrow-svg arrow-right" aria-hidden="true"></span>
                 <span class="control-key-label">Rechts</span>
               </button>
             </div>
           </div>
+
+          <p class="steps-limit-notice" id="steps-limit-notice" hidden>Je stappen zijn op!</p>
 
           <div class="vakkenspel-actions">
             <button type="button" class="action-btn action-test" id="btn-test" disabled>Test</button>
@@ -324,6 +326,7 @@
         goalIcon: '🌿',
         goalSprite: 'Data/Emoji-Data/blad.webp',
         goalLabel: 'Blaadje',
+        goalArticle: 'het',
         enemyIcon: '🐦',
         enemySprite: 'Data/Emoji-Data/vogel.webp',
         enemyLabel: 'Vogel'
@@ -335,6 +338,7 @@
         goalIcon: '🧀',
         goalSprite: 'Data/Emoji-Data/kaas.webp',
         goalLabel: 'Kaas',
+        goalArticle: 'de',
         enemyIcon: '🐱',
         enemySprite: 'Data/Emoji-Data/kat.webp',
         enemyLabel: 'Kat'
@@ -346,6 +350,7 @@
         goalIcon: '🥕',
         goalSprite: 'Data/Emoji-Data/wortel.webp',
         goalLabel: 'Wortel',
+        goalArticle: 'de',
         enemyIcon: '🦊',
         enemySprite: 'Data/Emoji-Data/vos.webp',
         enemyLabel: 'Vos'
@@ -357,6 +362,7 @@
         goalIcon: '🪷',
         goalSprite: 'Data/Emoji-Data/lotus.webp',
         goalLabel: 'Waterlelie',
+        goalArticle: 'de',
         enemyIcon: '🐍',
         enemySprite: 'Data/Emoji-Data/slang.webp',
         enemyLabel: 'Slang'
@@ -382,19 +388,23 @@
       return diff === 'expert' || diff === 'expertplus';
     }
 
+    function shouldHideDirectionPreview() {
+      return selectedControlMode !== 'tank' || isNoHelpDifficulty(selectedDifficulty);
+    }
+
     function isStrictPlusMode(diff) {
       return diff === 'hardplus' || diff === 'expertplus';
     }
 
     const COMMAND_META = Object.freeze({
-      forward: Object.freeze({ icon: '▲', label: 'Vooruit' }),
-      backward: Object.freeze({ icon: '▼', label: 'Achteruit' }),
+      forward: Object.freeze({ icon: '▲', arrowClass: 'arrow-up', label: 'Vooruit' }),
+      backward: Object.freeze({ icon: '▼', arrowClass: 'arrow-down', label: 'Achteruit' }),
       'turn-left': Object.freeze({ icon: '↺', label: 'Linksom' }),
       'turn-right': Object.freeze({ icon: '↻', label: 'Rechtsom' }),
-      up: Object.freeze({ icon: '▲', label: 'Omhoog' }),
-      down: Object.freeze({ icon: '▼', label: 'Omlaag' }),
-      left: Object.freeze({ icon: '◀', label: 'Links' }),
-      right: Object.freeze({ icon: '▶', label: 'Rechts' })
+      up: Object.freeze({ icon: '▲', arrowClass: 'arrow-up', label: 'Omhoog' }),
+      down: Object.freeze({ icon: '▼', arrowClass: 'arrow-down', label: 'Omlaag' }),
+      left: Object.freeze({ icon: '◀', arrowClass: 'arrow-left', label: 'Links' }),
+      right: Object.freeze({ icon: '▶', arrowClass: 'arrow-right', label: 'Rechts' })
     });
 
     const DIR_DELTAS = Object.freeze({
@@ -445,6 +455,7 @@
     const commandCount = document.querySelector('#command-count');
     const tankControls = document.querySelector('#tank-controls');
     const dirControls = document.querySelector('#dir-controls');
+    const stepsLimitNotice = document.querySelector('#steps-limit-notice');
     const btnTest = document.querySelector('#btn-test');
     const btnStart = document.querySelector('#btn-start');
     const btnClearAll = document.querySelector('#btn-clear-all');
@@ -472,6 +483,8 @@
     let pickerPage = 0;
     let isSingleLevelMode = false;
     let isCustomMakerMode = false;
+    let isEditorTestMode = false;
+    let preTestItemsSnapshot = null;
 
     function getPickerPageSize() {
       return window.innerWidth <= 520 ? 4 : 6;
@@ -618,11 +631,7 @@
       return 'up';
     }
 
-    // BFS haalbaarheidscheck (inclusief gekleurde sleutels & deuren met slot)
-    function isLevelSolvable(grid, rawWalls, rawDoors = []) {
-      if (!Array.isArray(grid) || grid.length === 0) return false;
-      const size = grid.length;
-      const walls = buildWallsSet(rawWalls, size);
+    function parseDoorsWithColors(rawDoors, size) {
       const doorColors = new Map();
       const parsedDoorEdges = (rawDoors || []).map((token) => {
         const { edge, color } = parseDoorToken(token);
@@ -635,7 +644,18 @@
         if (side === 'T' && er - 1 >= 0) doorColors.set(`${er - 1},${ec}-B`, color);
         return edge;
       });
-      const doors = buildWallsSet(parsedDoorEdges, size);
+      return {
+        doors: buildWallsSet(parsedDoorEdges, size),
+        doorColors
+      };
+    }
+
+    // BFS haalbaarheidscheck (inclusief gekleurde sleutels & deuren met slot)
+    function isLevelSolvable(grid, rawWalls, rawDoors = []) {
+      if (!Array.isArray(grid) || grid.length === 0) return false;
+      const size = grid.length;
+      const walls = buildWallsSet(rawWalls, size);
+      const { doors, doorColors } = parseDoorsWithColors(rawDoors, size);
       const enemies = new Set();
       const keyBitByPos = new Map();
       const requiredMaskByColor = Array(KEY_CHARS.length).fill(0n);
@@ -694,6 +714,99 @@
       return false;
     }
 
+    function checkMakerLevel(grid, rawWalls, rawDoors = []) {
+      if (!isLevelSolvable(grid, rawWalls, rawDoors)) {
+        return { ok: false, reason: 'Het diertje kan het doel (of een benodigde sleutel) nog niet bereiken!' };
+      }
+      const size = grid.length;
+      const walls = buildWallsSet(rawWalls, size);
+      const { doors, doorColors } = parseDoorsWithColors(rawDoors, size);
+      const blocked = new Set();
+      const keyPositionsByColor = Array.from({ length: KEY_CHARS.length }, () => []);
+      const allCoins = [];
+      const allKeys = [];
+      let start = null;
+
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          const ch = grid[r][c];
+          if (ch === 'S') start = { row: r, col: c };
+          if (ch === 'E' || ch === '#') blocked.add(`${r},${c}`);
+          if (ch === 'C') allCoins.push(`${r},${c}`);
+          const kIdx = getKeyColorIndex(ch);
+          if (kIdx !== -1) {
+            const pos = `${r},${c}`;
+            keyPositionsByColor[kIdx].push(pos);
+            allKeys.push(pos);
+          }
+        }
+      }
+
+      if (!start) return { ok: false, reason: 'Er ontbreekt een startvakje!' };
+
+      const visited = new Set([`${start.row},${start.col}`]);
+      const queue = [{ row: start.row, col: start.col }];
+      const unlockedColors = new Set();
+      const waitingDoorCells = [];
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        for (const dir of DIR_ORDER) {
+          const delta = DIR_DELTAS[dir];
+          const nr = cur.row + delta.dr;
+          const nc = cur.col + delta.dc;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+          const edge = `${cur.row},${cur.col}-${delta.wall}`;
+          if (walls.has(edge) || blocked.has(`${nr},${nc}`)) continue;
+          if (doors.has(edge)) {
+            const dCol = doorColors.get(edge) || 0;
+            if (keyPositionsByColor[dCol].length === 0 || !unlockedColors.has(dCol)) {
+              waitingDoorCells.push({ nr, nc, dCol });
+              continue;
+            }
+          }
+          const nPos = `${nr},${nc}`;
+          if (!visited.has(nPos)) {
+            visited.add(nPos);
+            queue.push({ row: nr, col: nc });
+          }
+        }
+
+        if (queue.length === 0) {
+          let unlockedSomething = false;
+          for (let cIdx = 0; cIdx < keyPositionsByColor.length; cIdx += 1) {
+            if (unlockedColors.has(cIdx)) continue;
+            const req = keyPositionsByColor[cIdx];
+            if (req.length > 0 && req.every((p) => visited.has(p))) {
+              unlockedColors.add(cIdx);
+              unlockedSomething = true;
+            }
+          }
+          if (unlockedSomething) {
+            for (let i = waitingDoorCells.length - 1; i >= 0; i -= 1) {
+              const w = waitingDoorCells[i];
+              if (unlockedColors.has(w.dCol)) {
+                const wPos = `${w.nr},${w.nc}`;
+                if (!visited.has(wPos)) {
+                  visited.add(wPos);
+                  queue.push({ row: w.nr, col: w.nc });
+                }
+                waitingDoorCells.splice(i, 1);
+              }
+            }
+          }
+        }
+      }
+
+      if (allKeys.some((p) => !visited.has(p))) {
+        return { ok: false, reason: 'Een sleutel is niet bereikbaar voor het diertje!' };
+      }
+      if (allCoins.some((p) => !visited.has(p))) {
+        return { ok: false, reason: 'Een muntje is niet bereikbaar voor het diertje!' };
+      }
+      return { ok: true, reason: '' };
+    }
+
     function isCellFullyBoxed(r, c, size, walls) {
       const topB = r === 0 || walls.has(`${r},${c}-T`);
       const rightB = c === size - 1 || walls.has(`${r},${c}-R`);
@@ -736,7 +849,7 @@
     }
 
     function updateDirectionPreview(instant = false) {
-      if (isNoHelpDifficulty(selectedDifficulty)) return;
+      if (shouldHideDirectionPreview()) return;
 
       const target = isRunning
         ? { dir: playerPos.dir, angle: visualAngle }
@@ -845,6 +958,25 @@
       updateSessionHeader();
     }
 
+    function captureItemsSnapshot() {
+      return {
+        coins: new Set(collectedCoinsSet),
+        keysPos: new Set(collectedKeysPos),
+        keyColors: new Set(collectedKeyColors)
+      };
+    }
+
+    function restoreItemsSnapshot(snapshot) {
+      if (!snapshot) {
+        resetItemsAndDoors();
+        return;
+      }
+      collectedCoinsSet = new Set(snapshot.coins);
+      collectedKeysPos = new Set(snapshot.keysPos);
+      collectedKeyColors = new Set(snapshot.keyColors);
+      applyItemsAndDoorsState();
+    }
+
     function resetItemsAndDoors() {
       collectedCoinsSet = new Set();
       collectedKeysPos = new Set();
@@ -866,18 +998,17 @@
       for (const cmd of commands) {
         let moveDir = null;
         if (selectedControlMode === 'tank') {
-          if (cmd === 'turn-left') { simDir = TURN_LEFT[simDir]; continue; }
-          if (cmd === 'turn-right') { simDir = TURN_RIGHT[simDir]; continue; }
+          const dirIdx = DIR_ORDER.indexOf(simDir);
+          if (cmd === 'turn-left') { simDir = DIR_ORDER[(dirIdx + 3) % 4]; continue; }
+          if (cmd === 'turn-right') { simDir = DIR_ORDER[(dirIdx + 1) % 4]; continue; }
           if (cmd === 'forward') moveDir = simDir;
-          else if (cmd === 'backward') moveDir = OPPOSITE_DIR[simDir];
-        } else {
-          if (DIR_DELTA[cmd]) {
-            simDir = cmd;
-            moveDir = cmd;
-          }
+          else if (cmd === 'backward') moveDir = DIR_ORDER[(dirIdx + 2) % 4];
+        } else if (DIR_DELTAS[cmd]) {
+          simDir = cmd;
+          moveDir = cmd;
         }
-        if (!moveDir) continue;
-        const delta = DIR_DELTA[moveDir];
+        if (!moveDir || !DIR_DELTAS[moveDir]) continue;
+        const delta = DIR_DELTAS[moveDir];
         const nr = simRow + delta.dr;
         const nc = simCol + delta.dc;
         if (nr < 0 || nr >= boardSize || nc < 0 || nc >= boardSize) break;
@@ -927,6 +1058,10 @@
 
     function setControlsLocked(locked) {
       const atStepLimit = commands.length >= getMaxSteps();
+      const isTank = selectedControlMode === 'tank';
+      tankControls.hidden = atStepLimit || !isTank;
+      dirControls.hidden = atStepLimit || isTank;
+      stepsLimitNotice.hidden = !atStepLimit;
       commandButtons.forEach((btn) => {
         btn.disabled = locked || atStepLimit;
       });
@@ -985,7 +1120,14 @@
           if (scrollToBottom && index === commands.length - 1) {
             chip.classList.add('just-added');
           }
-          chip.textContent = meta.icon;
+          if (meta.arrowClass) {
+            const arrow = document.createElement('span');
+            arrow.className = `arrow-svg ${meta.arrowClass}`;
+            arrow.setAttribute('aria-hidden', 'true');
+            chip.append(arrow);
+          } else {
+            chip.textContent = meta.icon;
+          }
           chip.disabled = isRunning;
           chip.setAttribute('aria-label', `Stap ${index + 1}: ${meta.label}. Klik om te verwijderen.`);
           chip.addEventListener('click', () => removeCommandAt(index));
@@ -1018,18 +1160,11 @@
     function addCommand(cmd) {
       if (isRunning || !COMMAND_META[cmd]) return;
       if (commands.length >= getMaxSteps()) {
-        feedback.textContent = 'Je stappen zijn op! Haal eerst een stap weg.';
-        feedback.className = 'game-feedback incorrect';
         return;
       }
       commands.push(cmd);
-      if (commands.length >= getMaxSteps()) {
-        feedback.textContent = 'Je stappen zijn op!';
-        feedback.className = 'game-feedback incorrect';
-      } else {
-        feedback.textContent = '';
-        feedback.className = 'game-feedback';
-      }
+      feedback.textContent = '';
+      feedback.className = 'game-feedback';
       renderCommandBar(-1, false, true);
       updateDirectionPreview(false);
     }
@@ -1063,26 +1198,15 @@
       clearTimeout(stepTimeoutId);
       stepTimeoutId = null;
       isRunning = false;
+      preTestItemsSnapshot = null;
 
       // Verse kopie van de level-data opbouwen (levelBank blijft onaangeraakt)
       const theme = ANIMAL_THEMES[selectedAnimal];
       boardSize = level.grid.length;
       wallsSet = buildWallsSet(level.walls, boardSize);
-      doorColorsMap = new Map();
-      const parsedDoorEdges = (level.doors || []).map((token) => {
-        const { edge, color } = parseDoorToken(token);
-        if (color > 0) {
-          doorColorsMap.set(edge, color);
-          const [pos, side] = edge.split('-');
-          const [er, ec] = pos.split(',').map(Number);
-          if (side === 'R' && ec + 1 < boardSize) doorColorsMap.set(`${er},${ec + 1}-L`, color);
-          if (side === 'L' && ec - 1 >= 0) doorColorsMap.set(`${er},${ec - 1}-R`, color);
-          if (side === 'B' && er + 1 < boardSize) doorColorsMap.set(`${er + 1},${ec}-T`, color);
-          if (side === 'T' && er - 1 >= 0) doorColorsMap.set(`${er - 1},${ec}-B`, color);
-        }
-        return edge;
-      });
-      doorsSet = buildWallsSet(parsedDoorEdges, boardSize);
+      const parsedDoors = parseDoorsWithColors(level.doors, boardSize);
+      doorColorsMap = parsedDoors.doorColors;
+      doorsSet = parsedDoors.doors;
       enemiesSet = new Set();
       filledBlocksSet = new Set();
       initialCoinsSet = new Set();
@@ -1304,19 +1428,7 @@
         const idx = startIdx + localIdx;
         const size = lvl.grid.length;
         const walls = buildWallsSet(lvl.walls, size);
-        const miniDoorColors = new Map();
-        const parsedDoorEdges = (lvl.doors || []).map((token) => {
-          const { edge, color } = parseDoorToken(token);
-          miniDoorColors.set(edge, color);
-          const [pos, side] = edge.split('-');
-          const [er, ec] = pos.split(',').map(Number);
-          if (side === 'R' && ec + 1 < size) miniDoorColors.set(`${er},${ec + 1}-L`, color);
-          if (side === 'L' && ec - 1 >= 0) miniDoorColors.set(`${er},${ec - 1}-R`, color);
-          if (side === 'B' && er + 1 < size) miniDoorColors.set(`${er + 1},${ec}-T`, color);
-          if (side === 'T' && er - 1 >= 0) miniDoorColors.set(`${er - 1},${ec}-B`, color);
-          return edge;
-        });
-        const doors = buildWallsSet(parsedDoorEdges, size);
+        const { doors, doorColors: miniDoorColors } = parseDoorsWithColors(lvl.doors, size);
         const enemies = new Set();
         let startRow = size - 1;
         let startCol = 0;
@@ -1449,6 +1561,9 @@
       isRunning = false;
       isSingleLevelMode = true;
       isCustomMakerMode = false;
+      isEditorTestMode = false;
+      preTestItemsSnapshot = null;
+      workspace.inert = false;
       selectedDifficulty = level.difficulty || 'easy';
       activeLevels = [level];
       currentLevelIndex = 0;
@@ -1462,7 +1577,7 @@
       const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
       btnTest.hidden = isHardOrExpert;
       btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
-      directionPreview.hidden = isHardOrExpert;
+      directionPreview.hidden = shouldHideDirectionPreview();
       btnClearAll.hidden = selectedDifficulty === 'easy';
       answerProgressContainer.hidden = true;
       backToSetupButton.textContent = 'Ander level kiezen';
@@ -1483,10 +1598,12 @@
       isRunning = false;
       isSingleLevelMode = false;
       isCustomMakerMode = false;
+      isEditorTestMode = false;
+      preTestItemsSnapshot = null;
+      workspace.inert = false;
       selectedDifficulty = difficulty;
       backToSetupButton.textContent = 'Terug naar menu';
       answerProgressContainer.hidden = false;
-      backToSetupButton.textContent = 'Terug naar menu';
 
       const matchingLevels = levelBank.filter(
         (lvl) => lvl.difficulty === (DIFFICULTY_INFO[selectedDifficulty].levelSet || selectedDifficulty)
@@ -1524,7 +1641,7 @@
       const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
       btnTest.hidden = isHardOrExpert;
       btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
-      directionPreview.hidden = isHardOrExpert;
+      directionPreview.hidden = shouldHideDirectionPreview();
       btnClearAll.hidden = selectedDifficulty === 'easy';
 
       controlSelection.hidden = true;
@@ -1643,11 +1760,13 @@
     }
 
     function finishTestBump(errorIndex) {
+      lastErrorIndex = errorIndex >= 0 ? errorIndex : -1;
       renderCommandBar(errorIndex, true);
       stage.classList.add('shake');
       stepTimeoutId = setTimeout(() => {
         stage.classList.remove('shake');
-        resetItemsAndDoors();
+        restoreItemsSnapshot(preTestItemsSnapshot);
+        preTestItemsSnapshot = null;
         resetPlayerToStart(false);
         isRunning = false;
         renderCommandBar();
@@ -1717,7 +1836,7 @@
           replaceEmojisInElement(resultText);
           nextLevelButton.hidden = true;
           restartButton.hidden = false;
-          changeSetupButton.textContent = 'Ander level kiezen';
+          changeSetupButton.textContent = isEditorTestMode ? 'Terug naar editor' : 'Ander level kiezen';
           changeSetupButton.hidden = false;
         } else {
           resultTitle.textContent = 'Gefeliciteerd!';
@@ -1726,10 +1845,11 @@
             : 'Je hebt alle levels gehaald!';
           nextLevelButton.hidden = true;
           restartButton.hidden = false;
-          changeSetupButton.textContent = isCustomMakerMode ? 'Terug naar editor' : 'Opnieuw kiezen!';
+          changeSetupButton.textContent = isCustomMakerMode ? 'Terug naar bouwer' : 'Opnieuw kiezen!';
           changeSetupButton.hidden = false;
         }
 
+        workspace.inert = true;
         result.hidden = false;
       }, 950);
     }
@@ -1748,7 +1868,10 @@
       const stepDelay = isFast ? 320 : 540;
       const startDelay = isFast ? 140 : 260;
       stage.classList.toggle('test-speed', isFast);
-      if (mode === 'test' || isStrictPlusMode(selectedDifficulty)) {
+      if (mode === 'test') {
+        preTestItemsSnapshot = captureItemsSnapshot();
+        resetItemsAndDoors();
+      } else if (isStrictPlusMode(selectedDifficulty)) {
         resetItemsAndDoors();
       }
       resetPlayerToStart(true);
@@ -1759,9 +1882,14 @@
       function executeNextStep() {
         if (stepIndex >= commands.length) {
           if (mode === 'test') {
-            // Test-modus: geen foutmeldingen en laat het diertje op het eindpunt staan
-            isRunning = false;
-            renderCommandBar();
+            // Test-modus: geen foutmeldingen, pauzeer kort op het eindpunt en zet terug naar start
+            stepTimeoutId = setTimeout(() => {
+              restoreItemsSnapshot(preTestItemsSnapshot);
+              preTestItemsSnapshot = null;
+              resetPlayerToStart(false);
+              isRunning = false;
+              renderCommandBar();
+            }, 450);
             return;
           }
 
@@ -1769,7 +1897,7 @@
           if (playerPos.row === goalPos.row && playerPos.col === goalPos.col) {
             finishStartWin();
           } else {
-            finishStartFailure(`Bijna! Je bent nog niet bij de ${theme.goalLabel.toLowerCase()}.`);
+            finishStartFailure(`Bijna! Je bent nog niet bij ${theme.goalArticle} ${theme.goalLabel.toLowerCase()}.`);
           }
           return;
         }
@@ -1892,18 +2020,36 @@
     });
 
     // Event listeners: Speelbord & Besturing
+    function returnToEditor() {
+      window.close();
+      window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
+    }
+
     commandButtons.forEach((button) => {
-      button.addEventListener('click', () => addCommand(button.dataset.cmd));
+      button.addEventListener('click', (event) => {
+        if (event.detail > 0) button.blur();
+        addCommand(button.dataset.cmd);
+      });
     });
 
     btnTest.addEventListener('click', () => runSequence('test'));
     btnStart.addEventListener('click', () => runSequence('start'));
-    btnClearAll.addEventListener('click', clearAllCommands);
+    btnClearAll.addEventListener('click', (event) => {
+      if (event.detail > 0) btnClearAll.blur();
+      clearAllCommands();
+    });
 
-    backToSetupButton.addEventListener('click', () => {
+    function exitGameSession(fallbackToControls = false) {
       clearTimeout(stepTimeoutId);
       stepTimeoutId = null;
       isRunning = false;
+      preTestItemsSnapshot = null;
+      workspace.inert = false;
+      result.hidden = true;
+      if (isEditorTestMode) {
+        returnToEditor();
+        return;
+      }
       gameSession.hidden = true;
       if (isCustomMakerMode) {
         levelMakerSection.hidden = false;
@@ -1911,50 +2057,43 @@
       } else if (isSingleLevelMode) {
         levelPicker.hidden = false;
         renderLevelPicker(pickerDifficulty, pickerPage);
+      } else if (fallbackToControls) {
+        vakkenspelSetup.hidden = true;
+        levelPicker.hidden = true;
+        controlSelection.hidden = false;
       } else {
         vakkenspelSetup.hidden = false;
       }
-    });
+    }
+
+    backToSetupButton.addEventListener('click', () => exitGameSession(false));
 
     nextLevelButton.addEventListener('click', () => {
       currentLevelIndex += 1;
       result.hidden = true;
+      workspace.inert = false;
       workspace.hidden = false;
       loadLevel(activeLevels[currentLevelIndex]);
     });
 
     restartButton.addEventListener('click', () => {
+      result.hidden = true;
+      workspace.inert = false;
       if (isCustomMakerMode && activeLevels.length > 0) {
         startCustomLevels(activeLevels);
       } else if (isSingleLevelMode && activeLevels.length > 0) {
-        startSingleLevel(activeLevels[0]);
+        loadLevel(activeLevels[0]);
       } else {
         startGame(selectedDifficulty);
       }
     });
 
-    changeSetupButton.addEventListener('click', () => {
-      clearTimeout(stepTimeoutId);
-      stepTimeoutId = null;
-      isRunning = false;
-      gameSession.hidden = true;
-      if (isCustomMakerMode) {
-        levelMakerSection.hidden = false;
-        renderMaker();
-      } else if (isSingleLevelMode) {
-        levelPicker.hidden = false;
-        renderLevelPicker(pickerDifficulty, pickerPage);
-      } else {
-        vakkenspelSetup.hidden = true;
-        levelPicker.hidden = true;
-        controlSelection.hidden = false;
-      }
-    });
+    changeSetupButton.addEventListener('click', () => exitGameSession(true));
 
     // Toetsenbord-ondersteuning
     window.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
-      if (gameSession.hidden || !result.hidden || isRunning) return;
+      if (gameSession.hidden) return;
 
       const menuToggleEl = document.getElementById('menu-toggle');
       if (menuToggleEl && menuToggleEl.checked) return;
@@ -1967,6 +2106,8 @@
         backToSetupButton.click();
         return;
       }
+
+      if (!result.hidden || isRunning) return;
 
       if (selectedControlMode === 'tank') {
         if (event.key === 'ArrowUp') { event.preventDefault(); addCommand('forward'); }
@@ -2002,19 +2143,17 @@
         if (raw) {
           const testLevel = JSON.parse(raw);
           isSingleLevelMode = true;
-      isCustomMakerMode = false;
+          isCustomMakerMode = false;
+          isEditorTestMode = true;
+          preTestItemsSnapshot = null;
+          workspace.inert = false;
           selectedDifficulty = testLevel.difficulty || 'easy';
           activeLevels = [testLevel];
           currentLevelIndex = 0;
-      totalSessionCoinsCollected = 0;
-      totalSessionCoinsAvailable = 0;
-
+          totalSessionCoinsCollected = 0;
+          totalSessionCoinsAvailable = 0;
+          answerProgressContainer.hidden = true;
           backToSetupButton.textContent = 'Terug naar editor';
-          backToSetupButton.addEventListener('click', (event) => {
-            event.stopImmediatePropagation();
-            window.close();
-            window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
-          }, true);
 
           answerProgress.forEach((item, index) => {
             item.textContent = '○';
@@ -2029,7 +2168,7 @@
           const isHardOrExpert = isNoHelpDifficulty(selectedDifficulty);
           btnTest.hidden = isHardOrExpert;
           btnTest.parentElement.classList.toggle('no-test', isHardOrExpert);
-          directionPreview.hidden = isHardOrExpert;
+          directionPreview.hidden = shouldHideDirectionPreview();
           btnClearAll.hidden = selectedDifficulty === 'easy';
 
           controlSelection.hidden = true;
@@ -2321,7 +2460,7 @@
         draft.grid[r][c] = cur === targetChar ? '.' : targetChar;
       } else if (activeMakerTool === 'fill') {
         if (cur === 'S' || cur === 'G') return;
-        const alreadyFilled = isCellFullyBoxed(r, c, size, draft.walls);
+        const alreadyFilled = cur === '.' && isCellFullyBoxed(r, c, size, draft.walls);
         if (alreadyFilled) {
           clearCellWallsPreservingBoxed(draft.walls, size, r, c);
         } else {
@@ -2376,7 +2515,7 @@
         btn.type = 'button';
         btn.className = 'maker-tab-btn';
         const ser = serializeMakerDraft(d, idx);
-        const ok = isLevelSolvable(ser.grid, ser.walls, ser.doors);
+        const ok = checkMakerLevel(ser.grid, ser.walls, ser.doors).ok;
         btn.textContent = `${idx + 1}${ok ? '' : '!'}`;
         btn.setAttribute('aria-label', `Level ${idx + 1}`);
         btn.addEventListener('click', () => {
@@ -2507,6 +2646,13 @@
 
           cell.append(content);
 
+          const cellHit = document.createElement('button');
+          cellHit.type = 'button';
+          cellHit.className = 'maker-cell-hit';
+          cellHit.setAttribute('aria-label', `Vakje rij ${r + 1}, kolom ${c + 1}`);
+          cellHit.addEventListener('click', () => handleMakerCellClick(r, c));
+          cell.append(cellHit);
+
           if (c < size - 1 && draft.doors.has(`${r},${c}-R`)) {
             const dColor = draft.doorColors.get(`${r},${c}-R`) || 0;
             const lock = document.createElement('span');
@@ -2524,8 +2670,6 @@
             lock.innerHTML = getLockSvgMarkup(dColor, false);
             cell.append(lock);
           }
-
-          cell.addEventListener('click', () => handleMakerCellClick(r, c));
 
           if (c < size - 1) {
             const rightEdge = document.createElement('button');
@@ -2575,16 +2719,16 @@
 
       // Haalbaarheid van alle levels controleren
       const serializedAll = makerDrafts.map((d, i) => serializeMakerDraft(d, i));
-      const curSolvable = isLevelSolvable(
+      const curCheck = checkMakerLevel(
         serializedAll[activeMakerIndex].grid,
         serializedAll[activeMakerIndex].walls,
         serializedAll[activeMakerIndex].doors
       );
-      const firstBrokenIdx = serializedAll.findIndex((lvl) => !isLevelSolvable(lvl.grid, lvl.walls, lvl.doors));
+      const firstBrokenIdx = serializedAll.findIndex((lvl) => !checkMakerLevel(lvl.grid, lvl.walls, lvl.doors).ok);
 
-      if (!curSolvable) {
+      if (!curCheck.ok) {
         makerStatusEl.className = 'maker-status err';
-        makerStatusEl.textContent = 'Het diertje kan het doel (of een sleutel) nog niet bereiken!';
+        makerStatusEl.textContent = curCheck.reason;
       } else if (firstBrokenIdx !== -1) {
         makerStatusEl.className = 'maker-status err';
         makerStatusEl.textContent = `Level ${firstBrokenIdx + 1} is nog niet haalbaar!`;
@@ -2607,11 +2751,15 @@
       isRunning = false;
       isSingleLevelMode = false;
       isCustomMakerMode = true;
+      isEditorTestMode = false;
+      preTestItemsSnapshot = null;
+      workspace.inert = false;
       selectedDifficulty = 'medium';
       activeLevels = customLevels;
       currentLevelIndex = 0;
       totalSessionCoinsCollected = 0;
       totalSessionCoinsAvailable = 0;
+      answerProgressContainer.hidden = false;
       backToSetupButton.textContent = 'Terug naar bouwer';
 
       answerProgress.forEach((item, index) => {
@@ -2625,10 +2773,10 @@
       tankControls.hidden = !isTank;
       dirControls.hidden = isTank;
 
-      // Spelregels van Makkelijk/Gemiddeld: mét Test-knop, mét richting-voorbeeld, mét Wis alles
+      // Spelregels van Makkelijk/Gemiddeld: mét Test-knop, mét richting-voorbeeld (bij Draaien & Rijden), mét Wis alles
       btnTest.hidden = false;
       btnTest.parentElement.classList.remove('no-test');
-      directionPreview.hidden = false;
+      directionPreview.hidden = shouldHideDirectionPreview();
       btnClearAll.hidden = false;
 
       levelMakerSection.hidden = true;
@@ -2718,7 +2866,7 @@
 
     makerPlayBtn.addEventListener('click', () => {
       const serialized = makerDrafts.map((d, i) => serializeMakerDraft(d, i));
-      if (serialized.some((lvl) => !isLevelSolvable(lvl.grid, lvl.walls, lvl.doors))) return;
+      if (serialized.some((lvl) => !checkMakerLevel(lvl.grid, lvl.walls, lvl.doors).ok)) return;
       startCustomLevels(serialized);
     });
 
@@ -2753,6 +2901,13 @@
         selector: 'button',
         spatial: true,
         isActive: () => !levelPicker.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: levelMakerSection,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !levelMakerSection.hidden,
         isNavigable: isVisible
       });
       createGridNav({

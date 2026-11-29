@@ -200,6 +200,14 @@
   text-align: center;
 }
 
+.vakkenspel-maker .eyebrow,
+.vakkenspel-maker h1,
+.maker-tabs-bar {
+  max-width: calc(100vw - 212px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .vakkenspel-maker h1 {
   margin: 0 0 14px;
   font-size: clamp(1.7rem, 4.5vw, 2.5rem);
@@ -312,7 +320,7 @@
 
 .maker-board {
   display: grid;
-  width: min(100%, 440px);
+  width: min(100%, 440px, calc(100dvh - 235px));
   aspect-ratio: 1 / 1;
   background: var(--soft-white);
   border: 3px solid var(--deep-blue);
@@ -330,13 +338,28 @@
   --wl: 0px 0px 0px transparent;
   display: grid;
   place-items: center;
-  cursor: pointer;
   box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
   transition: background 120ms ease;
 }
 
 .maker-cell:hover {
   background: rgba(207, 234, 243, 0.45);
+}
+
+.maker-cell-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.maker-cell-hit:focus-visible,
+html.gamepad-active .maker-cell-hit:focus {
+  outline: 3px solid var(--deep-blue);
+  outline-offset: -3px;
 }
 
 .maker-cell.wall-top { --wt: 0 4px 0 0 var(--deep-blue); }
@@ -358,6 +381,8 @@
 .maker-cell.cell-enemy { background: var(--error-light); }
 
 .maker-cell-content {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 100%;
@@ -383,20 +408,22 @@
 }
 
 .maker-edge-hit-right {
-  top: 16%;
-  right: -12px;
-  width: 24px;
-  height: 68%;
+  top: 20%;
+  right: -9px;
+  width: 18px;
+  height: 60%;
 }
 
 .maker-edge-hit-bottom {
-  left: 16%;
-  bottom: -12px;
-  width: 68%;
-  height: 24px;
+  left: 20%;
+  bottom: -9px;
+  width: 60%;
+  height: 18px;
 }
 
-.maker-edge-hit:hover {
+.maker-edge-hit:hover,
+.maker-edge-hit:focus-visible,
+html.gamepad-active .maker-edge-hit:focus {
   background: rgba(242, 182, 160, 0.8);
   border-radius: 4px;
 }
@@ -739,7 +766,7 @@
 }
 
 .vakkenspel-stage-wrap {
-  width: min(100%, 480px, calc(100dvh - 185px));
+  width: min(100%, 480px, calc(100dvh - 210px));
   margin: 0 auto;
 }
 
@@ -1270,6 +1297,40 @@
   line-height: 1;
 }
 
+.arrow-svg {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  pointer-events: none;
+}
+
+.arrow-up {
+  -webkit-mask-image: url('../Emoji-Data/pijltje-omhoog.svg');
+  mask-image: url('../Emoji-Data/pijltje-omhoog.svg');
+}
+
+.arrow-down {
+  -webkit-mask-image: url('../Emoji-Data/pijltje-omlaag.svg');
+  mask-image: url('../Emoji-Data/pijltje-omlaag.svg');
+}
+
+.arrow-left {
+  -webkit-mask-image: url('../Emoji-Data/pijltje-links.svg');
+  mask-image: url('../Emoji-Data/pijltje-links.svg');
+}
+
+.arrow-right {
+  -webkit-mask-image: url('../Emoji-Data/pijltje-rechts.svg');
+  mask-image: url('../Emoji-Data/pijltje-rechts.svg');
+}
+
 .control-key-label {
   font-size: 0.68rem;
   line-height: 1;
@@ -1323,6 +1384,21 @@
 .action-btn:disabled {
   cursor: not-allowed;
   opacity: 0.45;
+}
+
+.steps-limit-notice {
+  margin: 0;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  padding: 10px 14px;
+  color: var(--deep-blue);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(207, 234, 243, 0.55);
+  border: 1.5px solid rgba(22, 67, 84, 0.2);
+  border-radius: 10px;
 }
 
 .vakkenspel-panel .game-feedback {
@@ -1509,7 +1585,15 @@
     justify-self: center;
   }
 
-  .direction-preview[hidden] ~ .control-pad {
+  .steps-limit-notice {
+    order: 3;
+    justify-self: center;
+    width: 100%;
+    height: 100px;
+  }
+
+  .direction-preview[hidden] ~ .control-pad,
+  .direction-preview[hidden] ~ .steps-limit-notice {
     grid-column: 1 / -1;
   }
 
@@ -1552,14 +1636,57 @@
 }
 
 @media (max-height: 740px) {
+  .vakkenspel-game {
+    padding: 10px 0 8px;
+  }
+
+  .vakkenspel-setup h1,
+  .vakkenspel-picker h1,
+  .vakkenspel-maker h1 {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    margin-bottom: 10px;
+  }
+
+  .vakkenspel-setup .setup-group {
+    margin-bottom: 10px;
+  }
+
+  .vakkenspel-animal-options button {
+    padding: 8px 6px;
+  }
+
+  .vakkenspel-animal-options button img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .vakkenspel-level-options button {
+    padding: 11px 10px;
+  }
+
+  .vakkenspel-pick-btn {
+    margin-top: 8px;
+    padding: 10px 14px;
+  }
+
   .vakkenspel-session .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .vakkenspel-inventory {
+    min-height: 34px;
     margin-bottom: 6px;
   }
 }
 
 @media (max-width: 600px) {
   .vakkenspel-game {
-    padding: clamp(20px, 2.8dvh, 38px) 0 6px;
+    padding: 64px 0 12px;
+  }
+
+  .vakkenspel-game:has(#game-session:not([hidden])) {
+    justify-content: flex-start;
+    padding: 20px 0 8px;
   }
 
   .vakkenspel-game .eyebrow {
@@ -1568,8 +1695,49 @@
     margin-bottom: clamp(4px, 0.7dvh, 8px);
   }
 
+  .vakkenspel-game:has(#game-session:not([hidden])) .vakkenspel-session .eyebrow {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 6px;
+  }
+
+  .vakkenspel-setup h1,
+  .vakkenspel-picker h1,
+  .vakkenspel-maker h1,
+  #control-selection h1 {
+    padding: 0 58px;
+    font-size: clamp(1.55rem, 6vw, 2.3rem);
+    margin-bottom: 12px;
+  }
+
+  .vakkenspel-maker .eyebrow,
+  .vakkenspel-maker h1,
+  .maker-tabs-bar {
+    max-width: none;
+    padding: 0 58px;
+  }
+
+  .maker-hint {
+    padding: 0 58px;
+  }
+
+  .maker-edge-hit-right {
+    top: 22%;
+    right: -7px;
+    width: 14px;
+    height: 56%;
+  }
+
+  .maker-edge-hit-bottom {
+    left: 22%;
+    bottom: -7px;
+    width: 56%;
+    height: 14px;
+  }
+
   .vakkenspel-workspace {
-    --stage-w: min(92vw, 350px, 39dvh);
+    --stage-w: min(92vw, 350px, 35dvh);
     gap: clamp(6px, 1dvh, 10px);
   }
 
@@ -1583,8 +1751,8 @@
   }
 
   .vakkenspel-inventory {
-    min-height: 34px;
-    margin-bottom: 6px;
+    min-height: 54px;
+    margin: 10px 44px 8px;
   }
 
   .inv-pill {
@@ -1664,6 +1832,12 @@
     width: clamp(48px, 15vw, 60px);
     height: clamp(34px, 5.2dvh, 46px);
     padding: 2px;
+  }
+
+  .steps-limit-notice {
+    height: calc(clamp(34px, 5.2dvh, 46px) * 2 + clamp(4px, 0.7dvh, 7px));
+    padding: 6px 10px;
+    font-size: clamp(0.8rem, 1.7dvh, 0.92rem);
   }
 
   .control-key-icon {
