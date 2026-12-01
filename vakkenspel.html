@@ -307,6 +307,8 @@
 
   <script src="Data/Emoji-Data/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Levels-Data.js"></script>
+  <script src="Data/Games-Data/Vakkenspel/Sprites-Data.js"></script>
+  <script src="Data/Games-Data/Vakkenspel/Themes-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
   <script src="Data/Besturings-Data/gamepad.js"></script>
@@ -1196,6 +1198,18 @@
       updateDirectionPreview(false);
     }
 
+    function applyCellTileTheme(cell, tileCode, isFilled, row = 0, col = 0) {
+      if (!tileCode || tileCode === '.' || typeof getThemeAssetSrc !== 'function') return;
+      const theme = typeof getThemeByCode === 'function' ? getThemeByCode(tileCode) : null;
+      if (theme && theme.wallColor) {
+        cell.style.setProperty('--wall-color', theme.wallColor);
+      }
+      const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', 'Data/Games-Data/Vakkenspel/Themes/', row, col);
+      if (!src) return;
+      cell.classList.add('has-tile-bg');
+      cell.style.backgroundImage = `url("${src}")`;
+    }
+
     function loadLevel(level) {
       clearTimeout(stepTimeoutId);
       stepTimeoutId = null;
@@ -1356,6 +1370,9 @@
             }
           }
 
+          const tileCode = Array.isArray(level.tiles) && level.tiles[row] ? level.tiles[row][col] : '.';
+          applyCellTileTheme(cell, tileCode, cell.classList.contains('cell-filled'), row, col);
+
           board.append(cell);
         }
       }
@@ -1373,9 +1390,12 @@
       startPos = { row: startRow, col: startCol, dir: resolvedDir };
       goalPos = { row: goalRow, col: goalCol };
 
-      spriteEl.src = theme.sprite;
+      const animalSpriteSrc = typeof getAnimalSpriteSrc === 'function'
+        ? getAnimalSpriteSrc(selectedAnimal, level.animalHue || 'default')
+        : theme.sprite;
+      spriteEl.src = animalSpriteSrc;
       spriteEl.alt = theme.label;
-      previewSpriteEl.src = theme.sprite;
+      previewSpriteEl.src = animalSpriteSrc;
       resetPlayerToStart(true);
 
       updateSessionHeader();
@@ -1505,7 +1525,9 @@
             if (ch === 'S') {
               cell.classList.add('cell-start');
               const img = document.createElement('img');
-              img.src = theme.sprite;
+              img.src = typeof getAnimalSpriteSrc === 'function'
+                ? getAnimalSpriteSrc(selectedAnimal, lvl.animalHue || 'default')
+                : theme.sprite;
               img.alt = '';
               img.style.transform = `rotate(${startAngle}deg)`;
               cell.append(img);
@@ -1546,6 +1568,9 @@
               lock.innerHTML = getLockSvgMarkup(dColor, false);
               cell.append(lock);
             }
+
+            const miniTileCode = Array.isArray(lvl.tiles) && lvl.tiles[r] ? lvl.tiles[r][c] : '.';
+            applyCellTileTheme(cell, miniTileCode, cell.classList.contains('cell-filled'), r, c);
 
             mini.append(cell);
           }
@@ -2172,6 +2197,9 @@
         const raw = localStorage.getItem('vakkenspel_editor_test');
         if (raw) {
           const testLevel = JSON.parse(raw);
+          if (testLevel._previewAnimal && ANIMAL_THEMES[testLevel._previewAnimal]) {
+            selectedAnimal = testLevel._previewAnimal;
+          }
           isSingleLevelMode = true;
           isCustomMakerMode = false;
           isEditorTestMode = true;

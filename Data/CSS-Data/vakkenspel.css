@@ -706,10 +706,10 @@ html.gamepad-active .maker-edge-hit:focus {
   box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
 }
 
-.picker-mini-cell.wall-top { --wt: 0 2px 0 0 var(--deep-blue); }
-.picker-mini-cell.wall-right { --wr: -2px 0 0 0 var(--deep-blue); }
-.picker-mini-cell.wall-bottom { --wb: 0 -2px 0 0 var(--deep-blue); }
-.picker-mini-cell.wall-left { --wl: 2px 0 0 0 var(--deep-blue); }
+.picker-mini-cell.wall-top { --wt: 0 2px 0 0 var(--wall-color, var(--deep-blue)); }
+.picker-mini-cell.wall-right { --wr: -2px 0 0 0 var(--wall-color, var(--deep-blue)); }
+.picker-mini-cell.wall-bottom { --wb: 0 -2px 0 0 var(--wall-color, var(--deep-blue)); }
+.picker-mini-cell.wall-left { --wl: 2px 0 0 0 var(--wall-color, var(--deep-blue)); }
 .picker-mini-cell.door-top { --wt: 0 2px 0 0 var(--door-color-top, #8c5a2b); }
 .picker-mini-cell.door-right { --wr: -2px 0 0 0 var(--door-color-right, #8c5a2b); }
 .picker-mini-cell.door-bottom { --wb: 0 -2px 0 0 var(--door-color-bottom, #8c5a2b); }
@@ -742,8 +742,8 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .picker-mini-cell.cell-filled {
-  background: var(--deep-blue);
-  box-shadow: 0 0 0 1px var(--deep-blue);
+  background: var(--wall-color, var(--deep-blue));
+  box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
 }
 
 .picker-mini-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
@@ -928,19 +928,19 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .vakkenspel-cell.wall-top {
-  --wt: 0 4px 0 0 var(--deep-blue);
+  --wt: 0 4px 0 0 var(--wall-color, var(--deep-blue));
 }
 
 .vakkenspel-cell.wall-right {
-  --wr: -4px 0 0 0 var(--deep-blue);
+  --wr: -4px 0 0 0 var(--wall-color, var(--deep-blue));
 }
 
 .vakkenspel-cell.wall-bottom {
-  --wb: 0 -4px 0 0 var(--deep-blue);
+  --wb: 0 -4px 0 0 var(--wall-color, var(--deep-blue));
 }
 
 .vakkenspel-cell.wall-left {
-  --wl: 4px 0 0 0 var(--deep-blue);
+  --wl: 4px 0 0 0 var(--wall-color, var(--deep-blue));
 }
 
 .vakkenspel-cell.door-top:not(.door-unlocked-top) {
@@ -1021,8 +1021,14 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .vakkenspel-cell.cell-filled {
-  background: var(--deep-blue);
-  box-shadow: 0 0 0 1px var(--deep-blue);
+  background: var(--wall-color, var(--deep-blue));
+  box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
+}
+
+.has-tile-bg {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .vakkenspel-board.grid-4 .cell-icon {
