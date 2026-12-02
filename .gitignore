@@ -2,6 +2,4 @@
 website test/
 __pycache__/
 Data/Games-Data/Vakkenspel/vakkenspel-regels.txt
-Data/Games-Data/Vakkenspel/vakkenspel-editor.html
-Data/Games-Data/Vakkenspel/editor-server.py
-Data/Games-Data/Vakkenspel/start-editor.bat
+Data/Games-Data/Vakkenspel/Editor/

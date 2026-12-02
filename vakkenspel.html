@@ -1168,16 +1168,18 @@
       return ANIMAL_THEMES[animalId]?.sprite || '';
     }
 
-    function applyCellTileTheme(cell, tiles, row, col, isFilled) {
+    function applyCellTileTheme(cell, tiles, row, col, isFilled, tileColors = null) {
       const tileCode = Array.isArray(tiles) && typeof tiles[row] === 'string' && tiles[row][col]
         ? tiles[row][col]
         : '.';
       if (!tileCode || tileCode === '.' || typeof getThemeAssetSrc !== 'function') return;
-      const tileTheme = typeof getThemeByCode === 'function' ? getThemeByCode(tileCode) : null;
-      if (tileTheme && tileTheme.wallColor) {
-        cell.style.setProperty('--wall-color', tileTheme.wallColor);
+      const wallCol = typeof getThemeWallColor === 'function'
+        ? getThemeWallColor(tileCode, tileColors, isFilled, row, col)
+        : (typeof getThemeByCode === 'function' ? getThemeByCode(tileCode)?.wallColor : null);
+      if (wallCol) {
+        cell.style.setProperty('--wall-color', wallCol);
       }
-      const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', 'Data/Games-Data/Vakkenspel/Themes/', row, col);
+      const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', 'Data/Games-Data/Vakkenspel/Themes/', row, col, tileColors);
       if (!src) return;
       cell.classList.add('has-tile-bg');
       cell.style.backgroundImage = `url("${src}")`;
@@ -1334,7 +1336,7 @@
             cell.append(keyBadge);
           }
 
-          applyCellTileTheme(cell, level.tiles, row, col, cell.classList.contains('cell-filled'));
+          applyCellTileTheme(cell, level.tiles, row, col, cell.classList.contains('cell-filled'), level.tileColors || null);
           board.append(cell);
         }
       }
@@ -1518,7 +1520,7 @@
               cell.append(lock);
             }
 
-            applyCellTileTheme(cell, lvl.tiles, r, c, cell.classList.contains('cell-filled'));
+            applyCellTileTheme(cell, lvl.tiles, r, c, cell.classList.contains('cell-filled'), lvl.tileColors || null);
             mini.append(cell);
           }
         }
@@ -2028,7 +2030,7 @@
         || window.location.hostname === 'localhost'
         || window.location.protocol === 'file:';
       if (isLocal) {
-        window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
+        window.location.href = 'Data/Games-Data/Vakkenspel/Editor/vakkenspel-editor.html';
       } else {
         isEditorTestMode = false;
         isSingleLevelMode = false;

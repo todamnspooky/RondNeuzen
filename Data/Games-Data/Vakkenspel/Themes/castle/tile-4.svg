@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#E8ECEF"/>
-  <line x1="0" y1="50" x2="100" y2="50" stroke="#CBD5DC" stroke-width="2.5"/>
-  <line x1="50" y1="0" x2="50" y2="50" stroke="#CBD5DC" stroke-width="2.5"/>
-  <line x1="25" y1="50" x2="25" y2="100" stroke="#CBD5DC" stroke-width="2.5"/>
-  <line x1="75" y1="50" x2="75" y2="100" stroke="#CBD5DC" stroke-width="2.5"/>
-  <rect x="34" y="76" width="28" height="10" rx="4" fill="#F8FCFD" opacity="0.5"/>
-  <circle cx="74" cy="26" r="2.5" fill="#CBD5DC"/>
+  <rect width="100" height="100" fill="#CFD9E3"/>
+  <rect x="26" y="1" width="48" height="48" fill="#C1CDD9" opacity="0.7"/>
+  <path d="M0 1 H100 M0 99 H100 M0 50 H100 M25 0 V50 M75 0 V50 M50 50 V100 M1 50 V100 M99 50 V100" stroke="#98A8BA" stroke-width="2"/>
+  <rect x="10" y="62" width="18" height="7" rx="3.5" fill="#F2F6FA" opacity="0.55"/>
 </svg>

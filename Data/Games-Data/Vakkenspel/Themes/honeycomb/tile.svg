@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#FAF4E4"/>
+  <polygon points="33,0 67,0 83,25 67,50 33,50 17,25" fill="#F3E8CE"/>
+  <polygon points="33,50 67,50 83,75 67,100 33,100 17,75" fill="#FDF9EE"/>
+  <path d="M33 0 H67 L83 25 L67 50 H33 L17 25 Z" fill="none" stroke="#E0CFA9" stroke-width="2"/>
+  <path d="M33 50 H67 L83 75 L67 100 H33 L17 75 Z" fill="none" stroke="#E0CFA9" stroke-width="2"/>
+  <path d="M0 25 H17 M83 25 H100 M0 75 H17 M83 75 H100" stroke="#E0CFA9" stroke-width="2"/>
+  <path d="M37 8 H63" stroke="#FFFDF6" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>

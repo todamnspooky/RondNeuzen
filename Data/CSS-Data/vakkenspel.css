@@ -924,14 +924,19 @@ html.gamepad-active .maker-edge-hit:focus {
 
 .vakkenspel-cell {
   --wt: 0px 0px 0px transparent;
-  --wr: -1px 0 0 0 rgba(22, 67, 84, 0.14);
-  --wb: 0 -1px 0 0 rgba(22, 67, 84, 0.14);
+  --wr: -2px 0 0 0 rgba(22, 67, 84, 0.22);
+  --wb: 0 -2px 0 0 rgba(22, 67, 84, 0.22);
   --wl: 0px 0px 0px transparent;
   position: relative;
   display: grid;
   place-items: center;
   box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
   user-select: none;
+}
+
+.vakkenspel-cell.has-tile-bg {
+  --wr: -2px 0 0 0 rgba(22, 67, 84, 0.36);
+  --wb: 0 -2px 0 0 rgba(22, 67, 84, 0.36);
 }
 
 .vakkenspel-cell.wall-top {
