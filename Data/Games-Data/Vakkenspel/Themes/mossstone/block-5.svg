@@ -1,13 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#384742"/>
-  <rect x="4" y="4" width="34" height="28" rx="3" fill="#7C8E86"/>
-  <rect x="42" y="4" width="54" height="28" rx="3" fill="#6E7F78"/>
-  <rect x="4" y="36" width="48" height="28" rx="3" fill="#5F706A"/>
-  <rect x="56" y="36" width="40" height="28" rx="3" fill="#7C8E86"/>
-  <rect x="4" y="68" width="52" height="28" rx="3" fill="#7C8E86"/>
-  <rect x="60" y="68" width="36" height="28" rx="3" fill="#6E7F78"/>
-  <path d="M48 10 H86 M62 42 H88 M10 74 H46" stroke="#9BB0A6" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
-  <path d="M4 4 L34 4 L34 12 Q24 18 14 11 Q8 15 4 11 Z" fill="#66A35E"/>
-  <path d="M44 68 L74 68 L74 75 Q64 81 54 74 Q48 79 44 74 Z" fill="#66A35E"/>
-  <path d="M50 72 Q60 76 68 72" fill="none" stroke="#86C47C" stroke-width="2.2" stroke-linecap="round"/>
+  <rect width="100" height="100" fill="#36403A"/>
+  <rect x="4" y="4" width="34" height="28" rx="3" fill="#829086"/>
+  <rect x="4" y="27" width="34" height="5" rx="2" fill="#637067" opacity="0.55"/>
+  <rect x="42" y="4" width="54" height="28" rx="3" fill="#738077"/>
+  <rect x="42" y="27" width="54" height="5" rx="2" fill="#58645C" opacity="0.55"/>
+  <rect x="4" y="36" width="48" height="28" rx="3" fill="#6B7870"/>
+  <rect x="4" y="59" width="48" height="5" rx="2" fill="#525E57" opacity="0.55"/>
+  <rect x="56" y="36" width="40" height="28" rx="3" fill="#78857C"/>
+  <rect x="56" y="59" width="40" height="5" rx="2" fill="#5D6961" opacity="0.55"/>
+  <rect x="4" y="68" width="52" height="28" rx="3" fill="#78857C"/>
+  <rect x="4" y="91" width="52" height="5" rx="2" fill="#5D6961" opacity="0.55"/>
+  <rect x="60" y="68" width="36" height="28" rx="3" fill="#6B7870"/>
+  <rect x="60" y="91" width="36" height="5" rx="2" fill="#525E57" opacity="0.55"/>
+  <path d="M8 8 H34 M46 8 H92 M8 40 H48 M60 40 H92 M8 72 H52 M64 72 H92" stroke="#A0AEA4" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <!-- Draping moss on top-left and lower-center -->
+  <path d="M4 4 H34 V12 C28 16 22 10 16 15 C10 18 6 13 4 13 Z" fill="#54824E"/>
+  <path d="M4 4 H30 V8 C24 11 19 8 13 11 C8 12 6 9 4 9 Z" fill="#72A668"/>
+  <path d="M44 68 H80 V75 C74 79 68 74 62 79 C55 82 50 75 44 76 Z" fill="#54824E"/>
+  <path d="M48 68 H76 V71 C70 74 65 71 59 74 C53 75 50 72 48 72 Z" fill="#72A668"/>
+  <g fill="#72A668" stroke="#3F663B" stroke-width="1">
+    <path d="M62 78 Q68 80 64 87 Q58 84 62 78 Z"/>
+  </g>
 </svg>
