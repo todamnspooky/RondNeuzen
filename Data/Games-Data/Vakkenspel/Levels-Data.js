@@ -64,10 +64,10 @@ const levelBank = Object.freeze([
       'S###'
     ]),
     tiles: Object.freeze([
-      'CC..',
-      'CC.C',
-      '...C',
-      '.CCC'
+      'CCLL',
+      'CCLC',
+      'LLLC',
+      'LCCC'
     ]),
     walls: Object.freeze([])
   }),
@@ -81,6 +81,12 @@ const levelBank = Object.freeze([
       '...S',
       'G###'
     ]),
+    tiles: Object.freeze([
+      'MMMM',
+      'MCCM',
+      'MMMM',
+      'MCCC'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
@@ -93,17 +99,30 @@ const levelBank = Object.freeze([
       '#.#.',
       'SC.C'
     ]),
+    tiles: Object.freeze([
+      'RRNN',
+      'NRRR',
+      'NRNR',
+      'RRRR'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
     id: 'makkelijk-7',
     difficulty: 'easy',
     startDir: 'up',
+    animalHue: 'magic',
     grid: Object.freeze([
       '###G',
       '.C..',
       'C###',
       '.S##'
+    ]),
+    tiles: Object.freeze([
+      'PPPP',
+      'PPPP',
+      'PPPP',
+      'PPPP'
     ]),
     walls: Object.freeze([])
   }),
@@ -117,6 +136,12 @@ const levelBank = Object.freeze([
       '.G#.',
       '###S'
     ]),
+    tiles: Object.freeze([
+      'MMMM',
+      'MMMM',
+      'MMmM',
+      'MMmM'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
@@ -128,6 +153,12 @@ const levelBank = Object.freeze([
       'G.C.',
       'S.C.',
       '####'
+    ]),
+    tiles: Object.freeze([
+      '....',
+      'MMMM',
+      'MMMM',
+      '....'
     ]),
     walls: Object.freeze([
       '1,0-B',
@@ -144,6 +175,12 @@ const levelBank = Object.freeze([
       '#C.C',
       '###.',
       '###S'
+    ]),
+    tiles: Object.freeze([
+      'LLCC',
+      'CVLL',
+      'CCCV',
+      'CCCV'
     ]),
     walls: Object.freeze([])
   }),

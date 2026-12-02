@@ -182,6 +182,77 @@ const THEME_BANK = Object.freeze([
     folder: 'parquet',
     tileOnly: true,
     tileVariants: 5
+  }),
+  // 5 extra muurtypes met elk 5 afwisselende varianten
+  Object.freeze({
+    id: 'cobble',
+    code: 'Q',
+    label: 'Kasseienmuur',
+    swatch: '#7D8A94',
+    wallColor: '#3F4B54',
+    defaultColors: Object.freeze(['#7D8A94', '#3F4B54', '#B4C0C9']),
+    defaultBlockColors: Object.freeze(['#7D8A94', '#3F4B54', '#B4C0C9']),
+    matchingHue: 'castle',
+    folder: 'cobble',
+    blockOnly: true,
+    blockVariants: 5,
+    tileVariants: 1
+  }),
+  Object.freeze({
+    id: 'brick',
+    code: 'T',
+    label: 'Baksteenmuur',
+    swatch: '#B85D48',
+    wallColor: '#6E3224',
+    defaultColors: Object.freeze(['#B85D48', '#6E3224', '#DC8D78']),
+    defaultBlockColors: Object.freeze(['#B85D48', '#6E3224', '#DC8D78']),
+    matchingHue: 'desert',
+    folder: 'brick',
+    blockOnly: true,
+    blockVariants: 5,
+    tileVariants: 1
+  }),
+  Object.freeze({
+    id: 'mossstone',
+    code: 'O',
+    label: 'Bemoste stenen',
+    swatch: '#6E7F78',
+    wallColor: '#384742',
+    defaultColors: Object.freeze(['#6E7F78', '#384742', '#9BB0A6']),
+    defaultBlockColors: Object.freeze(['#6E7F78', '#384742', '#9BB0A6']),
+    matchingHue: 'default',
+    folder: 'mossstone',
+    blockOnly: true,
+    blockVariants: 5,
+    tileVariants: 1
+  }),
+  Object.freeze({
+    id: 'hedge',
+    code: 'J',
+    label: 'Heg',
+    swatch: '#3F7D4C',
+    wallColor: '#244F2E',
+    defaultColors: Object.freeze(['#3F7D4C', '#244F2E', '#76B87E']),
+    defaultBlockColors: Object.freeze(['#3F7D4C', '#244F2E', '#76B87E']),
+    matchingHue: 'default',
+    folder: 'hedge',
+    blockOnly: true,
+    blockVariants: 5,
+    tileVariants: 1
+  }),
+  Object.freeze({
+    id: 'obsidian',
+    code: 'X',
+    label: 'Kristalrots',
+    swatch: '#3D4A5D',
+    wallColor: '#1F2836',
+    defaultColors: Object.freeze(['#3D4A5D', '#1F2836', '#7A94B3']),
+    defaultBlockColors: Object.freeze(['#3D4A5D', '#1F2836', '#7A94B3']),
+    matchingHue: 'night',
+    folder: 'obsidian',
+    blockOnly: true,
+    blockVariants: 5,
+    tileVariants: 1
   })
 ]);
 
@@ -381,10 +452,11 @@ function buildThemeTileSvg(folder, variantIdx, colors) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${base}"/></svg>`;
 }
 
-function buildThemeBlockSvg(theme, colors) {
+function buildThemeBlockSvg(theme, colors, variantIdx = 1) {
   const [base, dark, light] = colors;
   const alt = mixHex(base, dark, 0.16);
   const bright = mixHex(base, light, 0.45);
+  const v = Math.max(0, Math.min(4, (Number(variantIdx) || 1) - 1));
 
   if (theme.folder === 'meadow') {
     const inner = `<rect x="0" y="2" width="100" height="21" fill="${base}"/><rect x="0" y="27" width="100" height="21" fill="${alt}"/><rect x="0" y="52" width="100" height="21" fill="${bright}"/><rect x="0" y="77" width="100" height="21" fill="${alt}"/><path d="M8 9 H48 M64 15 H92 M14 35 H58 M42 60 H88 M10 85 H52" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>`;
@@ -409,6 +481,65 @@ function buildThemeBlockSvg(theme, colors) {
 
   if (theme.folder === 'night') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/><rect x="3" y="4" width="60" height="19" rx="2.5" fill="${base}"/><rect x="67" y="4" width="30" height="19" rx="2.5" fill="${alt}"/><rect x="3" y="27" width="32" height="19" rx="2.5" fill="${alt}"/><rect x="39" y="27" width="58" height="19" rx="2.5" fill="${bright}"/><rect x="3" y="50" width="56" height="19" rx="2.5" fill="${base}"/><rect x="63" y="50" width="34" height="19" rx="2.5" fill="${alt}"/><rect x="3" y="73" width="34" height="19" rx="2.5" fill="${alt}"/><rect x="41" y="73" width="56" height="19" rx="2.5" fill="${bright}"/><path d="M9 9 H54 M45 32 H90 M9 55 H50 M47 78 H90" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity="0.55"/></svg>`;
+  }
+
+  if (theme.folder === 'cobble') {
+    const mid = mixHex(base, light, 0.22);
+    const layouts = [
+      `<rect x="4" y="4" width="38" height="28" rx="11" fill="${base}"/><rect x="46" y="4" width="50" height="26" rx="10" fill="${bright}"/><rect x="4" y="36" width="26" height="28" rx="10" fill="${alt}"/><rect x="34" y="34" width="38" height="30" rx="12" fill="${mid}"/><rect x="76" y="34" width="20" height="32" rx="9" fill="${base}"/><rect x="4" y="68" width="46" height="28" rx="11" fill="${mid}"/><rect x="54" y="68" width="42" height="28" rx="11" fill="${alt}"/><path d="M12 11 H32 M56 11 H84 M44 42 H62 M14 75 H38" stroke="${light}" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`,
+      `<rect x="4" y="4" width="50" height="26" rx="10" fill="${alt}"/><rect x="58" y="4" width="38" height="28" rx="11" fill="${mid}"/><rect x="4" y="34" width="36" height="30" rx="12" fill="${bright}"/><rect x="44" y="36" width="26" height="28" rx="10" fill="${base}"/><rect x="74" y="36" width="22" height="28" rx="9" fill="${alt}"/><rect x="4" y="68" width="34" height="28" rx="10" fill="${base}"/><rect x="42" y="68" width="54" height="28" rx="11" fill="${bright}"/><path d="M14 11 H42 M68 11 H88 M14 42 H32 M54 75 H84" stroke="${light}" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`,
+      `<rect x="4" y="4" width="30" height="30" rx="11" fill="${mid}"/><rect x="38" y="4" width="34" height="26" rx="10" fill="${base}"/><rect x="76" y="4" width="20" height="30" rx="9" fill="${bright}"/><rect x="4" y="38" width="46" height="26" rx="11" fill="${alt}"/><rect x="54" y="34" width="42" height="30" rx="12" fill="${mid}"/><rect x="4" y="68" width="52" height="28" rx="11" fill="${bright}"/><rect x="60" y="68" width="36" height="28" rx="10" fill="${base}"/><path d="M12 12 H26 M46 11 H64 M64 42 H86 M16 75 H44" stroke="${light}" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`,
+      `<rect x="4" y="4" width="44" height="28" rx="11" fill="${bright}"/><rect x="52" y="4" width="44" height="28" rx="11" fill="${base}"/><rect x="4" y="36" width="24" height="28" rx="9" fill="${base}"/><rect x="32" y="36" width="40" height="28" rx="11" fill="${alt}"/><rect x="76" y="36" width="20" height="28" rx="9" fill="${mid}"/><rect x="4" y="68" width="38" height="28" rx="10" fill="${alt}"/><rect x="46" y="68" width="50" height="28" rx="11" fill="${base}"/><path d="M14 11 H38 M62 11 H86 M42 43 H62 M56 75 H84" stroke="${light}" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`,
+      `<rect x="4" y="4" width="26" height="28" rx="10" fill="${base}"/><rect x="34" y="4" width="62" height="26" rx="11" fill="${mid}"/><rect x="4" y="36" width="42" height="28" rx="11" fill="${bright}"/><rect x="50" y="34" width="46" height="30" rx="12" fill="${base}"/><rect x="4" y="68" width="54" height="28" rx="11" fill="${alt}"/><rect x="62" y="68" width="34" height="28" rx="10" fill="${bright}"/><path d="M46 11 H84 M14 43 H36 M60 42 H86 M70 75 H88" stroke="${light}" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>`
+    ];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/>${layouts[v]}</svg>`;
+  }
+
+  if (theme.folder === 'brick') {
+    const schemes = [
+      [base, alt, alt, bright, base, bright, base, base, alt, bright, 'M9 9 H41 M35 32 H67 M9 55 H43 M37 78 H69'],
+      [alt, bright, base, alt, bright, base, bright, bright, base, alt, 'M57 9 H91 M9 32 H21 M59 55 H91 M37 78 H69'],
+      [bright, base, bright, base, alt, alt, base, alt, bright, base, 'M9 9 H41 M35 32 H67 M59 55 H91 M37 78 H69'],
+      [base, base, alt, bright, alt, bright, alt, base, bright, alt, 'M57 9 H91 M35 32 H67 M9 55 H43 M9 78 H23'],
+      [alt, base, bright, base, bright, base, alt, bright, alt, base, 'M9 9 H41 M81 32 H93 M9 55 H43 M59 55 H91']
+    ][v];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/><rect x="3" y="4" width="44" height="19" rx="2.5" fill="${schemes[0]}"/><rect x="51" y="4" width="46" height="19" rx="2.5" fill="${schemes[1]}"/><rect x="3" y="27" width="22" height="19" rx="2.5" fill="${schemes[2]}"/><rect x="29" y="27" width="44" height="19" rx="2.5" fill="${schemes[3]}"/><rect x="77" y="27" width="20" height="19" rx="2.5" fill="${schemes[4]}"/><rect x="3" y="50" width="46" height="19" rx="2.5" fill="${schemes[5]}"/><rect x="53" y="50" width="44" height="19" rx="2.5" fill="${schemes[6]}"/><rect x="3" y="73" width="24" height="19" rx="2.5" fill="${schemes[7]}"/><rect x="31" y="73" width="44" height="19" rx="2.5" fill="${schemes[8]}"/><rect x="79" y="73" width="18" height="19" rx="2.5" fill="${schemes[9]}"/><path d="${schemes[10]}" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity="0.6"/></svg>`;
+  }
+
+  if (theme.folder === 'mossstone') {
+    const moss = '#66A35E';
+    const mossHi = '#86C47C';
+    const layouts = [
+      `<rect x="4" y="4" width="52" height="28" rx="3" fill="${base}"/><rect x="60" y="4" width="36" height="28" rx="3" fill="${alt}"/><rect x="4" y="36" width="32" height="28" rx="3" fill="${alt}"/><rect x="40" y="36" width="56" height="28" rx="3" fill="${bright}"/><rect x="4" y="68" width="46" height="28" rx="3" fill="${bright}"/><rect x="54" y="68" width="42" height="28" rx="3" fill="${base}"/><path d="M10 10 H44 M46 42 H82 M10 74 H40" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/><path d="M4 26 Q14 20 24 27 Q32 23 38 32 L4 32 Z M62 60 Q72 53 84 60 Q91 57 96 64 L62 64 Z" fill="${moss}"/><path d="M8 29 Q16 24 24 29 M68 62 Q78 57 88 62" fill="none" stroke="${mossHi}" stroke-width="2.2" stroke-linecap="round"/>`,
+      `<rect x="4" y="4" width="38" height="28" rx="3" fill="${alt}"/><rect x="46" y="4" width="50" height="28" rx="3" fill="${bright}"/><rect x="4" y="36" width="54" height="28" rx="3" fill="${base}"/><rect x="62" y="36" width="34" height="28" rx="3" fill="${alt}"/><rect x="4" y="68" width="34" height="28" rx="3" fill="${base}"/><rect x="42" y="68" width="54" height="28" rx="3" fill="${bright}"/><path d="M52 10 H86 M10 42 H46 M48 74 H84" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/><path d="M56 4 L92 4 L92 12 Q80 18 70 11 Q62 16 56 10 Z M4 88 Q16 80 28 88 Q34 85 38 96 L4 96 Z" fill="${moss}"/><path d="M62 8 Q74 13 84 8" fill="none" stroke="${mossHi}" stroke-width="2.2" stroke-linecap="round"/>`,
+      `<rect x="4" y="4" width="46" height="28" rx="3" fill="${bright}"/><rect x="54" y="4" width="42" height="28" rx="3" fill="${base}"/><rect x="4" y="36" width="26" height="28" rx="3" fill="${base}"/><rect x="34" y="36" width="40" height="28" rx="3" fill="${alt}"/><rect x="78" y="36" width="18" height="28" rx="3" fill="${bright}"/><rect x="4" y="68" width="56" height="28" rx="3" fill="${alt}"/><rect x="64" y="68" width="32" height="28" rx="3" fill="${bright}"/><path d="M10 10 H40 M60 10 H86 M10 74 H48" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/><path d="M34 36 L68 36 L68 43 Q58 49 48 42 Q40 48 34 42 Z M64 89 Q76 82 88 89 L96 86 L96 96 L64 96 Z" fill="${moss}"/><path d="M40 40 Q52 44 62 40" fill="none" stroke="${mossHi}" stroke-width="2.2" stroke-linecap="round"/>`,
+      `<rect x="4" y="4" width="58" height="28" rx="3" fill="${base}"/><rect x="66" y="4" width="30" height="28" rx="3" fill="${bright}"/><rect x="4" y="36" width="40" height="28" rx="3" fill="${bright}"/><rect x="48" y="36" width="48" height="28" rx="3" fill="${base}"/><rect x="4" y="68" width="42" height="28" rx="3" fill="${base}"/><rect x="50" y="68" width="46" height="28" rx="3" fill="${alt}"/><path d="M10 10 H50 M10 42 H36 M54 42 H86 M56 74 H86" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/><path d="M4 58 Q16 51 28 58 Q36 55 44 64 L4 64 Z M66 4 L96 4 L96 14 Q86 19 76 12 Q70 16 66 10 Z" fill="${moss}"/><path d="M10 61 Q20 56 32 61" fill="none" stroke="${mossHi}" stroke-width="2.2" stroke-linecap="round"/>`,
+      `<rect x="4" y="4" width="34" height="28" rx="3" fill="${bright}"/><rect x="42" y="4" width="54" height="28" rx="3" fill="${base}"/><rect x="4" y="36" width="48" height="28" rx="3" fill="${alt}"/><rect x="56" y="36" width="40" height="28" rx="3" fill="${bright}"/><rect x="4" y="68" width="52" height="28" rx="3" fill="${bright}"/><rect x="60" y="68" width="36" height="28" rx="3" fill="${base}"/><path d="M48 10 H86 M62 42 H88 M10 74 H46" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/><path d="M4 4 L34 4 L34 12 Q24 18 14 11 Q8 15 4 11 Z M44 68 L74 68 L74 75 Q64 81 54 74 Q48 79 44 74 Z" fill="${moss}"/><path d="M50 72 Q60 76 68 72" fill="none" stroke="${mossHi}" stroke-width="2.2" stroke-linecap="round"/>`
+    ];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/>${layouts[v]}</svg>`;
+  }
+
+  if (theme.folder === 'hedge') {
+    const midLeaf = mixHex(base, dark, 0.28);
+    const layouts = [
+      `<g fill="${midLeaf}"><circle cx="18" cy="22" r="20"/><circle cx="52" cy="18" r="22"/><circle cx="84" cy="24" r="19"/><circle cx="24" cy="56" r="22"/><circle cx="62" cy="54" r="24"/><circle cx="88" cy="60" r="18"/><circle cx="20" cy="86" r="20"/><circle cx="54" cy="86" r="21"/><circle cx="84" cy="86" r="19"/></g><g fill="${base}"><circle cx="20" cy="18" r="15"/><circle cx="56" cy="20" r="16"/><circle cx="82" cy="28" r="14"/><circle cx="30" cy="52" r="16"/><circle cx="66" cy="52" r="17"/><circle cx="22" cy="80" r="15"/><circle cx="56" cy="80" r="15"/><circle cx="82" cy="82" r="13"/></g><g fill="${bright}"><ellipse cx="22" cy="14" rx="10" ry="6"/><ellipse cx="58" cy="16" rx="11" ry="6"/><ellipse cx="32" cy="46" rx="11" ry="6.5"/><ellipse cx="68" cy="47" rx="11" ry="6"/><ellipse cx="56" cy="75" rx="10" ry="5.5"/></g><path d="M16 12 Q22 9 28 12 M52 14 Q58 11 64 14 M26 44 Q32 41 38 44 M62 45 Q68 42 74 45" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`,
+      `<g fill="${midLeaf}"><circle cx="24" cy="20" r="21"/><circle cx="62" cy="22" r="22"/><circle cx="88" cy="20" r="18"/><circle cx="16" cy="54" r="20"/><circle cx="50" cy="56" r="24"/><circle cx="82" cy="56" r="21"/><circle cx="26" cy="86" r="20"/><circle cx="62" cy="84" r="22"/><circle cx="88" cy="86" r="18"/></g><g fill="${base}"><circle cx="26" cy="20" r="15"/><circle cx="66" cy="20" r="16"/><circle cx="18" cy="50" r="14"/><circle cx="52" cy="52" r="17"/><circle cx="80" cy="54" r="15"/><circle cx="28" cy="80" r="15"/><circle cx="66" cy="80" r="16"/></g><g fill="${bright}"><ellipse cx="28" cy="15" rx="10" ry="6"/><ellipse cx="68" cy="15" rx="11" ry="6"/><ellipse cx="52" cy="46" rx="12" ry="6.5"/><ellipse cx="80" cy="49" rx="9" ry="5.5"/><ellipse cx="28" cy="75" rx="10" ry="5.5"/></g><path d="M22 13 Q28 10 34 13 M62 13 Q68 10 74 13 M46 44 Q52 41 58 44 M22 73 Q28 70 34 73" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`,
+      `<g fill="${midLeaf}"><circle cx="16" cy="24" r="20"/><circle cx="48" cy="20" r="21"/><circle cx="80" cy="22" r="22"/><circle cx="28" cy="58" r="23"/><circle cx="66" cy="54" r="22"/><circle cx="18" cy="86" r="19"/><circle cx="52" cy="88" r="21"/><circle cx="84" cy="84" r="20"/></g><g fill="${base}"><circle cx="18" cy="22" r="14"/><circle cx="48" cy="18" r="15"/><circle cx="78" cy="22" r="16"/><circle cx="30" cy="54" r="16"/><circle cx="68" cy="52" r="16"/><circle cx="52" cy="82" r="15"/><circle cx="82" cy="78" r="14"/></g><g fill="${bright}"><ellipse cx="48" cy="14" rx="10" ry="6"/><ellipse cx="78" cy="17" rx="11" ry="6"/><ellipse cx="30" cy="48" rx="11" ry="6"/><ellipse cx="68" cy="47" rx="10" ry="6"/><ellipse cx="82" cy="73" rx="9" ry="5.5"/></g><path d="M42 12 Q48 9 54 12 M72 15 Q78 12 84 15 M24 46 Q30 43 36 46 M62 45 Q68 42 74 45" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`,
+      `<g fill="${midLeaf}"><circle cx="22" cy="18" r="20"/><circle cx="58" cy="18" r="22"/><circle cx="86" cy="26" r="19"/><circle cx="20" cy="52" r="22"/><circle cx="56" cy="54" r="23"/><circle cx="86" cy="58" r="18"/><circle cx="24" cy="84" r="21"/><circle cx="60" cy="86" r="21"/><circle cx="86" cy="86" r="18"/></g><g fill="${base}"><circle cx="24" cy="16" r="14"/><circle cx="60" cy="18" r="16"/><circle cx="22" cy="48" r="16"/><circle cx="58" cy="50" r="16"/><circle cx="84" cy="56" r="13"/><circle cx="26" cy="80" r="15"/><circle cx="62" cy="80" r="15"/></g><g fill="${bright}"><ellipse cx="24" cy="12" rx="10" ry="5.5"/><ellipse cx="60" cy="13" rx="11" ry="6"/><ellipse cx="22" cy="42" rx="11" ry="6"/><ellipse cx="58" cy="45" rx="11" ry="6"/><ellipse cx="62" cy="75" rx="10" ry="5.5"/></g><path d="M18 10 Q24 7 30 10 M54 11 Q60 8 66 11 M16 40 Q22 37 28 40 M56 73 Q62 70 68 73" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`,
+      `<g fill="${midLeaf}"><circle cx="18" cy="20" r="21"/><circle cx="54" cy="22" r="22"/><circle cx="84" cy="20" r="20"/><circle cx="32" cy="54" r="24"/><circle cx="72" cy="54" r="23"/><circle cx="18" cy="84" r="20"/><circle cx="50" cy="86" r="22"/><circle cx="82" cy="84" r="20"/></g><g fill="${base}"><circle cx="20" cy="18" r="15"/><circle cx="56" cy="20" r="15"/><circle cx="82" cy="20" r="14"/><circle cx="34" cy="50" r="17"/><circle cx="72" cy="50" r="16"/><circle cx="20" cy="78" r="14"/><circle cx="52" cy="80" r="16"/></g><g fill="${bright}"><ellipse cx="20" cy="13" rx="10" ry="6"/><ellipse cx="82" cy="15" rx="9" ry="5.5"/><ellipse cx="34" cy="44" rx="12" ry="6.5"/><ellipse cx="72" cy="45" rx="11" ry="6"/><ellipse cx="52" cy="75" rx="11" ry="6"/></g><path d="M14 11 Q20 8 26 11 M28 42 Q34 39 40 42 M66 43 Q72 40 78 43 M46 73 Q52 70 58 73" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`
+    ];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/>${layouts[v]}</svg>`;
+  }
+
+  if (theme.folder === 'obsidian') {
+    const layouts = [
+      `<polygon points="4,4 54,4 44,38 4,46" fill="${bright}"/><polygon points="58,4 96,4 96,42 48,38" fill="${base}"/><polygon points="4,50 44,42 62,70 4,96" fill="${base}"/><polygon points="48,42 96,46 96,96 66,70" fill="${alt}"/><polygon points="8,96 62,74 92,96" fill="${bright}"/><path d="M12 12 L44 12 M14 19 L34 19 M58 14 L86 14 M18 60 L44 54" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`,
+      `<polygon points="4,4 42,4 52,40 4,34" fill="${base}"/><polygon points="46,4 96,4 96,48 56,40" fill="${bright}"/><polygon points="4,38 52,44 36,96 4,96" fill="${alt}"/><polygon points="56,44 96,52 96,96 40,96" fill="${base}"/><polygon points="40,92 56,48 76,92" fill="${bright}" opacity="0.55"/><path d="M54 12 L86 12 M62 20 L84 20 M14 14 L34 14 M58 64 L84 68" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`,
+      `<polygon points="4,4 64,4 50,34 4,42" fill="${base}"/><polygon points="68,4 96,4 96,54 54,36" fill="${alt}"/><polygon points="4,46 50,38 72,66 4,76" fill="${bright}"/><polygon points="4,80 72,70 60,96 4,96" fill="${alt}"/><polygon points="76,66 96,58 96,96 64,96" fill="${base}"/><path d="M14 14 L52 14 M16 54 L46 48 M22 62 L44 58 M76 74 L90 70" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`,
+      `<polygon points="4,4 48,4 38,44 4,52" fill="${bright}"/><polygon points="52,4 96,4 96,36 42,44" fill="${base}"/><polygon points="42,48 96,40 96,74 56,78" fill="${bright}"/><polygon points="4,56 38,48 52,80 4,96" fill="${alt}"/><polygon points="10,96 56,82 96,78 96,96" fill="${base}"/><path d="M12 12 L38 12 M52 54 L86 49 M62 62 L84 59 M16 20 L30 20" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`,
+      `<polygon points="4,4 58,4 66,36 4,28" fill="${alt}"/><polygon points="62,4 96,4 96,48 70,38" fill="${bright}"/><polygon points="4,32 66,40 46,72 4,66" fill="${bright}"/><polygon points="70,42 96,52 96,96 50,74" fill="${base}"/><polygon points="4,70 46,76 46,96 4,96" fill="${base}"/><polygon points="50,78 92,96 50,96" fill="${alt}"/><path d="M70 12 L90 12 M14 42 L52 46 M20 50 L44 53 M12 80 L36 82" stroke="${light}" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>`
+    ];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${dark}"/>${layouts[v]}</svg>`;
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${base}"/></svg>`;
@@ -444,11 +575,25 @@ function getGoalHaloRgb(code, tileColors = null, row = null, col = null) {
   return `${halo.r}, ${halo.g}, ${halo.b}`;
 }
 
+function getEnemyHaloRgb(code, tileColors = null, row = null, col = null) {
+  const theme = getThemeByCode(code);
+  const cellKey = (row !== null && col !== null) ? `${row},${col}` : null;
+  const custom = tileColors ? ((cellKey && tileColors[cellKey]) || tileColors[code]) : null;
+  const parsed = normalizeCustomTileColors(custom, false);
+  const baseHex = (parsed && parsed[0]) || (theme && theme.defaultColors && theme.defaultColors[0]) || '#F8FCFD';
+  const { r, g, b } = hexToRgb(baseHex);
+  const redness = Math.max(0, Math.min(1, (r - Math.max(g, b) - 14) / 22));
+  const haloHex = mixHex('#EE9E9E', '#C39BE8', redness);
+  const halo = hexToRgb(haloHex);
+  return `${halo.r}, ${halo.g}, ${halo.b}`;
+}
+
 function getThemeAssetSrc(code, kind = 'tile', basePath = 'Data/Games-Data/Vakkenspel/Themes/', row = 0, col = 0, tileColors = null) {
   const theme = getThemeByCode(code);
   if (!theme || !theme.folder) return '';
   const isBlock = kind === 'block';
   if (isBlock && theme.tileOnly) return '';
+  if (!isBlock && theme.blockOnly) return '';
 
   const cellKey = (row !== null && col !== null) ? `${row},${col}` : null;
   const colorKey = isBlock ? `${code}:block` : code;
@@ -457,10 +602,10 @@ function getThemeAssetSrc(code, kind = 'tile', basePath = 'Data/Games-Data/Vakke
     : null;
   const customColors = normalizeCustomTileColors(customRaw, isBlock);
 
-  const variants = Math.max(1, Number(theme.tileVariants) || 1);
+  const variants = Math.max(1, Number(isBlock ? theme.blockVariants : theme.tileVariants) || 1);
   const r = Number(row) || 0;
   const c = Number(col) || 0;
-  const variantIdx = (isBlock || variants === 1 || (row === null && col === null))
+  const variantIdx = (variants === 1 || (row === null && col === null))
     ? 1
     : ((r * 2 + c) % variants) + 1;
 
@@ -468,7 +613,7 @@ function getThemeAssetSrc(code, kind = 'tile', basePath = 'Data/Games-Data/Vakke
     const cacheKey = `${theme.id}|${kind}|${variantIdx}|${customColors.join(',')}`;
     if (_themeSvgCache.has(cacheKey)) return _themeSvgCache.get(cacheKey);
     const svg = isBlock
-      ? buildThemeBlockSvg(theme, customColors)
+      ? buildThemeBlockSvg(theme, customColors, variantIdx)
       : buildThemeTileSvg(theme.folder, variantIdx, customColors);
     const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     if (_themeSvgCache.size > 250) _themeSvgCache.clear();
@@ -477,7 +622,7 @@ function getThemeAssetSrc(code, kind = 'tile', basePath = 'Data/Games-Data/Vakke
   }
 
   if (isBlock) {
-    const blockFile = theme.blockFile || 'block.svg';
+    const blockFile = variantIdx === 1 ? (theme.blockFile || 'block.svg') : `block-${variantIdx}.svg`;
     return `${basePath}${theme.folder}/${blockFile}`;
   }
   const fileName = variantIdx === 1 ? 'tile.svg' : `tile-${variantIdx}.svg`;

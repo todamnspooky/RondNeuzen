@@ -389,6 +389,15 @@ html.gamepad-active .maker-cell-hit:focus {
 }
 .maker-cell.cell-enemy { background: var(--error-light); }
 
+.maker-cell.cell-enemy .maker-cell-content {
+  background: radial-gradient(circle, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0.96) 58%, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0) 74%);
+  border-radius: 50%;
+}
+
+.maker-cell.cell-enemy .maker-cell-content img {
+  filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
+}
+
 .maker-cell-content {
   position: relative;
   z-index: 2;
@@ -1054,6 +1063,21 @@ html.gamepad-active .maker-edge-hit:focus {
 
 .vakkenspel-cell.cell-enemy {
   background-color: var(--error-light);
+}
+
+.vakkenspel-cell.cell-enemy .cell-icon {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  height: 86%;
+  background: radial-gradient(circle, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0.96) 58%, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0) 74%);
+  border-radius: 50%;
+}
+
+.vakkenspel-cell.cell-enemy .cell-icon img {
+  width: 62% !important;
+  height: 62% !important;
+  filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
 }
 
 .vakkenspel-cell.cell-filled {
