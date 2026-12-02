@@ -380,7 +380,7 @@ html.gamepad-active .maker-cell-hit:focus {
 .maker-cell.cell-goal { background: var(--success-light); }
 
 .maker-cell.cell-goal .maker-cell-content {
-  background: radial-gradient(circle, rgba(204, 239, 220, 0.96) 54%, rgba(204, 239, 220, 0) 68%);
+  background: radial-gradient(circle, rgba(var(--goal-halo-rgb, 169, 224, 195), 0.96) 58%, rgba(var(--goal-halo-rgb, 169, 224, 195), 0) 74%);
   border-radius: 50%;
 }
 
@@ -1042,7 +1042,7 @@ html.gamepad-active .maker-edge-hit:focus {
   place-items: center;
   width: 86%;
   height: 86%;
-  background: radial-gradient(circle, rgba(204, 239, 220, 0.96) 54%, rgba(204, 239, 220, 0) 68%);
+  background: radial-gradient(circle, rgba(var(--goal-halo-rgb, 169, 224, 195), 0.96) 58%, rgba(var(--goal-halo-rgb, 169, 224, 195), 0) 74%);
   border-radius: 50%;
 }
 

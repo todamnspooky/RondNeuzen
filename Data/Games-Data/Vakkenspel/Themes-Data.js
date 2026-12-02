@@ -362,6 +362,19 @@ function getThemeWallColor(code, tileColors = null, isBlock = false, row = null,
   return theme ? theme.wallColor : '#164354';
 }
 
+function getGoalHaloRgb(code, tileColors = null, row = null, col = null) {
+  const theme = getThemeByCode(code);
+  const cellKey = (row !== null && col !== null) ? `${row},${col}` : null;
+  const custom = tileColors ? ((cellKey && tileColors[cellKey]) || tileColors[code]) : null;
+  const parsed = normalizeCustomTileColors(custom, false);
+  const baseHex = (parsed && parsed[0]) || (theme && theme.defaultColors && theme.defaultColors[0]) || '#F8FCFD';
+  const { r, g, b } = hexToRgb(baseHex);
+  const greenness = Math.max(0, Math.min(1, (g - Math.max(r, b)) / 6));
+  const haloHex = mixHex('#A9E0C3', '#8ECAE6', greenness);
+  const halo = hexToRgb(haloHex);
+  return `${halo.r}, ${halo.g}, ${halo.b}`;
+}
+
 function getThemeAssetSrc(code, kind = 'tile', basePath = 'Data/Games-Data/Vakkenspel/Themes/', row = 0, col = 0, tileColors = null) {
   const theme = getThemeByCode(code);
   if (!theme || !theme.folder) return '';

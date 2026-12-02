@@ -1178,6 +1178,9 @@
       if (wallCol) {
         cell.style.setProperty('--wall-color', wallCol);
       }
+      if (cell.classList.contains('cell-goal') && typeof getGoalHaloRgb === 'function') {
+        cell.style.setProperty('--goal-halo-rgb', getGoalHaloRgb(tileCode, tileColors, row, col));
+      }
       const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', 'Data/Games-Data/Vakkenspel/Themes/', row, col, tileColors);
       if (!src) return;
       cell.classList.add('has-tile-bg');
