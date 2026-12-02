@@ -333,8 +333,8 @@
 .maker-cell {
   position: relative;
   --wt: 0px 0px 0px transparent;
-  --wr: -1px 0 0 0 rgba(22, 67, 84, 0.16);
-  --wb: 0 -1px 0 0 rgba(22, 67, 84, 0.16);
+  --wr: -2px 0 0 0 rgba(22, 67, 84, 0.22);
+  --wb: 0 -2px 0 0 rgba(22, 67, 84, 0.22);
   --wl: 0px 0px 0px transparent;
   display: grid;
   place-items: center;
@@ -378,6 +378,15 @@ html.gamepad-active .maker-cell-hit:focus {
 
 .maker-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
 .maker-cell.cell-goal { background: var(--success-light); }
+
+.maker-cell.cell-goal .maker-cell-content {
+  background: radial-gradient(circle, rgba(204, 239, 220, 0.96) 54%, rgba(204, 239, 220, 0) 68%);
+  border-radius: 50%;
+}
+
+.maker-cell.cell-goal .maker-cell-content img {
+  filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
+}
 .maker-cell.cell-enemy { background: var(--error-light); }
 
 .maker-cell-content {
@@ -1026,6 +1035,21 @@ html.gamepad-active .maker-edge-hit:focus {
 
 .vakkenspel-cell.cell-goal {
   background-color: var(--success-light);
+}
+
+.vakkenspel-cell.cell-goal .cell-icon {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  height: 86%;
+  background: radial-gradient(circle, rgba(204, 239, 220, 0.96) 54%, rgba(204, 239, 220, 0) 68%);
+  border-radius: 50%;
+}
+
+.vakkenspel-cell.cell-goal .cell-icon img {
+  width: 62% !important;
+  height: 62% !important;
+  filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
 }
 
 .vakkenspel-cell.cell-enemy {
