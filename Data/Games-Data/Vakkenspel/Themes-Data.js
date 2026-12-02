@@ -145,6 +145,43 @@ const THEME_BANK = Object.freeze([
     folder: 'checker',
     tileOnly: true,
     tileVariants: 5
+  }),
+  // 3 loopbare houten vloeren (licht, distinct van de donkere houten muren)
+  Object.freeze({
+    id: 'wood-h',
+    code: 'L',
+    label: 'Houten vloer (horizontaal)',
+    swatch: '#F5E7D3',
+    wallColor: '#8C6239',
+    defaultColors: Object.freeze(['#F5E7D3', '#DEC7A8', '#FCF5EA']),
+    matchingHue: 'desert',
+    folder: 'wood-h',
+    tileOnly: true,
+    tileVariants: 5
+  }),
+  Object.freeze({
+    id: 'wood-v',
+    code: 'V',
+    label: 'Houten vloer (verticaal)',
+    swatch: '#F5E7D3',
+    wallColor: '#8C6239',
+    defaultColors: Object.freeze(['#F5E7D3', '#DEC7A8', '#FCF5EA']),
+    matchingHue: 'desert',
+    folder: 'wood-v',
+    tileOnly: true,
+    tileVariants: 5
+  }),
+  Object.freeze({
+    id: 'parquet',
+    code: 'K',
+    label: 'Parketvloer',
+    swatch: '#F2DFC4',
+    wallColor: '#8C6239',
+    defaultColors: Object.freeze(['#F2DFC4', '#D8BC98', '#FAF0E0']),
+    matchingHue: 'desert',
+    folder: 'parquet',
+    tileOnly: true,
+    tileVariants: 5
   })
 ]);
 
@@ -307,6 +344,38 @@ function buildThemeTileSvg(folder, variantIdx, colors) {
       ``
     ];
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${light}"/><rect x="0" y="0" width="50" height="50" fill="${base}"/><rect x="50" y="50" width="50" height="50" fill="${base}"/><path d="M0 1 H100 M0 99 H100 M1 0 V100 M99 0 V100 M0 50 H100 M50 0 V100" stroke="${dark}" stroke-width="1.6"/>${extras[variantIdx - 1]}</svg>`;
+  }
+
+  if (folder === 'wood-h' || folder === 'wood-v') {
+    const soft = mixHex(base, dark, 0.14);
+    const faint = mixHex(base, dark, 0.08);
+    const joints = [
+      'M36 0 V25 M76 25 V50 M22 50 V75 M66 75 V100',
+      'M62 0 V25 M24 25 V50 M78 50 V75 M34 75 V100',
+      'M20 0 V25 M58 25 V50 M42 50 V75 M82 75 V100',
+      'M74 0 V25 M38 25 V50 M68 50 V75 M18 75 V100',
+      'M48 0 V25 M84 25 V50 M16 50 V75 M56 75 V100'
+    ][variantIdx - 1];
+    const grains = [
+      'M8 12 H28 M46 37 H68 M34 62 H64 M12 87 H44',
+      'M14 12 H44 M38 37 H72 M10 62 H42 M48 87 H80',
+      'M32 12 H66 M12 37 H40 M54 62 H86 M22 87 H56',
+      'M16 12 H52 M50 37 H82 M14 62 H46 M34 87 H70',
+      'M10 12 H36 M22 37 H58 M32 62 H68 M66 87 H90'
+    ][variantIdx - 1];
+    const inner = `<rect x="0" y="25" width="100" height="25" fill="${soft}"/><rect x="0" y="75" width="100" height="25" fill="${faint}"/><path d="M0 1 H100 M0 99 H100 M0 25 H100 M0 50 H100 M0 75 H100" stroke="${dark}" stroke-width="1.8"/><path d="${joints}" stroke="${dark}" stroke-width="1.6" opacity="0.8"/><path d="${grains}" stroke="${light}" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${base}"/>${folder === 'wood-v' ? `<g transform="rotate(90 50 50)">${inner}</g>` : inner}</svg>`;
+  }
+
+  if (folder === 'parquet') {
+    const accents = [
+      `<rect x="0" y="0" width="50" height="16.7" fill="${light}" opacity="0.55"/><rect x="0" y="33.3" width="50" height="16.7" fill="${dark}" opacity="0.16"/><rect x="66.7" y="0" width="16.6" height="50" fill="${light}" opacity="0.5"/><rect x="0" y="50" width="16.7" height="50" fill="${dark}" opacity="0.16"/><rect x="33.3" y="50" width="16.7" height="50" fill="${light}" opacity="0.5"/><rect x="50" y="66.7" width="50" height="16.6" fill="${light}" opacity="0.55"/><g stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity="0.34"><line x1="8" y1="24" x2="36" y2="24"/><line x1="58" y1="10" x2="58" y2="38"/><line x1="25" y1="62" x2="25" y2="88"/><line x1="60" y1="58" x2="88" y2="58"/></g>`,
+      `<rect x="0" y="16.7" width="50" height="16.6" fill="${light}" opacity="0.58"/><rect x="50" y="0" width="16.7" height="50" fill="${dark}" opacity="0.18"/><rect x="83.3" y="0" width="16.7" height="50" fill="${light}" opacity="0.48"/><rect x="16.7" y="50" width="16.6" height="50" fill="${light}" opacity="0.55"/><rect x="50" y="50" width="50" height="16.7" fill="${light}" opacity="0.48"/><rect x="50" y="83.3" width="50" height="16.7" fill="${dark}" opacity="0.16"/><g stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity="0.34"><line x1="12" y1="8" x2="40" y2="8"/><line x1="75" y1="14" x2="75" y2="42"/><line x1="8" y1="58" x2="8" y2="86"/><line x1="62" y1="75" x2="92" y2="75"/></g>`,
+      `<rect x="0" y="0" width="50" height="16.7" fill="${dark}" opacity="0.16"/><rect x="0" y="33.3" width="50" height="16.7" fill="${light}" opacity="0.56"/><rect x="50" y="0" width="16.7" height="50" fill="${light}" opacity="0.52"/><rect x="0" y="50" width="16.7" height="50" fill="${light}" opacity="0.52"/><rect x="33.3" y="50" width="16.7" height="50" fill="${dark}" opacity="0.15"/><rect x="50" y="83.3" width="50" height="16.7" fill="${light}" opacity="0.54"/><g stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity="0.34"><line x1="10" y1="42" x2="42" y2="42"/><line x1="91" y1="8" x2="91" y2="36"/><line x1="41" y1="60" x2="41" y2="90"/><line x1="58" y1="91" x2="86" y2="91"/></g>`,
+      `<rect x="0" y="0" width="50" height="16.7" fill="${light}" opacity="0.48"/><rect x="66.7" y="0" width="16.6" height="50" fill="${dark}" opacity="0.16"/><rect x="83.3" y="0" width="16.7" height="50" fill="${light}" opacity="0.54"/><rect x="16.7" y="50" width="16.6" height="50" fill="${dark}" opacity="0.15"/><rect x="33.3" y="50" width="16.7" height="50" fill="${light}" opacity="0.56"/><rect x="50" y="50" width="50" height="16.7" fill="${light}" opacity="0.52"/><g stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity="0.34"><line x1="6" y1="25" x2="32" y2="25"/><line x1="58" y1="16" x2="58" y2="44"/><line x1="25" y1="56" x2="25" y2="82"/><line x1="64" y1="75" x2="90" y2="75"/></g>`,
+      `<rect x="0" y="16.7" width="50" height="16.6" fill="${dark}" opacity="0.16"/><rect x="0" y="33.3" width="50" height="16.7" fill="${light}" opacity="0.5"/><rect x="66.7" y="0" width="16.6" height="50" fill="${light}" opacity="0.56"/><rect x="0" y="50" width="16.7" height="50" fill="${light}" opacity="0.48"/><rect x="50" y="66.7" width="50" height="16.6" fill="${light}" opacity="0.56"/><rect x="50" y="50" width="50" height="16.7" fill="${dark}" opacity="0.15"/><g stroke="${dark}" stroke-width="1.2" stroke-linecap="round" opacity="0.34"><line x1="16" y1="8" x2="44" y2="8"/><line x1="91" y1="14" x2="91" y2="42"/><line x1="41" y1="58" x2="41" y2="86"/><line x1="56" y1="91" x2="84" y2="91"/></g>`
+    ][variantIdx - 1];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${base}"/>${accents}<g stroke="${dark}" stroke-width="1.4" opacity="0.82"><line x1="0" y1="16.7" x2="50" y2="16.7"/><line x1="0" y1="33.3" x2="50" y2="33.3"/><line x1="66.7" y1="0" x2="66.7" y2="50"/><line x1="83.3" y1="0" x2="83.3" y2="50"/><line x1="16.7" y1="50" x2="16.7" y2="100"/><line x1="33.3" y1="50" x2="33.3" y2="100"/><line x1="50" y1="66.7" x2="100" y2="66.7"/><line x1="50" y1="83.3" x2="100" y2="83.3"/></g><g stroke="${dark}" stroke-width="2" opacity="0.95"><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="0" y1="0" x2="100" y2="0"/><line x1="0" y1="100" x2="100" y2="100"/><line x1="0" y1="0" x2="0" y2="100"/><line x1="100" y1="0" x2="100" y2="100"/></g></svg>`;
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${base}"/></svg>`;

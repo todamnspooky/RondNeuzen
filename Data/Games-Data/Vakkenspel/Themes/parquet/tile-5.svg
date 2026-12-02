@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#F2DFC4"/>
+  <rect x="0" y="16.7" width="50" height="16.6" fill="#D8BC98" opacity="0.16"/>
+  <rect x="0" y="33.3" width="50" height="16.7" fill="#FAF0E0" opacity="0.5"/>
+  <rect x="66.7" y="0" width="16.6" height="50" fill="#FAF0E0" opacity="0.56"/>
+  <rect x="0" y="50" width="16.7" height="50" fill="#FAF0E0" opacity="0.48"/>
+  <rect x="50" y="66.7" width="50" height="16.6" fill="#FAF0E0" opacity="0.56"/>
+  <rect x="50" y="50" width="50" height="16.7" fill="#D8BC98" opacity="0.15"/>
+  <g stroke="#D8BC98" stroke-width="1.2" stroke-linecap="round" opacity="0.34">
+    <line x1="16" y1="8" x2="44" y2="8"/>
+    <line x1="91" y1="14" x2="91" y2="42"/>
+    <line x1="41" y1="58" x2="41" y2="86"/>
+    <line x1="56" y1="91" x2="84" y2="91"/>
+  </g>
+  <g stroke="#D8BC98" stroke-width="1.4" opacity="0.82">
+    <line x1="0" y1="16.7" x2="50" y2="16.7"/>
+    <line x1="0" y1="33.3" x2="50" y2="33.3"/>
+    <line x1="66.7" y1="0" x2="66.7" y2="50"/>
+    <line x1="83.3" y1="0" x2="83.3" y2="50"/>
+    <line x1="16.7" y1="50" x2="16.7" y2="100"/>
+    <line x1="33.3" y1="50" x2="33.3" y2="100"/>
+    <line x1="50" y1="66.7" x2="100" y2="66.7"/>
+    <line x1="50" y1="83.3" x2="100" y2="83.3"/>
+  </g>
+  <g stroke="#D8BC98" stroke-width="2" opacity="0.95">
+    <line x1="50" y1="0" x2="50" y2="100"/>
+    <line x1="0" y1="50" x2="100" y2="50"/>
+    <line x1="0" y1="0" x2="100" y2="0"/>
+    <line x1="0" y1="100" x2="100" y2="100"/>
+    <line x1="0" y1="0" x2="0" y2="100"/>
+    <line x1="100" y1="0" x2="100" y2="100"/>
+  </g>
+</svg>

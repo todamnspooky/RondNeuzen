@@ -4,10 +4,16 @@ const levelBank = Object.freeze([
     difficulty: 'easy',
     startDir: 'up',
     grid: Object.freeze([
-      '###G',
-      '###.',
+      '..#G',
+      '.E#.',
       '###.',
       'S..C'
+    ]),
+    tiles: Object.freeze([
+      'CCmM',
+      'CCmM',
+      'MMCM',
+      'MMMM'
     ]),
     walls: Object.freeze([])
   }),
@@ -21,6 +27,12 @@ const levelBank = Object.freeze([
       '#C#.',
       'S...'
     ]),
+    tiles: Object.freeze([
+      'CMMM',
+      'CMCM',
+      'CMCM',
+      'MMMM'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
@@ -33,6 +45,12 @@ const levelBank = Object.freeze([
       '#C#.',
       'S..C'
     ]),
+    tiles: Object.freeze([
+      'CCCM',
+      'CMMM',
+      'CMCM',
+      'MMMM'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
@@ -44,6 +62,12 @@ const levelBank = Object.freeze([
       '##C#',
       '.C.#',
       'S###'
+    ]),
+    tiles: Object.freeze([
+      'CC..',
+      'CC.C',
+      '...C',
+      '.CCC'
     ]),
     walls: Object.freeze([])
   }),
