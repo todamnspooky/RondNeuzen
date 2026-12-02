@@ -742,13 +742,20 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .picker-mini-cell.cell-filled {
-  background: var(--wall-color, var(--deep-blue));
+  background-color: var(--wall-color, var(--deep-blue));
   box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
 }
 
-.picker-mini-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
-.picker-mini-cell.cell-goal { background: var(--success-light); }
-.picker-mini-cell.cell-enemy { background: var(--error-light); }
+.picker-mini-cell.cell-start { background-color: rgba(207, 234, 243, 0.65); }
+.picker-mini-cell.cell-goal { background-color: var(--success-light); }
+.picker-mini-cell.cell-enemy { background-color: var(--error-light); }
+
+.picker-mini-cell.has-tile-bg,
+.vakkenspel-cell.has-tile-bg {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 
 .picker-mini-cell img {
   width: 82%;
@@ -1009,26 +1016,20 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .vakkenspel-cell.cell-start {
-  background: rgba(207, 234, 243, 0.45);
+  background-color: rgba(207, 234, 243, 0.45);
 }
 
 .vakkenspel-cell.cell-goal {
-  background: var(--success-light);
+  background-color: var(--success-light);
 }
 
 .vakkenspel-cell.cell-enemy {
-  background: var(--error-light);
+  background-color: var(--error-light);
 }
 
 .vakkenspel-cell.cell-filled {
-  background: var(--wall-color, var(--deep-blue));
+  background-color: var(--wall-color, var(--deep-blue));
   box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
-}
-
-.has-tile-bg {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 
 .vakkenspel-board.grid-4 .cell-icon {

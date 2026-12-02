@@ -654,73 +654,10 @@
       };
     }
 
-    // BFS haalbaarheidscheck (inclusief gekleurde sleutels & deuren met slot)
-    function isLevelSolvable(grid, rawWalls, rawDoors = []) {
-      if (!Array.isArray(grid) || grid.length === 0) return false;
-      const size = grid.length;
-      const walls = buildWallsSet(rawWalls, size);
-      const { doors, doorColors } = parseDoorsWithColors(rawDoors, size);
-      const enemies = new Set();
-      const keyBitByPos = new Map();
-      const requiredMaskByColor = Array(KEY_CHARS.length).fill(0n);
-      let keyIndex = 0;
-      let start = null;
-      let goal = null;
-
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          const ch = grid[r][c];
-          if (ch === 'S') start = { row: r, col: c };
-          if (ch === 'G') goal = { row: r, col: c };
-          if (ch === 'E' || ch === '#') enemies.add(`${r},${c}`);
-          const kIdx = getKeyColorIndex(ch);
-          if (kIdx !== -1) {
-            const bit = 1n << BigInt(keyIndex++);
-            keyBitByPos.set(`${r},${c}`, bit);
-            requiredMaskByColor[kIdx] |= bit;
-          }
-        }
-      }
-
-      if (!start || !goal) return false;
-
-      const startMask = keyBitByPos.get(`${start.row},${start.col}`) || 0n;
-      const visited = new Set([`${start.row},${start.col},${startMask}`]);
-      const queue = [{ row: start.row, col: start.col, keyMask: startMask }];
-
-      while (queue.length > 0) {
-        const cur = queue.shift();
-        if (cur.row === goal.row && cur.col === goal.col) return true;
-
-        for (const dir of DIR_ORDER) {
-          const delta = DIR_DELTAS[dir];
-          const nr = cur.row + delta.dr;
-          const nc = cur.col + delta.dc;
-          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
-          const edge = `${cur.row},${cur.col}-${delta.wall}`;
-          if (walls.has(edge)) continue;
-          if (doors.has(edge)) {
-            const reqColor = doorColors.get(edge) || 0;
-            const reqMask = requiredMaskByColor[reqColor] || 0n;
-            if (reqMask === 0n || (cur.keyMask & reqMask) !== reqMask) continue;
-          }
-          if (enemies.has(`${nr},${nc}`)) continue;
-          const nextBit = keyBitByPos.get(`${nr},${nc}`) || 0n;
-          const nextMask = cur.keyMask | nextBit;
-          const stateKey = `${nr},${nc},${nextMask}`;
-          if (!visited.has(stateKey)) {
-            visited.add(stateKey);
-            queue.push({ row: nr, col: nc, keyMask: nextMask });
-          }
-        }
-      }
-
-      return false;
-    }
-
-    function checkMakerLevel(grid, rawWalls, rawDoors = []) {
-      if (!isLevelSolvable(grid, rawWalls, rawDoors)) {
-        return { ok: false, reason: 'Het diertje kan het doel (of een benodigde sleutel) nog niet bereiken!' };
+    // Snelle monotone flood-fill (O(N^2), lineair ongeacht het aantal sleutels)
+    function analyzeReachability(grid, rawWalls, rawDoors = []) {
+      if (!Array.isArray(grid) || grid.length === 0) {
+        return { hasStart: false, hasGoal: false, goalReached: false, visited: new Set(), allKeys: [], allCoins: [] };
       }
       const size = grid.length;
       const walls = buildWallsSet(rawWalls, size);
@@ -730,11 +667,13 @@
       const allCoins = [];
       const allKeys = [];
       let start = null;
+      let goal = null;
 
       for (let r = 0; r < size; r += 1) {
         for (let c = 0; c < size; c += 1) {
           const ch = grid[r][c];
           if (ch === 'S') start = { row: r, col: c };
+          if (ch === 'G') goal = { row: r, col: c };
           if (ch === 'E' || ch === '#') blocked.add(`${r},${c}`);
           if (ch === 'C') allCoins.push(`${r},${c}`);
           const kIdx = getKeyColorIndex(ch);
@@ -746,15 +685,19 @@
         }
       }
 
-      if (!start) return { ok: false, reason: 'Er ontbreekt een startvakje!' };
+      if (!start) {
+        return { hasStart: false, hasGoal: Boolean(goal), goalReached: false, visited: new Set(), allKeys, allCoins };
+      }
 
       const visited = new Set([`${start.row},${start.col}`]);
       const queue = [{ row: start.row, col: start.col }];
+      let head = 0;
       const unlockedColors = new Set();
       const waitingDoorCells = [];
 
-      while (queue.length > 0) {
-        const cur = queue.shift();
+      while (head < queue.length) {
+        const cur = queue[head];
+        head += 1;
         for (const dir of DIR_ORDER) {
           const delta = DIR_DELTAS[dir];
           const nr = cur.row + delta.dr;
@@ -776,7 +719,7 @@
           }
         }
 
-        if (queue.length === 0) {
+        if (head === queue.length) {
           let unlockedSomething = false;
           for (let cIdx = 0; cIdx < keyPositionsByColor.length; cIdx += 1) {
             if (unlockedColors.has(cIdx)) continue;
@@ -802,10 +745,27 @@
         }
       }
 
-      if (allKeys.some((p) => !visited.has(p))) {
+      const goalReached = Boolean(goal && visited.has(`${goal.row},${goal.col}`));
+      return { hasStart: true, hasGoal: Boolean(goal), goalReached, visited, allKeys, allCoins };
+    }
+
+    function isLevelSolvable(grid, rawWalls, rawDoors = []) {
+      const res = analyzeReachability(grid, rawWalls, rawDoors);
+      return res.hasStart && res.hasGoal && res.goalReached;
+    }
+
+    function checkMakerLevel(grid, rawWalls, rawDoors = []) {
+      const res = analyzeReachability(grid, rawWalls, rawDoors);
+      if (!res.hasStart) {
+        return { ok: false, reason: 'Er ontbreekt een startvakje!' };
+      }
+      if (!res.hasGoal || !res.goalReached) {
+        return { ok: false, reason: 'Het diertje kan het doel (of een benodigde sleutel) nog niet bereiken!' };
+      }
+      if (res.allKeys.some((p) => !res.visited.has(p))) {
         return { ok: false, reason: 'Een sleutel is niet bereikbaar voor het diertje!' };
       }
-      if (allCoins.some((p) => !visited.has(p))) {
+      if (res.allCoins.some((p) => !res.visited.has(p))) {
         return { ok: false, reason: 'Een muntje is niet bereikbaar voor het diertje!' };
       }
       return { ok: true, reason: '' };
@@ -902,7 +862,9 @@
 
     function updateSessionHeader() {
       const controlLabel = selectedControlMode === 'tank' ? 'Draaien & Rijden' : 'Richtingen';
-      const diffLabel = DIFFICULTY_INFO[selectedDifficulty].label;
+      const diffLabel = isCustomMakerMode
+        ? `Eigen level (${boardSize}×${boardSize})`
+        : DIFFICULTY_INFO[selectedDifficulty].label;
       if (initialCoinsSet.size > 0) {
         sessionInfoLabel.textContent = `${controlLabel} • ${diffLabel} • 🪙 ${collectedCoinsSet.size} van ${initialCoinsSet.size}`;
         replaceEmojisInElement(sessionInfoLabel);
@@ -1198,11 +1160,22 @@
       updateDirectionPreview(false);
     }
 
-    function applyCellTileTheme(cell, tileCode, isFilled, row = 0, col = 0) {
+    function getLevelAnimalSpriteSrc(animalId, hueId = 'default') {
+      if (typeof getAnimalSpriteSrc === 'function') {
+        const src = getAnimalSpriteSrc(animalId, hueId);
+        if (src) return src;
+      }
+      return ANIMAL_THEMES[animalId]?.sprite || '';
+    }
+
+    function applyCellTileTheme(cell, tiles, row, col, isFilled) {
+      const tileCode = Array.isArray(tiles) && typeof tiles[row] === 'string' && tiles[row][col]
+        ? tiles[row][col]
+        : '.';
       if (!tileCode || tileCode === '.' || typeof getThemeAssetSrc !== 'function') return;
-      const theme = typeof getThemeByCode === 'function' ? getThemeByCode(tileCode) : null;
-      if (theme && theme.wallColor) {
-        cell.style.setProperty('--wall-color', theme.wallColor);
+      const tileTheme = typeof getThemeByCode === 'function' ? getThemeByCode(tileCode) : null;
+      if (tileTheme && tileTheme.wallColor) {
+        cell.style.setProperty('--wall-color', tileTheme.wallColor);
       }
       const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', 'Data/Games-Data/Vakkenspel/Themes/', row, col);
       if (!src) return;
@@ -1245,8 +1218,7 @@
       const filledSet = new Set();
       for (let r = 0; r < boardSize; r += 1) {
         for (let c = 0; c < boardSize; c += 1) {
-          const ch = level.grid[r][c];
-          if (!'SGEKCBPTRM#'.includes(ch) && isCellFullyBoxed(r, c, boardSize, wallsSet)) {
+          if (level.grid[r][c] === '#') {
             filledSet.add(`${r},${c}`);
           }
         }
@@ -1360,19 +1332,9 @@
             keyBadge.innerHTML = getKeySvgMarkup(kIdx);
             keyBadge.setAttribute('aria-label', 'Sleutel');
             cell.append(keyBadge);
-          } else {
-            const topBlocked = row === 0 || wallsSet.has(`${row},${col}-T`);
-            const rightBlocked = col === boardSize - 1 || wallsSet.has(`${row},${col}-R`);
-            const bottomBlocked = row === boardSize - 1 || wallsSet.has(`${row},${col}-B`);
-            const leftBlocked = col === 0 || wallsSet.has(`${row},${col}-L`);
-            if (topBlocked && rightBlocked && bottomBlocked && leftBlocked) {
-              cell.classList.add('cell-filled');
-            }
           }
 
-          const tileCode = Array.isArray(level.tiles) && level.tiles[row] ? level.tiles[row][col] : '.';
-          applyCellTileTheme(cell, tileCode, cell.classList.contains('cell-filled'), row, col);
-
+          applyCellTileTheme(cell, level.tiles, row, col, cell.classList.contains('cell-filled'));
           board.append(cell);
         }
       }
@@ -1390,9 +1352,7 @@
       startPos = { row: startRow, col: startCol, dir: resolvedDir };
       goalPos = { row: goalRow, col: goalCol };
 
-      const animalSpriteSrc = typeof getAnimalSpriteSrc === 'function'
-        ? getAnimalSpriteSrc(selectedAnimal, level.animalHue || 'default')
-        : theme.sprite;
+      const animalSpriteSrc = getLevelAnimalSpriteSrc(selectedAnimal, level.animalHue);
       spriteEl.src = animalSpriteSrc;
       spriteEl.alt = theme.label;
       previewSpriteEl.src = animalSpriteSrc;
@@ -1458,7 +1418,7 @@
         for (let r = 0; r < size; r += 1) {
           for (let c = 0; c < size; c += 1) {
             if (lvl.grid[r][c] === 'S') { startRow = r; startCol = c; }
-            if (lvl.grid[r][c] === 'E') enemies.add(`${r},${c}`);
+            if (lvl.grid[r][c] === 'E' || lvl.grid[r][c] === '#') enemies.add(`${r},${c}`);
           }
         }
 
@@ -1483,8 +1443,7 @@
         const filledSet = new Set();
         for (let r = 0; r < size; r += 1) {
           for (let c = 0; c < size; c += 1) {
-            const ch = lvl.grid[r][c];
-            if (!'SGEKCBPTRM'.includes(ch) && isCellFullyBoxed(r, c, size, walls)) {
+            if (lvl.grid[r][c] === '#') {
               filledSet.add(`${r},${c}`);
             }
           }
@@ -1525,9 +1484,7 @@
             if (ch === 'S') {
               cell.classList.add('cell-start');
               const img = document.createElement('img');
-              img.src = typeof getAnimalSpriteSrc === 'function'
-                ? getAnimalSpriteSrc(selectedAnimal, lvl.animalHue || 'default')
-                : theme.sprite;
+              img.src = getLevelAnimalSpriteSrc(selectedAnimal, lvl.animalHue);
               img.alt = '';
               img.style.transform = `rotate(${startAngle}deg)`;
               cell.append(img);
@@ -1541,14 +1498,6 @@
               cell.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 54);
             } else if (getKeyColorIndex(ch) !== -1) {
               cell.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
-            } else {
-              const topB = r === 0 || walls.has(`${r},${c}-T`);
-              const rightB = c === size - 1 || walls.has(`${r},${c}-R`);
-              const bottomB = r === size - 1 || walls.has(`${r},${c}-B`);
-              const leftB = c === 0 || walls.has(`${r},${c}-L`);
-              if (topB && rightB && bottomB && leftB) {
-                cell.classList.add('cell-filled');
-              }
             }
 
             if (c < size - 1 && doors.has(`${r},${c}-R`)) {
@@ -1569,9 +1518,7 @@
               cell.append(lock);
             }
 
-            const miniTileCode = Array.isArray(lvl.tiles) && lvl.tiles[r] ? lvl.tiles[r][c] : '.';
-            applyCellTileTheme(cell, miniTileCode, cell.classList.contains('cell-filled'), r, c);
-
+            applyCellTileTheme(cell, lvl.tiles, r, c, cell.classList.contains('cell-filled'));
             mini.append(cell);
           }
         }
@@ -2077,7 +2024,19 @@
     // Event listeners: Speelbord & Besturing
     function returnToEditor() {
       window.close();
-      window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
+      const isLocal = window.location.hostname === '127.0.0.1'
+        || window.location.hostname === 'localhost'
+        || window.location.protocol === 'file:';
+      if (isLocal) {
+        window.location.href = 'Data/Games-Data/Vakkenspel/vakkenspel-editor.html';
+      } else {
+        isEditorTestMode = false;
+        isSingleLevelMode = false;
+        gameSession.hidden = true;
+        result.hidden = true;
+        workspace.inert = false;
+        vakkenspelSetup.hidden = false;
+      }
     }
 
     commandButtons.forEach((button) => {
@@ -2199,6 +2158,7 @@
           const testLevel = JSON.parse(raw);
           if (testLevel._previewAnimal && ANIMAL_THEMES[testLevel._previewAnimal]) {
             selectedAnimal = testLevel._previewAnimal;
+            updateThemePreview();
           }
           isSingleLevelMode = true;
           isCustomMakerMode = false;
@@ -2241,693 +2201,6 @@
         // Negeer ongeldige testdata en start normaal
       }
     }
-    // =========================================================================
-    // Publieke Level-Maker (max 5 eigen levels achter elkaar spelen)
-    // =========================================================================
-    const MAX_CUSTOM_LEVELS = 5;
-    const CUSTOM_STORAGE_KEY = 'vakkenspel_custom_levels_v1';
-    const openLevelMakerButton = document.querySelector('#open-level-maker');
-    const levelMakerSection = document.querySelector('#level-maker');
-    const makerControlLabel = document.querySelector('#maker-control-label');
-    const makerTabsEl = document.querySelector('#maker-tabs');
-    const makerAddBtn = document.querySelector('#maker-add-level');
-    const makerBoardEl = document.querySelector('#maker-board');
-    const makerStatusEl = document.querySelector('#maker-status');
-    const makerPlayBtn = document.querySelector('#maker-play');
-    const makerClearBtn = document.querySelector('#maker-clear');
-    const makerClearAllBtn = document.querySelector('#maker-clear-all');
-    const backFromMakerBtn = document.querySelector('#back-from-maker');
-    const makerSizeBtns = [...document.querySelectorAll('[data-maker-size]')];
-    const makerToolBtns = [...document.querySelectorAll('[data-maker-tool]')];
-    const makerColorDots = [...document.querySelectorAll('[data-maker-color]')];
-    const makerToolCoin = document.querySelector('#maker-tool-coin');
-    const makerToolKey = document.querySelector('#maker-tool-key');
-    const makerToolDoor = document.querySelector('#maker-tool-door');
-    const makerToolEnemy = document.querySelector('#maker-tool-enemy');
-    const makerToolStart = document.querySelector('#maker-tool-start');
-    const makerToolGoal = document.querySelector('#maker-tool-goal');
-    const makerToolErase = document.querySelector('#maker-tool-erase');
-
-    const MAKER_OPP = {
-      T: { dr: -1, dc: 0, side: 'B' },
-      R: { dr: 0, dc: 1, side: 'L' },
-      B: { dr: 1, dc: 0, side: 'T' },
-      L: { dr: 0, dc: -1, side: 'R' }
-    };
-
-    function createBlankBoardState(size = 6) {
-      const grid = Array.from({ length: size }, () => Array(size).fill('.'));
-      grid[size - 1][0] = 'S';
-      grid[0][size - 1] = 'G';
-      return {
-        size,
-        grid,
-        walls: new Set(),
-        doors: new Set(),
-        doorColors: new Map()
-      };
-    }
-
-    function applyBoardStateToDraft(draft, state) {
-      draft.size = state.size;
-      draft.grid = state.grid;
-      draft.walls = state.walls;
-      draft.doors = state.doors;
-      draft.doorColors = state.doorColors;
-      draft._previewAngle = state._previewAngle;
-    }
-
-    function createBlankMakerDraft(size = 6) {
-      const initial = createBlankBoardState(size);
-      const draft = { bySize: { [size]: initial } };
-      applyBoardStateToDraft(draft, initial);
-      return draft;
-    }
-
-    function switchMakerDraftSize(draft, newSize) {
-      if (!draft.bySize) draft.bySize = {};
-      draft.bySize[draft.size] = {
-        size: draft.size,
-        grid: draft.grid,
-        walls: draft.walls,
-        doors: draft.doors,
-        doorColors: draft.doorColors,
-        _previewAngle: draft._previewAngle
-      };
-      const next = draft.bySize[newSize] || createBlankBoardState(newSize);
-      draft.bySize[newSize] = next;
-      applyBoardStateToDraft(draft, next);
-    }
-
-    function setMakerEdge(edgeSet, size, r, c, side, value) {
-      const key = `${r},${c}-${side}`;
-      const opp = MAKER_OPP[side];
-      const nr = r + opp.dr;
-      const nc = c + opp.dc;
-      const oppKey = `${nr},${nc}-${opp.side}`;
-      if (value) {
-        edgeSet.add(key);
-        if (nr >= 0 && nr < size && nc >= 0 && nc < size) edgeSet.add(oppKey);
-      } else {
-        edgeSet.delete(key);
-        if (nr >= 0 && nr < size && nc >= 0 && nc < size) edgeSet.delete(oppKey);
-      }
-    }
-
-    function canonicalEdgesFromSet(edgeSet, size) {
-      const out = [];
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          if (c < size - 1 && edgeSet.has(`${r},${c}-R`)) out.push(`${r},${c}-R`);
-          if (r < size - 1 && edgeSet.has(`${r},${c}-B`)) out.push(`${r},${c}-B`);
-        }
-      }
-      return out;
-    }
-
-    function serializeMakerDraft(draft, idx) {
-      const canonicalDoors = canonicalEdgesFromSet(draft.doors, draft.size).map((edge) => {
-        const col = draft.doorColors.get(edge) || 0;
-        return col > 0 ? `${edge}:${col}` : edge;
-      });
-      return {
-        id: `eigen-${idx + 1}`,
-        difficulty: draft.size === 4 ? 'easy' : (draft.size === 8 ? 'expert' : 'medium'),
-        startDir: 'up',
-        grid: draft.grid.map((row) => row.join('')),
-        walls: canonicalEdgesFromSet(draft.walls, draft.size),
-        doors: canonicalDoors
-      };
-    }
-
-    function deserializeBoardState(lvl) {
-      const rawSize = Array.isArray(lvl?.grid) ? lvl.grid.length : 6;
-      const size = (rawSize === 4 || rawSize === 6 || rawSize === 8) ? rawSize : 6;
-      const grid = (lvl?.grid && lvl.grid.length === size)
-        ? lvl.grid.map((row) => String(row).padEnd(size, '.').slice(0, size).split(''))
-        : createBlankBoardState(size).grid;
-      const walls = buildWallsSet(lvl?.walls || [], size);
-      const doorColors = new Map();
-      const parsedDoorEdges = (lvl?.doors || []).map((token) => {
-        const { edge, color } = parseDoorToken(token);
-        if (color > 0) doorColors.set(edge, color);
-        return edge;
-      });
-      const doors = buildWallsSet(parsedDoorEdges, size);
-      // Oude opslag: '#' omzetten naar een dichtgemuurd vakje (zelfde systeem als de editor)
-      grid.forEach((row, r) => {
-        row.forEach((ch, c) => {
-          if (ch !== '#') return;
-          row[c] = '.';
-          ['T', 'R', 'B', 'L'].forEach((s) => setMakerEdge(walls, size, r, c, s, true));
-        });
-      });
-      return { size, grid, walls, doors, doorColors };
-    }
-
-    function deserializeMakerDraft(entry) {
-      if (entry && entry.boards && typeof entry.boards === 'object') {
-        const bySize = {};
-        [4, 6, 8].forEach((sz) => {
-          if (entry.boards[sz]) bySize[sz] = deserializeBoardState(entry.boards[sz]);
-        });
-        const activeSize = (entry.activeSize === 4 || entry.activeSize === 6 || entry.activeSize === 8)
-          ? entry.activeSize
-          : 6;
-        if (!bySize[activeSize]) bySize[activeSize] = createBlankBoardState(activeSize);
-        const draft = { bySize };
-        applyBoardStateToDraft(draft, bySize[activeSize]);
-        return draft;
-      }
-      const state = deserializeBoardState(entry);
-      const draft = { bySize: { [state.size]: state } };
-      applyBoardStateToDraft(draft, state);
-      return draft;
-    }
-
-    let makerDrafts = [createBlankMakerDraft(6)];
-    let activeMakerIndex = 0;
-    let activeMakerTool = 'fill';
-    let activeMakerColor = 0;
-
-    function loadSavedMakerDrafts() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          makerDrafts = parsed.slice(0, MAX_CUSTOM_LEVELS).map(deserializeMakerDraft);
-          activeMakerIndex = 0;
-        }
-      } catch (err) {
-        // Negeer opslagfouten
-      }
-    }
-
-    function saveMakerDrafts() {
-      try {
-        const serialized = makerDrafts.map((d, i) => {
-          if (!d.bySize) d.bySize = {};
-          d.bySize[d.size] = {
-            size: d.size,
-            grid: d.grid,
-            walls: d.walls,
-            doors: d.doors,
-            doorColors: d.doorColors,
-            _previewAngle: d._previewAngle
-          };
-          const boards = {};
-          Object.keys(d.bySize).forEach((sz) => {
-            boards[sz] = serializeMakerDraft(d.bySize[sz], i);
-          });
-          return { activeSize: d.size, boards };
-        });
-        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(serialized));
-      } catch (err) {
-        // Negeer opslagfouten
-      }
-    }
-
-    loadSavedMakerDrafts();
-
-    function toggleMakerDoor(draft, r, c, side) {
-      const edge = `${r},${c}-${side}`;
-      setMakerEdge(draft.walls, draft.size, r, c, side, false);
-      const hasDoor = draft.doors.has(edge);
-      const curColor = draft.doorColors.get(edge) || 0;
-      if (hasDoor && curColor === activeMakerColor) {
-        setMakerEdge(draft.doors, draft.size, r, c, side, false);
-        draft.doorColors.delete(edge);
-      } else {
-        setMakerEdge(draft.doors, draft.size, r, c, side, true);
-        if (activeMakerColor > 0) draft.doorColors.set(edge, activeMakerColor);
-        else draft.doorColors.delete(edge);
-      }
-    }
-
-    function clearCellWallsPreservingBoxed(walls, size, r, c) {
-      const neighbors = [
-        ['T', -1, 0],
-        ['R', 0, 1],
-        ['B', 1, 0],
-        ['L', 0, -1]
-      ];
-      const keep = new Set();
-      neighbors.forEach(([side, dr, dc]) => {
-        const nr = r + dr;
-        const nc = c + dc;
-        if (nr >= 0 && nr < size && nc >= 0 && nc < size && isCellFullyBoxed(nr, nc, size, walls)) {
-          keep.add(side);
-        }
-      });
-      ['T', 'R', 'B', 'L'].forEach((s) => {
-        if (!keep.has(s)) setMakerEdge(walls, size, r, c, s, false);
-      });
-    }
-
-    function handleMakerCellClick(r, c) {
-      const draft = makerDrafts[activeMakerIndex];
-      const size = draft.size;
-      const cur = draft.grid[r][c];
-
-      if (activeMakerTool === 'start') {
-        if (cur === 'G') return;
-        for (let rr = 0; rr < size; rr += 1) {
-          for (let cc = 0; cc < size; cc += 1) {
-            if (draft.grid[rr][cc] === 'S') draft.grid[rr][cc] = '.';
-          }
-        }
-        draft.grid[r][c] = 'S';
-      } else if (activeMakerTool === 'goal') {
-        if (cur === 'S') return;
-        for (let rr = 0; rr < size; rr += 1) {
-          for (let cc = 0; cc < size; cc += 1) {
-            if (draft.grid[rr][cc] === 'G') draft.grid[rr][cc] = '.';
-          }
-        }
-        draft.grid[r][c] = 'G';
-      } else if (activeMakerTool === 'enemy') {
-        if (cur === 'S' || cur === 'G') return;
-        draft.grid[r][c] = cur === 'E' ? '.' : 'E';
-      } else if (activeMakerTool === 'coin') {
-        if (cur === 'S' || cur === 'G') return;
-        draft.grid[r][c] = cur === 'C' ? '.' : 'C';
-      } else if (activeMakerTool === 'key') {
-        if (cur === 'S' || cur === 'G') return;
-        const targetChar = KEY_CHARS[activeMakerColor] || 'K';
-        draft.grid[r][c] = cur === targetChar ? '.' : targetChar;
-      } else if (activeMakerTool === 'fill') {
-        if (cur === 'S' || cur === 'G') return;
-        const alreadyFilled = cur === '.' && isCellFullyBoxed(r, c, size, draft.walls);
-        if (alreadyFilled) {
-          clearCellWallsPreservingBoxed(draft.walls, size, r, c);
-        } else {
-          draft.grid[r][c] = '.';
-          ['T', 'R', 'B', 'L'].forEach((s) => {
-            setMakerEdge(draft.doors, size, r, c, s, false);
-            setMakerEdge(draft.walls, size, r, c, s, true);
-          });
-          draft.doorColors.delete(`${r},${c}-R`);
-          draft.doorColors.delete(`${r},${c}-B`);
-          draft.doorColors.delete(`${r - 1},${c}-B`);
-          draft.doorColors.delete(`${r},${c - 1}-R`);
-        }
-      } else if (activeMakerTool === 'erase') {
-        if (cur === 'E' || cur === 'C' || cur === '#' || getKeyColorIndex(cur) !== -1) draft.grid[r][c] = '.';
-        clearCellWallsPreservingBoxed(draft.walls, size, r, c);
-        ['T', 'R', 'B', 'L'].forEach((s) => {
-          setMakerEdge(draft.doors, size, r, c, s, false);
-        });
-        draft.doorColors.delete(`${r},${c}-R`);
-        draft.doorColors.delete(`${r},${c}-B`);
-        draft.doorColors.delete(`${r - 1},${c}-B`);
-        draft.doorColors.delete(`${r},${c - 1}-R`);
-      }
-
-      saveMakerDrafts();
-      renderMaker();
-    }
-
-    function renderMaker() {
-      const theme = ANIMAL_THEMES[selectedAnimal];
-      const controlLabel = selectedControlMode === 'tank' ? 'Draaien & Rijden' : 'Richtingen';
-      makerControlLabel.textContent = `${controlLabel} • Eigen levels`;
-      makerToolCoin.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 68);
-      makerToolKey.innerHTML = getKeySvgMarkup(activeMakerColor);
-      makerToolDoor.innerHTML = getLockSvgMarkup(activeMakerColor, false);
-      makerToolEnemy.innerHTML = getSpriteImgMarkup(theme.enemySprite, 72);
-      makerToolStart.innerHTML = getSpriteImgMarkup(theme.sprite, 74);
-      makerToolGoal.innerHTML = getSpriteImgMarkup(theme.goalSprite, 70);
-      makerToolErase.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/bezem.webp', 70);
-
-      const draft = makerDrafts[activeMakerIndex];
-      const size = draft.size;
-
-      // Tabs renderen
-      makerTabsEl.replaceChildren();
-      makerDrafts.forEach((d, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = `maker-tab-wrap${idx === activeMakerIndex ? ' active' : ''}`;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'maker-tab-btn';
-        const ser = serializeMakerDraft(d, idx);
-        const ok = checkMakerLevel(ser.grid, ser.walls, ser.doors).ok;
-        btn.textContent = `${idx + 1}${ok ? '' : '!'}`;
-        btn.setAttribute('aria-label', `Level ${idx + 1}`);
-        btn.addEventListener('click', () => {
-          activeMakerIndex = idx;
-          renderMaker();
-        });
-        wrap.append(btn);
-
-        if (makerDrafts.length > 1) {
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'maker-tab-del';
-          del.textContent = '✕';
-          del.setAttribute('aria-label', `Verwijder Level ${idx + 1}`);
-          del.addEventListener('click', () => {
-            makerDrafts.splice(idx, 1);
-            if (activeMakerIndex >= makerDrafts.length) activeMakerIndex = makerDrafts.length - 1;
-            saveMakerDrafts();
-            renderMaker();
-          });
-          wrap.append(del);
-        }
-
-        makerTabsEl.append(wrap);
-      });
-
-      makerAddBtn.disabled = makerDrafts.length >= MAX_CUSTOM_LEVELS;
-      makerAddBtn.textContent = makerDrafts.length >= MAX_CUSTOM_LEVELS
-        ? `${MAX_CUSTOM_LEVELS}/${MAX_CUSTOM_LEVELS}`
-        : `+`;
-      makerAddBtn.setAttribute('aria-label', 'Nieuw level toevoegen');
-
-      makerSizeBtns.forEach((btn) => {
-        const isSel = Number(btn.dataset.makerSize) === size;
-        btn.classList.toggle('selected', isSel);
-        btn.setAttribute('aria-pressed', String(isSel));
-      });
-
-      // Bord renderen
-      makerBoardEl.replaceChildren();
-      makerBoardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-      makerBoardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
-
-      const isMakerFilled = (rr, cc) => rr >= 0 && rr < size && cc >= 0 && cc < size
-        && draft.grid[rr][cc] === '.' && isCellFullyBoxed(rr, cc, size, draft.walls);
-
-      const makerBlocked = new Set();
-      let makerStartRow = size - 1;
-      let makerStartCol = 0;
-      for (let rr = 0; rr < size; rr += 1) {
-        for (let cc = 0; cc < size; cc += 1) {
-          if (draft.grid[rr][cc] === 'S') { makerStartRow = rr; makerStartCol = cc; }
-          if (draft.grid[rr][cc] === 'E' || isMakerFilled(rr, cc)) makerBlocked.add(`${rr},${cc}`);
-        }
-      }
-      const makerStartDir = resolveStartDir(makerStartRow, makerStartCol, size, draft.walls, makerBlocked, 'up', draft.doors);
-      const baseAngle = DIR_TO_ANGLE[makerStartDir] || 0;
-      const prevAngle = typeof draft._previewAngle === 'number' ? draft._previewAngle : baseAngle;
-      const prevMod = ((prevAngle % 360) + 360) % 360;
-      let diffAngle = baseAngle - prevMod;
-      if (diffAngle > 180) diffAngle -= 360;
-      if (diffAngle < -180) diffAngle += 360;
-      const makerStartAngle = prevAngle + diffAngle;
-      draft._previewAngle = makerStartAngle;
-
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          const ch = draft.grid[r][c];
-          const cell = document.createElement('div');
-          cell.className = 'maker-cell';
-          const curFilled = isMakerFilled(r, c);
-
-          if (!curFilled) {
-            if (draft.walls.has(`${r},${c}-T`) && !isMakerFilled(r - 1, c)) cell.classList.add('wall-top');
-            if (draft.walls.has(`${r},${c}-R`) && !isMakerFilled(r, c + 1)) cell.classList.add('wall-right');
-            if (draft.walls.has(`${r},${c}-B`) && !isMakerFilled(r + 1, c)) cell.classList.add('wall-bottom');
-            if (draft.walls.has(`${r},${c}-L`) && !isMakerFilled(r, c - 1)) cell.classList.add('wall-left');
-          }
-
-          if (draft.doors.has(`${r},${c}-T`)) {
-            cell.classList.add('door-top');
-            cell.style.setProperty('--door-color-top', KEY_BADGE_COLORS[draft.doorColors.get(`${r - 1},${c}-B`) || 0]);
-          }
-          if (draft.doors.has(`${r},${c}-R`)) {
-            cell.classList.add('door-right');
-            cell.style.setProperty('--door-color-right', KEY_BADGE_COLORS[draft.doorColors.get(`${r},${c}-R`) || 0]);
-          }
-          if (draft.doors.has(`${r},${c}-B`)) {
-            cell.classList.add('door-bottom');
-            cell.style.setProperty('--door-color-bottom', KEY_BADGE_COLORS[draft.doorColors.get(`${r},${c}-B`) || 0]);
-          }
-          if (draft.doors.has(`${r},${c}-L`)) {
-            cell.classList.add('door-left');
-            cell.style.setProperty('--door-color-left', KEY_BADGE_COLORS[draft.doorColors.get(`${r},${c - 1}-R`) || 0]);
-          }
-
-          const content = document.createElement('div');
-          content.className = 'maker-cell-content';
-
-          if (ch === 'S') {
-            cell.classList.add('cell-start');
-            const img = document.createElement('img');
-            img.src = theme.sprite;
-            img.alt = theme.label;
-            if (prevAngle !== makerStartAngle) {
-              img.style.transform = `rotate(${prevAngle}deg)`;
-              requestAnimationFrame(() => {
-                void img.offsetWidth;
-                img.style.transform = `rotate(${makerStartAngle}deg)`;
-              });
-            } else {
-              img.style.transform = `rotate(${makerStartAngle}deg)`;
-            }
-            content.append(img);
-          } else if (ch === 'G') {
-            cell.classList.add('cell-goal');
-            content.innerHTML = getSpriteImgMarkup(theme.goalSprite, 52);
-          } else if (ch === 'E') {
-            cell.classList.add('cell-enemy');
-            content.innerHTML = getSpriteImgMarkup(theme.enemySprite, 54);
-          } else if (ch === 'C') {
-            content.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 48);
-          } else if (getKeyColorIndex(ch) !== -1) {
-            content.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
-          } else if (curFilled) {
-            cell.classList.add('cell-filled');
-          }
-
-          cell.append(content);
-
-          const cellHit = document.createElement('button');
-          cellHit.type = 'button';
-          cellHit.className = 'maker-cell-hit';
-          cellHit.setAttribute('aria-label', `Vakje rij ${r + 1}, kolom ${c + 1}`);
-          cellHit.addEventListener('click', () => handleMakerCellClick(r, c));
-          cell.append(cellHit);
-
-          if (c < size - 1 && draft.doors.has(`${r},${c}-R`)) {
-            const dColor = draft.doorColors.get(`${r},${c}-R`) || 0;
-            const lock = document.createElement('span');
-            lock.className = 'maker-door-lock maker-door-lock-right';
-            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
-            lock.innerHTML = getLockSvgMarkup(dColor, false);
-            cell.append(lock);
-          }
-
-          if (r < size - 1 && draft.doors.has(`${r},${c}-B`)) {
-            const dColor = draft.doorColors.get(`${r},${c}-B`) || 0;
-            const lock = document.createElement('span');
-            lock.className = 'maker-door-lock maker-door-lock-bottom';
-            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
-            lock.innerHTML = getLockSvgMarkup(dColor, false);
-            cell.append(lock);
-          }
-
-          if (c < size - 1) {
-            const rightEdge = document.createElement('button');
-            rightEdge.type = 'button';
-            rightEdge.className = 'maker-edge-hit maker-edge-hit-right';
-            rightEdge.setAttribute('aria-label', `Rand rechts van vakje ${r + 1},${c + 1}`);
-            rightEdge.addEventListener('click', (event) => {
-              event.stopPropagation();
-              if (activeMakerTool === 'door') {
-                toggleMakerDoor(draft, r, c, 'R');
-              } else {
-                const hasWall = draft.walls.has(`${r},${c}-R`);
-                setMakerEdge(draft.doors, size, r, c, 'R', false);
-                draft.doorColors.delete(`${r},${c}-R`);
-                setMakerEdge(draft.walls, size, r, c, 'R', !hasWall);
-              }
-              saveMakerDrafts();
-              renderMaker();
-            });
-            cell.append(rightEdge);
-          }
-
-          if (r < size - 1) {
-            const bottomEdge = document.createElement('button');
-            bottomEdge.type = 'button';
-            bottomEdge.className = 'maker-edge-hit maker-edge-hit-bottom';
-            bottomEdge.setAttribute('aria-label', `Rand onder vakje ${r + 1},${c + 1}`);
-            bottomEdge.addEventListener('click', (event) => {
-              event.stopPropagation();
-              if (activeMakerTool === 'door') {
-                toggleMakerDoor(draft, r, c, 'B');
-              } else {
-                const hasWall = draft.walls.has(`${r},${c}-B`);
-                setMakerEdge(draft.doors, size, r, c, 'B', false);
-                draft.doorColors.delete(`${r},${c}-B`);
-                setMakerEdge(draft.walls, size, r, c, 'B', !hasWall);
-              }
-              saveMakerDrafts();
-              renderMaker();
-            });
-            cell.append(bottomEdge);
-          }
-
-          makerBoardEl.append(cell);
-        }
-      }
-
-      // Haalbaarheid van alle levels controleren
-      const serializedAll = makerDrafts.map((d, i) => serializeMakerDraft(d, i));
-      const curCheck = checkMakerLevel(
-        serializedAll[activeMakerIndex].grid,
-        serializedAll[activeMakerIndex].walls,
-        serializedAll[activeMakerIndex].doors
-      );
-      const firstBrokenIdx = serializedAll.findIndex((lvl) => !checkMakerLevel(lvl.grid, lvl.walls, lvl.doors).ok);
-
-      if (!curCheck.ok) {
-        makerStatusEl.className = 'maker-status err';
-        makerStatusEl.textContent = curCheck.reason;
-      } else if (firstBrokenIdx !== -1) {
-        makerStatusEl.className = 'maker-status err';
-        makerStatusEl.textContent = `Level ${firstBrokenIdx + 1} is nog niet haalbaar!`;
-      } else {
-        makerStatusEl.className = 'maker-status ok';
-        makerStatusEl.textContent = makerDrafts.length === 1
-          ? 'Dit level is haalbaar! Klaar om te spelen.'
-          : `Alle ${makerDrafts.length} levels zijn haalbaar!`;
-      }
-
-      makerPlayBtn.disabled = firstBrokenIdx !== -1;
-      makerPlayBtn.textContent = makerDrafts.length === 1
-        ? 'Speel mijn level'
-        : `Speel mijn ${makerDrafts.length} levels`;
-    }
-
-    function startCustomLevels(customLevels) {
-      clearTimeout(stepTimeoutId);
-      stepTimeoutId = null;
-      isRunning = false;
-      isSingleLevelMode = false;
-      isCustomMakerMode = true;
-      isEditorTestMode = false;
-      preTestItemsSnapshot = null;
-      workspace.inert = false;
-      selectedDifficulty = 'medium';
-      activeLevels = customLevels;
-      currentLevelIndex = 0;
-      totalSessionCoinsCollected = 0;
-      totalSessionCoinsAvailable = 0;
-      answerProgressContainer.hidden = false;
-      backToSetupButton.textContent = 'Terug naar bouwer';
-
-      answerProgress.forEach((item, index) => {
-        item.hidden = index >= activeLevels.length;
-        item.textContent = '○';
-        item.className = '';
-        item.setAttribute('aria-label', `Ronde ${index + 1}`);
-      });
-
-      const isTank = selectedControlMode === 'tank';
-      tankControls.hidden = !isTank;
-      dirControls.hidden = isTank;
-
-      // Spelregels van Makkelijk/Gemiddeld: mét Test-knop, mét richting-voorbeeld (bij Draaien & Rijden), mét Wis alles
-      btnTest.hidden = false;
-      btnTest.parentElement.classList.remove('no-test');
-      directionPreview.hidden = shouldHideDirectionPreview();
-      btnClearAll.hidden = false;
-
-      levelMakerSection.hidden = true;
-      vakkenspelSetup.hidden = true;
-      levelPicker.hidden = true;
-      gameSession.hidden = false;
-      workspace.hidden = false;
-      result.hidden = true;
-      trophy.hidden = true;
-      changeSetupButton.textContent = 'Terug naar bouwer';
-
-      loadLevel(activeLevels[0]);
-    }
-
-    openLevelMakerButton.addEventListener('click', () => {
-      vakkenspelSetup.hidden = true;
-      levelMakerSection.hidden = false;
-      renderMaker();
-    });
-
-    backFromMakerBtn.addEventListener('click', () => {
-      levelMakerSection.hidden = true;
-      vakkenspelSetup.hidden = false;
-    });
-
-    makerAddBtn.addEventListener('click', () => {
-      if (makerDrafts.length >= MAX_CUSTOM_LEVELS) return;
-      makerDrafts.push(createBlankMakerDraft(6));
-      activeMakerIndex = makerDrafts.length - 1;
-      saveMakerDrafts();
-      renderMaker();
-    });
-
-    makerSizeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const newSize = Number(btn.dataset.makerSize);
-        const draft = makerDrafts[activeMakerIndex];
-        if (draft.size === newSize) return;
-        switchMakerDraftSize(draft, newSize);
-        saveMakerDrafts();
-        renderMaker();
-      });
-    });
-
-    makerToolBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeMakerTool = btn.dataset.makerTool;
-        makerToolBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      });
-    });
-
-    makerColorDots.forEach((dot) => {
-      dot.addEventListener('click', () => {
-        activeMakerColor = Number(dot.dataset.makerColor) || 0;
-        makerColorDots.forEach((d) => d.classList.toggle('active', d === dot));
-        renderMaker();
-      });
-    });
-
-    makerClearBtn.addEventListener('click', () => {
-      const curSize = makerDrafts[activeMakerIndex].size;
-      makerDrafts[activeMakerIndex] = createBlankMakerDraft(curSize);
-      saveMakerDrafts();
-      renderMaker();
-    });
-
-    let confirmClearAllTimeout = null;
-    makerClearAllBtn.addEventListener('click', () => {
-      if (makerClearAllBtn.dataset.armed !== '1') {
-        makerClearAllBtn.dataset.armed = '1';
-        makerClearAllBtn.textContent = 'Klik nogmaals om alles te wissen';
-        clearTimeout(confirmClearAllTimeout);
-        confirmClearAllTimeout = setTimeout(() => {
-          makerClearAllBtn.dataset.armed = '0';
-          makerClearAllBtn.textContent = 'Alle levels wissen';
-        }, 3000);
-        return;
-      }
-      clearTimeout(confirmClearAllTimeout);
-      makerClearAllBtn.dataset.armed = '0';
-      makerClearAllBtn.textContent = 'Alle levels wissen';
-      makerDrafts = [createBlankMakerDraft(6)];
-      activeMakerIndex = 0;
-      saveMakerDrafts();
-      renderMaker();
-    });
-
-    makerPlayBtn.addEventListener('click', () => {
-      const serialized = makerDrafts.map((d, i) => serializeMakerDraft(d, i));
-      if (serialized.some((lvl) => !checkMakerLevel(lvl.grid, lvl.walls, lvl.doors).ok)) return;
-      startCustomLevels(serialized);
-    });
-
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
 
     window.addEventListener('resize', () => {
@@ -2962,13 +2235,6 @@
         isNavigable: isVisible
       });
       createGridNav({
-        container: levelMakerSection,
-        selector: 'button',
-        spatial: true,
-        isActive: () => !levelMakerSection.hidden,
-        isNavigable: isVisible
-      });
-      createGridNav({
         container: result,
         selector: 'button',
         spatial: true,
@@ -2977,5 +2243,6 @@
       });
     }
   </script>
+  <script src="Data/Games-Data/Vakkenspel/Vakkenspel-Maker.js"></script>
 </body>
 </html>
