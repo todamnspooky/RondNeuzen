@@ -10,6 +10,7 @@
   <link rel="manifest" href="Data/Favicon/site.webmanifest">
   <link rel="stylesheet" href="Data/CSS-Data/base.css">
   <link rel="stylesheet" href="Data/CSS-Data/vakkenspel.css">
+  <script>try{if(localStorage.getItem('vakkenspel_themes')==='0')document.documentElement.classList.add('vakkenspel-no-themes');}catch(e){}</script>
 </head>
 <body>
   <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
@@ -42,6 +43,8 @@
           <span class="player-title">Richtingen</span>
           <span class="control-sub">Sturen over het bord</span>
         </button>
+        <button type="button" class="theme-toggle-btn" id="toggle-themes" aria-pressed="true">Thema's: Aan</button>
+        <script>try{if(localStorage.getItem('vakkenspel_themes')==='0'){var b=document.getElementById('toggle-themes');if(b){b.setAttribute('aria-pressed','false');b.textContent="Thema's: Uit";}}}catch(e){}</script>
       </div>
       <a href="spelletjes.html" class="back-link">Terug</a>
     </section>
@@ -474,6 +477,7 @@
     const backToControlsButton = document.querySelector('#back-to-controls');
     const backToSetupButton = document.querySelector('#back-to-setup');
     const controlButtons = [...document.querySelectorAll('[data-control]')];
+    const toggleThemesBtn = document.querySelector('#toggle-themes');
     const animalButtons = [...document.querySelectorAll('[data-animal]')];
     const difficultyButtons = [...document.querySelectorAll('[data-difficulty]')];
     const commandButtons = [...document.querySelectorAll('[data-cmd]')];
@@ -488,6 +492,7 @@
     let isCustomMakerMode = false;
     let isEditorTestMode = false;
     let preTestItemsSnapshot = null;
+    let themesEnabled = (() => { try { return localStorage.getItem('vakkenspel_themes') !== '0'; } catch { return true; } })();
 
     function getPickerPageSize() {
       return window.innerWidth <= 520 ? 4 : 6;
@@ -1161,7 +1166,7 @@
 
     function getLevelAnimalSpriteSrc(animalId, hueId = 'default') {
       if (typeof getAnimalSpriteSrc === 'function') {
-        const src = getAnimalSpriteSrc(animalId, hueId);
+        const src = getAnimalSpriteSrc(animalId, themesEnabled ? hueId : 'default');
         if (src) return src;
       }
       return ANIMAL_THEMES[animalId]?.sprite || '';
@@ -1170,7 +1175,7 @@
     const preloadedThemeImages = [];
 
     function preloadThemeAssets() {
-      if (typeof Image !== 'function' || typeof THEME_BANK === 'undefined' || typeof getThemeAssetSrc !== 'function') return;
+      if (!themesEnabled || typeof Image !== 'function' || typeof THEME_BANK === 'undefined' || typeof getThemeAssetSrc !== 'function') return;
       if (preloadedThemeImages.length > 0) return;
       const seen = new Set();
       THEME_BANK.forEach((theme) => {
@@ -1192,6 +1197,7 @@
     }
 
     function applyCellTileTheme(cell, tiles, row, col, isFilled, tileColors = null) {
+      if (!themesEnabled) return;
       const tileCode = Array.isArray(tiles) && typeof tiles[row] === 'string' && tiles[row][col]
         ? tiles[row][col]
         : '.';
@@ -1984,6 +1990,21 @@
       stepTimeoutId = setTimeout(executeNextStep, startDelay);
     }
 
+    if (toggleThemesBtn) {
+      const syncThemeBtn = () => {
+        document.documentElement?.classList?.toggle('vakkenspel-no-themes', !themesEnabled);
+        toggleThemesBtn.setAttribute('aria-pressed', String(themesEnabled));
+        toggleThemesBtn.textContent = themesEnabled ? "Thema's: Aan" : "Thema's: Uit";
+      };
+      syncThemeBtn();
+      toggleThemesBtn.addEventListener('click', () => {
+        themesEnabled = !themesEnabled;
+        try { localStorage.setItem('vakkenspel_themes', themesEnabled ? '1' : '0'); } catch {}
+        syncThemeBtn();
+        if (themesEnabled) preloadThemeAssets();
+      });
+    }
+
     // Event listeners: Keuzemenu 1 (Besturing)
     controlButtons.forEach((button) => {
       button.addEventListener('click', () => {
@@ -2181,7 +2202,7 @@
     });
 
     updateThemePreview();
-    setTimeout(preloadThemeAssets, 0);
+    if (themesEnabled) setTimeout(preloadThemeAssets, 0);
 
     if (new URLSearchParams(window.location.search).get('editorTest') === '1') {
       try {

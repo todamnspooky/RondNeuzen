@@ -1975,6 +1975,38 @@ html.gamepad-active .maker-edge-hit:focus {
   }
 }
 
+.player-options .theme-toggle-btn {
+  grid-column: 1 / -1;
+  padding: 14px 20px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--success-color);
+  background: var(--success-light);
+  border: 2px solid var(--success-color);
+}
+
+.player-options .theme-toggle-btn:active,
+.player-options .theme-toggle-btn:hover {
+  color: var(--soft-white);
+  background: var(--success-color);
+  transform: translateY(-2px) scale(1.02);
+}
+
+html.vakkenspel-no-themes .player-options .theme-toggle-btn,
+.player-options .theme-toggle-btn[aria-pressed="false"] {
+  color: var(--error-color);
+  background: var(--error-light);
+  border-color: var(--error-color);
+}
+
+html.vakkenspel-no-themes .player-options .theme-toggle-btn:active,
+html.vakkenspel-no-themes .player-options .theme-toggle-btn:hover,
+.player-options .theme-toggle-btn[aria-pressed="false"]:active,
+.player-options .theme-toggle-btn[aria-pressed="false"]:hover {
+  color: var(--soft-white);
+  background: var(--error-color);
+}
+
 @media (max-width: 520px) {
   .picker-stage {
     gap: 8px;
