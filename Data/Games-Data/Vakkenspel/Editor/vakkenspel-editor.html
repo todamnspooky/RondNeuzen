@@ -1345,7 +1345,7 @@
           for (let r = 0; r < size; r += 1) {
             for (let c = 0; c < size; c += 1) {
               if (lvl.grid[r][c] === 'S') { sRow = r; sCol = c; }
-              if (lvl.grid[r][c] === 'E') enemies.add(`${r},${c}`);
+              if (lvl.grid[r][c] === 'E' || lvl.grid[r][c] === '#') enemies.add(`${r},${c}`);
             }
           }
           const startAngle = resolveStartAngle(sRow, sCol, size, walls, enemies, doors);
@@ -2164,6 +2164,7 @@
             draft.doorColors.delete(`${r},${c - 1}-R`);
           }
         } else {
+          if (cur === '#') return;
           draft.tiles[r][c] = activeTileCode;
           if (activeBrush && activeTileCode !== '.') {
             draft.tileColors[posKey] = [...activeBrush];

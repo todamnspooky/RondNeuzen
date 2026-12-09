@@ -559,7 +559,9 @@ function getThemeWallColor(code, tileColors = null, isBlock = false, row = null,
   const theme = getThemeByCode(code);
   const cellKey = (row !== null && col !== null) ? `${row},${col}` : null;
   const key = isBlock ? `${code}:block` : code;
-  const custom = tileColors ? ((cellKey && tileColors[cellKey]) || tileColors[key] || tileColors[code]) : null;
+  const custom = tileColors
+    ? ((cellKey && tileColors[cellKey]) || tileColors[key] || (!isBlock ? tileColors[code] : null))
+    : null;
   const parsed = normalizeCustomTileColors(custom, isBlock);
   if (parsed && parsed[1]) return parsed[1];
   return theme ? theme.wallColor : '#164354';

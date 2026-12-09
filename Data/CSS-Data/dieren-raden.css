@@ -158,10 +158,12 @@
   transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background 180ms ease, opacity 180ms ease;
 }
 
-.letter-key:hover:not(:disabled):not([aria-disabled="true"]) {
-  background: rgba(248, 252, 253, 1);
-  border-color: var(--deep-blue);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .letter-key:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: rgba(248, 252, 253, 1);
+    border-color: var(--deep-blue);
+    transform: translateY(-2px);
+  }
 }
 
 .letter-key:disabled,

@@ -287,9 +287,11 @@
   transition: background 150ms ease, transform 150ms ease;
 }
 
-.maker-add-btn:hover:not(:disabled) {
-  background: var(--soft-white);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .maker-add-btn:hover:not(:disabled) {
+    background: var(--soft-white);
+    transform: translateY(-1px);
+  }
 }
 
 .maker-add-btn:disabled {
@@ -342,8 +344,10 @@
   transition: background 120ms ease;
 }
 
-.maker-cell:hover {
-  background: rgba(207, 234, 243, 0.45);
+@media (hover: hover) {
+  .maker-cell:hover {
+    background: rgba(207, 234, 243, 0.45);
+  }
 }
 
 .maker-cell-hit {
@@ -439,11 +443,17 @@ html.gamepad-active .maker-cell-hit:focus {
   height: 18px;
 }
 
-.maker-edge-hit:hover,
 .maker-edge-hit:focus-visible,
 html.gamepad-active .maker-edge-hit:focus {
   background: rgba(242, 182, 160, 0.8);
   border-radius: 4px;
+}
+
+@media (hover: hover) {
+  .maker-edge-hit:hover {
+    background: rgba(242, 182, 160, 0.8);
+    border-radius: 4px;
+  }
 }
 
 .maker-door-lock {
@@ -624,10 +634,12 @@ html.gamepad-active .maker-edge-hit:focus {
   transition: background 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
-.maker-danger-btn:hover {
-  color: var(--soft-white);
-  background: var(--error-color);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .maker-danger-btn:hover {
+    color: var(--soft-white);
+    background: var(--error-color);
+    transform: translateY(-1px);
+  }
 }
 
 .maker-reset-link {
@@ -645,9 +657,14 @@ html.gamepad-active .maker-edge-hit:focus {
   transition: color 150ms ease;
 }
 
-.maker-reset-link:hover,
 .maker-reset-link[data-armed="1"] {
   color: var(--error-color);
+}
+
+@media (hover: hover) {
+  .maker-reset-link:hover {
+    color: var(--error-color);
+  }
 }
 
 .maker-actions {
@@ -1985,8 +2002,7 @@ html.gamepad-active .maker-edge-hit:focus {
   border: 2px solid var(--success-color);
 }
 
-.player-options .theme-toggle-btn:active,
-.player-options .theme-toggle-btn:hover {
+.player-options .theme-toggle-btn:active {
   color: var(--soft-white);
   background: var(--success-color);
   transform: translateY(-2px) scale(1.02);
@@ -2000,11 +2016,23 @@ html.vakkenspel-no-themes .player-options .theme-toggle-btn,
 }
 
 html.vakkenspel-no-themes .player-options .theme-toggle-btn:active,
-html.vakkenspel-no-themes .player-options .theme-toggle-btn:hover,
-.player-options .theme-toggle-btn[aria-pressed="false"]:active,
-.player-options .theme-toggle-btn[aria-pressed="false"]:hover {
+.player-options .theme-toggle-btn[aria-pressed="false"]:active {
   color: var(--soft-white);
   background: var(--error-color);
+}
+
+@media (hover: hover) {
+  .player-options .theme-toggle-btn:hover {
+    color: var(--soft-white);
+    background: var(--success-color);
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  html.vakkenspel-no-themes .player-options .theme-toggle-btn:hover,
+  .player-options .theme-toggle-btn[aria-pressed="false"]:hover {
+    color: var(--soft-white);
+    background: var(--error-color);
+  }
 }
 
 @media (max-width: 520px) {

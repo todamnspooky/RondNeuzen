@@ -68,7 +68,7 @@
       }
 
       const visibleBack = [...document.querySelectorAll('main .back-link')].find(
-        (el) => !el.hidden && !el.disabled && el.offsetParent !== null
+        (el) => !el.hidden && !el.disabled && el.offsetParent !== null && !el.closest('[inert]')
       );
       if (visibleBack) {
         e.preventDefault();

@@ -157,9 +157,11 @@
   transition: background 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.math-key:not(:disabled):hover {
-  background: #e2f1f6;
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .math-key:not(:disabled):hover {
+    background: #e2f1f6;
+    transform: translateY(-2px);
+  }
 }
 
 .math-key:not(:disabled):active {
