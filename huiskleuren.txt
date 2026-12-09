@@ -1,7 +1,6 @@
 ================================================================================
 HUISKLEUREN - Rondneuzen Project
 ================================================================================
-Alle hex-codes voor design-tools (Figma, Adobe XD, etc.)
 
 
 PRIMAIRE HUISKLEUREN
@@ -60,11 +59,6 @@ Error - Achtergrond (Licht rood)
   RGB: 246, 209, 209
   Gebruik: Fout antwoord achtergrond
 
-
-KOPIEERTIP
-==========
-Kopieer de HEX-codes direct naar je design-tool. De RGB-waarden zijn voor tools
-die geen HEX accepteren.
 
 QUICK REFERENCE (Kopiëren)
 ==========================
