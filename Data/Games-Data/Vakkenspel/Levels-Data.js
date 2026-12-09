@@ -311,6 +311,14 @@ const levelBank = Object.freeze([
       '######',
       '######'
     ]),
+    tiles: Object.freeze([
+      'RRRRRR',
+      'RNNNRR',
+      'RRRNRR',
+      'RRRRRR',
+      'NNNNNN',
+      'NNNNNN'
+    ]),
     walls: Object.freeze([])
   }),
   Object.freeze({
@@ -420,6 +428,14 @@ const levelBank = Object.freeze([
       '######',
       '######'
     ]),
+    tiles: Object.freeze([
+      'CQCCCC',
+      'CCCCCC',
+      'CCCCCC',
+      'CCCCCC',
+      'QQQQQQ',
+      'QQQQQQ'
+    ]),
     walls: Object.freeze([
       '0,3-R',
       '1,2-B',
@@ -434,6 +450,7 @@ const levelBank = Object.freeze([
     id: 'moeilijk-2',
     difficulty: 'hard',
     startDir: 'up',
+    animalHue: 'magic',
     grid: Object.freeze([
       '#KCECE',
       '##.C..',
@@ -441,6 +458,14 @@ const levelBank = Object.freeze([
       '###...',
       '....#.',
       'S.EC#G'
+    ]),
+    tiles: Object.freeze([
+      'PPPPPP',
+      'PPPPPP',
+      'PPPPPP',
+      'PPPPPP',
+      'PPPPPP',
+      'PPPPPP'
     ]),
     walls: Object.freeze([
       '0,4-R',
@@ -462,6 +487,14 @@ const levelBank = Object.freeze([
       '#....#',
       '#...K#',
       '#S..E#'
+    ]),
+    tiles: Object.freeze([
+      'NNNNTN',
+      'NNNNNN',
+      'TNNNNT',
+      'TNNNNT',
+      'TNNNNT',
+      'TNNNNT'
     ]),
     walls: Object.freeze([
       '0,3-B',
@@ -487,6 +520,14 @@ const levelBank = Object.freeze([
       '##.E##',
       '##.C##'
     ]),
+    tiles: Object.freeze([
+      'MMLLMM',
+      'MMLLMM',
+      'LLLLLL',
+      'LLLLLL',
+      'MMLLMM',
+      'MMLLMM'
+    ]),
     walls: Object.freeze([
       '3,0-R'
     ]),
@@ -499,6 +540,7 @@ const levelBank = Object.freeze([
     id: 'moeilijk-5',
     difficulty: 'hard',
     startDir: 'up',
+    animalHue: 'winter',
     grid: Object.freeze([
       '##..G#',
       '##EC..',
@@ -506,6 +548,14 @@ const levelBank = Object.freeze([
       '......',
       'S...##',
       '######'
+    ]),
+    tiles: Object.freeze([
+      'CCWWWC',
+      'CCWWWW',
+      'WWWWWW',
+      'WWWWWW',
+      'WWWWCC',
+      'CCCCCC'
     ]),
     walls: Object.freeze([
       '0,4-B',
@@ -531,6 +581,14 @@ const levelBank = Object.freeze([
       '...#K#',
       'SE...E'
     ]),
+    tiles: Object.freeze([
+      'VVVCCV',
+      'VVVVVV',
+      'VVVVVV',
+      'CCVCCC',
+      'VVVCVC',
+      'VVVVVV'
+    ]),
     walls: Object.freeze([]),
     doors: Object.freeze([
       '3,2-B'
@@ -540,6 +598,7 @@ const levelBank = Object.freeze([
     id: 'moeilijk-7',
     difficulty: 'hard',
     startDir: 'up',
+    animalHue: 'magic',
     grid: Object.freeze([
       'ECCE.K',
       '.....E',
@@ -547,6 +606,14 @@ const levelBank = Object.freeze([
       'C...C.',
       '.G.EC.',
       'S.....'
+    ]),
+    tiles: Object.freeze([
+      'LLLLLL',
+      'LLLLLL',
+      'LLLLLL',
+      'LLLLLL',
+      'LLLLLL',
+      'LLLLLL'
     ]),
     walls: Object.freeze([
       '2,1-B',
@@ -577,6 +644,14 @@ const levelBank = Object.freeze([
       '##C.E.',
       '##E.CK'
     ]),
+    tiles: Object.freeze([
+      'MMMMMM',
+      'MMMMMM',
+      'MMMMMM',
+      'OOMMMM',
+      'OOMMMM',
+      'OOMMMM'
+    ]),
     walls: Object.freeze([
       '1,1-B',
       '1,2-B',
@@ -600,6 +675,14 @@ const levelBank = Object.freeze([
       '...C.E',
       'S..E.C'
     ]),
+    tiles: Object.freeze([
+      'CCCCCC',
+      'CCCCCC',
+      'CCCCCC',
+      'CCCCCC',
+      'CCCCCC',
+      'CCCCCC'
+    ]),
     walls: Object.freeze([
       '2,3-B',
       '2,4-B',
@@ -617,6 +700,7 @@ const levelBank = Object.freeze([
     id: 'moeilijk-10',
     difficulty: 'hard',
     startDir: 'up',
+    animalHue: 'night',
     grid: Object.freeze([
       'G..ECE',
       '##.C.C',
@@ -624,6 +708,14 @@ const levelBank = Object.freeze([
       '##....',
       'CE..E.',
       'S..EK.'
+    ]),
+    tiles: Object.freeze([
+      'NNNNNN',
+      'WWNNNN',
+      'WWNNNN',
+      'WWNNNN',
+      'NNNNNN',
+      'NNNNNN'
     ]),
     walls: Object.freeze([]),
     doors: Object.freeze([
@@ -643,6 +735,16 @@ const levelBank = Object.freeze([
       'PE......',
       '.E.EECEC',
       '.C.EECET'
+    ]),
+    tiles: Object.freeze([
+      '.MMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM'
     ]),
     walls: Object.freeze([
       '1,2-R',
@@ -685,6 +787,16 @@ const levelBank = Object.freeze([
       '#E.E.E..',
       'S.......'
     ]),
+    tiles: Object.freeze([
+      'VVVVVVVV',
+      'VVVVVVVV',
+      'VVVVVVVV',
+      'VVVVVVVV',
+      'VVVVVVVV',
+      'VVVVVVVV',
+      '.VVVVVVV',
+      'VVVVVVVV'
+    ]),
     walls: Object.freeze([
       '0,0-R',
       '0,1-R',
@@ -720,6 +832,16 @@ const levelBank = Object.freeze([
       '..E.E...',
       '....CE.G'
     ]),
+    tiles: Object.freeze([
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP',
+      'PPPPPPPP'
+    ]),
     walls: Object.freeze([
       '0,3-R',
       '0,4-B',
@@ -754,6 +876,16 @@ const levelBank = Object.freeze([
       'EE..E..E',
       'PC.E.ECP'
     ]),
+    tiles: Object.freeze([
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD',
+      'DDDDDDDD'
+    ]),
     walls: Object.freeze([
       '1,3-R',
       '2,3-R',
@@ -784,6 +916,16 @@ const levelBank = Object.freeze([
       '.E...E.C',
       '..CE.C.K',
       'S.TPCEEE'
+    ]),
+    tiles: Object.freeze([
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM'
     ]),
     walls: Object.freeze([
       '0,1-R',
@@ -824,6 +966,16 @@ const levelBank = Object.freeze([
       'S..C...E',
       'KEE.TECR'
     ]),
+    tiles: Object.freeze([
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN'
+    ]),
     walls: Object.freeze([
       '0,6-R',
       '2,3-R',
@@ -856,6 +1008,16 @@ const levelBank = Object.freeze([
       '..EM.EK.',
       'SE#EC..C'
     ]),
+    tiles: Object.freeze([
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MM.MMMMM'
+    ]),
     walls: Object.freeze([
       '0,3-B',
       '1,3-R',
@@ -884,6 +1046,16 @@ const levelBank = Object.freeze([
       '.EC.E..E',
       '.ME..E..',
       'S....CE.'
+    ]),
+    tiles: Object.freeze([
+      'LLLLLLLL',
+      'LLLLLLLL',
+      'LLLLLLLL',
+      'LLLLLLLL',
+      'LLLLLLL.',
+      'LLLLLLLL',
+      'LLLLLLLL',
+      'LLLLLLLL'
     ]),
     walls: Object.freeze([
       '0,5-B',
@@ -918,6 +1090,16 @@ const levelBank = Object.freeze([
       '.EE.CE.C',
       'S.C.RKCT'
     ]),
+    tiles: Object.freeze([
+      'MMMMMMMM',
+      'MMMMMMM.',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM',
+      'MMMMMMMM'
+    ]),
     walls: Object.freeze([
       '0,5-B',
       '0,6-B',
@@ -951,6 +1133,16 @@ const levelBank = Object.freeze([
       'EREKEKE.',
       'CERETEC.',
       'S......E'
+    ]),
+    tiles: Object.freeze([
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN',
+      'NNNNNNNN'
     ]),
     walls: Object.freeze([
       '0,0-B',
