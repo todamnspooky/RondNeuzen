@@ -71,7 +71,7 @@
             <span>Kikker</span>
           </button>
         </div>
-        <p class="theme-preview" id="theme-preview">Doel: 🌿 Blaadje &bull; Vijand (Moeilijk): 🐦 Vogel</p>
+        <p class="theme-preview" id="theme-preview">Doel: 🌿 Blaadje &bull; Vijand: 🐦 Vogel</p>
       </div>
 
       <div class="setup-group">
@@ -780,7 +780,7 @@
 
     function updateThemePreview() {
       const theme = ANIMAL_THEMES[selectedAnimal];
-      themePreview.textContent = `Doel: ${theme.goalIcon} ${theme.goalLabel} • Vijand (Moeilijk): ${theme.enemyIcon} ${theme.enemyLabel}`;
+      themePreview.textContent = `Doel: ${theme.goalIcon} ${theme.goalLabel} • Vijand: ${theme.enemyIcon} ${theme.enemyLabel}`;
       replaceEmojisInElement(themePreview);
     }
 
