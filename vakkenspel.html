@@ -1167,6 +1167,30 @@
       return ANIMAL_THEMES[animalId]?.sprite || '';
     }
 
+    const preloadedThemeImages = [];
+
+    function preloadThemeAssets() {
+      if (typeof Image !== 'function' || typeof THEME_BANK === 'undefined' || typeof getThemeAssetSrc !== 'function') return;
+      if (preloadedThemeImages.length > 0) return;
+      const seen = new Set();
+      THEME_BANK.forEach((theme) => {
+        if (!theme || !theme.folder) return;
+        const loadKind = (kind, count) => {
+          for (let v = 0; v < count; v += 1) {
+            const src = getThemeAssetSrc(theme.code, kind, 'Data/Games-Data/Vakkenspel/Themes/', 0, v);
+            if (!src || seen.has(src)) continue;
+            seen.add(src);
+            const img = new Image();
+            img.src = src;
+            if (typeof img.decode === 'function') img.decode().catch(() => {});
+            preloadedThemeImages.push(img);
+          }
+        };
+        if (!theme.blockOnly) loadKind('tile', Math.max(1, Number(theme.tileVariants) || 1));
+        if (!theme.tileOnly) loadKind('block', Math.max(1, Number(theme.blockVariants) || 1));
+      });
+    }
+
     function applyCellTileTheme(cell, tiles, row, col, isFilled, tileColors = null) {
       const tileCode = Array.isArray(tiles) && typeof tiles[row] === 'string' && tiles[row][col]
         ? tiles[row][col]
@@ -2157,6 +2181,7 @@
     });
 
     updateThemePreview();
+    setTimeout(preloadThemeAssets, 0);
 
     if (new URLSearchParams(window.location.search).get('editorTest') === '1') {
       try {
