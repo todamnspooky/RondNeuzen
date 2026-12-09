@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vakkenspel Editor | Rondneuzen</title>
+  <link rel="icon" href="../../../../Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="../../../../Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../CSS-Data/base.css">
+  <style>
+    body {
+      overflow-y: auto;
+    }
+
+    .editor-shell {
+      width: min(100% - 36px, 1120px);
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .editor-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(22, 67, 84, 0.1);
+    }
+
+    .editor-topbar h1 {
+      font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+      line-height: 1.1;
+    }
+
+    .editor-topbar-sub {
+      margin: 4px 0 0;
+      color: var(--secondary-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .editor-top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ed-btn {
+      padding: 10px 16px;
+      color: var(--deep-blue);
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 8px;
+      transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .ed-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .ed-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .ed-btn-primary {
+      color: var(--soft-white);
+      background: var(--deep-blue);
+    }
+
+    .ed-btn-accent {
+      color: var(--deep-blue);
+      background: var(--accent);
+    }
+
+    .ed-btn-danger {
+      color: var(--error-color);
+      background: var(--error-light);
+      border-color: var(--error-color);
+    }
+
+    .ed-status {
+      margin: 0 0 18px;
+      min-height: 1.4em;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .ed-status.ok {
+      color: var(--success-color);
+    }
+
+    .ed-status.err {
+      color: var(--error-color);
+    }
+
+    .diff-section {
+      margin-bottom: 28px;
+      padding: 18px;
+      background: rgba(248, 252, 253, 0.8);
+      border: 1px solid rgba(22, 67, 84, 0.16);
+      border-radius: 12px;
+    }
+
+    .diff-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .diff-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--deep-blue);
+    }
+
+    .diff-count {
+      color: var(--secondary-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .level-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .level-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: var(--soft-white);
+      border: 2px solid rgba(22, 67, 84, 0.22);
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(22, 67, 84, 0.08);
+    }
+
+    .level-card-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-board {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .mini-cell {
+      --wt: 0px 0px 0px transparent;
+      position: relative;
+      --wr: -1px 0 0 0 rgba(22, 67, 84, 0.14);
+      --wb: 0 -1px 0 0 rgba(22, 67, 84, 0.14);
+      --wl: 0px 0px 0px transparent;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      line-height: 1;
+      box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
+    }
+
+    .mini-cell.wall-top { --wt: 0 2px 0 0 var(--wall-color, var(--deep-blue)); }
+    .mini-cell.wall-right { --wr: -2px 0 0 0 var(--wall-color, var(--deep-blue)); }
+    .mini-cell.wall-bottom { --wb: 0 -2px 0 0 var(--wall-color, var(--deep-blue)); }
+    .mini-cell.wall-left { --wl: 2px 0 0 0 var(--wall-color, var(--deep-blue)); }
+    .mini-cell.door-top { --wt: 0 2px 0 0 var(--door-color-top, #8c5a2b); }
+    .mini-cell.door-right { --wr: -2px 0 0 0 var(--door-color-right, #8c5a2b); }
+    .mini-cell.door-bottom { --wb: 0 -2px 0 0 var(--door-color-bottom, #8c5a2b); }
+    .mini-cell.door-left { --wl: 2px 0 0 0 var(--door-color-left, #8c5a2b); }
+
+    .mini-door-lock {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      background: var(--soft-white);
+      border: 1.5px solid #8c5a2b;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(22, 67, 84, 0.25);
+      pointer-events: none;
+    }
+
+    .mini-door-lock-right {
+      top: 50%;
+      right: 0;
+      transform: translate(50%, -50%);
+    }
+
+    .mini-door-lock-bottom {
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 50%);
+    }
+    .mini-cell.cell-filled {
+      background: var(--wall-color, var(--deep-blue));
+      box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
+    }
+    .mini-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
+    .mini-cell.cell-goal { background: var(--success-light); }
+    .mini-cell.cell-enemy { background: var(--error-light); }
+
+    .mini-cell img {
+      width: 80%;
+      height: 80%;
+      object-fit: contain;
+    }
+
+    .level-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--secondary-text);
+    }
+
+    .level-meta.ok {
+      color: var(--success-color);
+    }
+
+    .level-meta.err {
+      color: var(--error-color);
+    }
+
+    .level-card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .level-card-actions .ed-btn {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
+
+    .empty-hint {
+      margin: 0;
+      color: var(--secondary-text);
+      font-size: 0.92rem;
+    }
+
+    /* Editor Workspace */
+    .editor-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .editor-board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .editor-board-hint {
+      margin: 0;
+      color: var(--secondary-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .editor-board {
+      display: grid;
+      width: min(100%, 520px);
+      aspect-ratio: 1 / 1;
+      background: var(--soft-white);
+      border: 4px solid var(--deep-blue);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(22, 67, 84, 0.14);
+      user-select: none;
+    }
+
+    .ed-cell {
+      --wt: 0px 0px 0px transparent;
+      --wr: -2px 0 0 0 rgba(22, 67, 84, 0.24);
+      --wb: 0 -2px 0 0 rgba(22, 67, 84, 0.24);
+      --wl: 0px 0px 0px transparent;
+      position: relative;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: inset var(--wt), inset var(--wr), inset var(--wb), inset var(--wl);
+      transition: background 120ms ease;
+    }
+
+    .ed-cell.has-tile-bg {
+      --wr: -2px 0 0 0 rgba(22, 67, 84, 0.38);
+      --wb: 0 -2px 0 0 rgba(22, 67, 84, 0.38);
+    }
+
+    .ed-cell:hover {
+      background: rgba(207, 234, 243, 0.32);
+    }
+
+    .ed-cell.wall-top { --wt: 0 4px 0 0 var(--wall-color, var(--deep-blue)); }
+    .ed-cell.wall-right { --wr: -4px 0 0 0 var(--wall-color, var(--deep-blue)); }
+    .ed-cell.wall-bottom { --wb: 0 -4px 0 0 var(--wall-color, var(--deep-blue)); }
+    .ed-cell.wall-left { --wl: 4px 0 0 0 var(--wall-color, var(--deep-blue)); }
+    .ed-cell.door-top { --wt: 0 4px 0 0 var(--door-color-top, #8c5a2b); }
+    .ed-cell.door-right { --wr: -4px 0 0 0 var(--door-color-right, #8c5a2b); }
+    .ed-cell.door-bottom { --wb: 0 -4px 0 0 var(--door-color-bottom, #8c5a2b); }
+    .ed-cell.door-left { --wl: 4px 0 0 0 var(--door-color-left, #8c5a2b); }
+
+    .ed-door-lock {
+      position: absolute;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      font-size: 1.2rem;
+      line-height: 1;
+      background: var(--soft-white);
+      border: 2px solid #8c5a2b;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .ed-door-lock-right {
+      top: 50%;
+      right: 0;
+      transform: translate(50%, -50%);
+    }
+
+    .ed-door-lock-bottom {
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 50%);
+    }
+    .ed-cell.cell-filled {
+      background: var(--wall-color, var(--deep-blue));
+      box-shadow: 0 0 0 1px var(--wall-color, var(--deep-blue));
+    }
+    .ed-cell.cell-filled:hover { filter: brightness(1.08); }
+    .has-tile-bg {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .ed-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
+    .ed-cell.cell-goal { background: var(--success-light); }
+    .ed-cell.cell-goal .ed-cell-content {
+      background: radial-gradient(circle, rgba(var(--goal-halo-rgb, 169, 224, 195), 0.96) 58%, rgba(var(--goal-halo-rgb, 169, 224, 195), 0) 74%);
+      border-radius: 50%;
+    }
+    .ed-cell.cell-goal .ed-cell-content img {
+      filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
+    }
+    .ed-cell.cell-enemy { background: var(--error-light); }
+    .ed-cell.cell-enemy .ed-cell-content {
+      background: radial-gradient(circle, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0.96) 58%, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0) 74%);
+      border-radius: 50%;
+    }
+    .ed-cell.cell-enemy .ed-cell-content img {
+      filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
+    }
+
+    .ed-cell-content {
+      display: grid;
+      place-items: center;
+      width: 72%;
+      height: 72%;
+      font-size: clamp(1.1rem, 2.8vw, 2.2rem);
+      pointer-events: none;
+    }
+
+    .ed-cell-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .edge-hit {
+      position: absolute;
+      z-index: 3;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .edge-hit-right {
+      top: 14%;
+      right: -7px;
+      width: 14px;
+      height: 72%;
+    }
+
+    .edge-hit-bottom {
+      left: 14%;
+      bottom: -7px;
+      width: 72%;
+      height: 14px;
+    }
+
+    .edge-hit:hover {
+      background: rgba(242, 182, 160, 0.75);
+      border-radius: 4px;
+    }
+
+    .editor-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(22, 67, 84, 0.1);
+    }
+
+    .ed-field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--secondary-text);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .ed-field input {
+      width: 100%;
+      padding: 9px 12px;
+      color: var(--deep-blue);
+      font: inherit;
+      font-weight: 700;
+      background: var(--pastel-blue);
+      border: 2px solid rgba(22, 67, 84, 0.25);
+      border-radius: 8px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      padding: 10px 8px;
+      color: var(--deep-blue);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 8px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .tool-btn.active {
+      color: var(--soft-white);
+      background: var(--deep-blue);
+    }
+
+    .key-color-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(25, 68, 82, 0.07);
+    }
+
+    .key-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      background: var(--dot-color);
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 0 0 1.5px rgba(25, 68, 82, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .key-color-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .key-color-dot.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px var(--deep-blue);
+    }
+
+    .preview-animal-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preview-animal-btn {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      padding: 4px;
+      border: 2px solid var(--deep-blue);
+      border-radius: 8px;
+      background: var(--soft-white);
+      cursor: pointer;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+
+    .preview-animal-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .preview-animal-btn.active {
+      background: var(--pastel-blue);
+      box-shadow: 0 0 0 2px var(--deep-blue);
+    }
+
+    .preview-animal-btn img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .editor-tile-dock {
+      width: min(100%, 520px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--soft-white);
+      border: 2px solid var(--deep-blue);
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(22, 67, 84, 0.1);
+    }
+
+    .editor-tile-dock-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .editor-tile-dock-header .tool-btn {
+      padding: 7px 12px;
+      font-size: 0.86rem;
+    }
+
+    .editor-tile-dock-header .theme-fill-btn {
+      margin-left: auto;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .theme-tile-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(25, 68, 82, 0.07);
+    }
+
+    .theme-tile-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      background-color: var(--tile-swatch, #f8fcfd);
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 1.5px rgba(25, 68, 82, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .theme-tile-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .theme-tile-btn.active {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 3px var(--deep-blue);
+    }
+
+    .theme-fill-btn {
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      background: var(--soft-white);
+      border: 1.5px solid rgba(22, 67, 84, 0.35);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .theme-fill-btn:hover {
+      background: var(--pastel-blue);
+    }
+
+    .tile-color-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(25, 68, 82, 0.05);
+    }
+
+    .tile-color-target {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--secondary-text);
+      margin-right: auto;
+    }
+
+    .tile-color-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--deep-blue);
+      cursor: pointer;
+    }
+
+    .tile-color-pick input[type="color"] {
+      width: 28px;
+      height: 24px;
+      padding: 1px;
+      border: 1.5px solid var(--deep-blue);
+      border-radius: 6px;
+      background: var(--soft-white);
+      cursor: pointer;
+    }
+
+    .tile-color-pick input[type="color"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .tile-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tile-preset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border: 1.5px solid rgba(22, 67, 84, 0.28);
+      border-radius: 999px;
+      background: var(--soft-white);
+      color: var(--deep-blue);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tile-preset-pill:hover {
+      background: var(--pastel-blue);
+    }
+
+    .tile-preset-swatches {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .tile-preset-swatches span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(22, 67, 84, 0.35);
+    }
+
+    .tile-preset-del {
+      border: none;
+      background: transparent;
+      color: var(--secondary-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .tile-preset-del:hover {
+      color: var(--error-color);
+    }
+
+    .tool-btn-wide {
+      grid-column: 1 / -1;
+    }
+
+    .bfs-box {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .bfs-box.ok {
+      color: var(--success-color);
+      background: var(--success-light);
+      border: 2px solid var(--success-color);
+    }
+
+    .bfs-box.err {
+      color: var(--error-color);
+      background: var(--error-light);
+      border: 2px solid var(--error-color);
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .editor-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="editor-shell">
+    <header class="editor-topbar">
+      <div>
+        <h1>Vakkenspel Editor</h1>
+        <p class="editor-topbar-sub" id="total-summary">Lokaal overzicht &amp; level-editor (staat in .gitignore)</p>
+      </div>
+      <div class="editor-top-actions">
+        <a href="../../../../vakkenspel.html" class="ed-btn" style="text-decoration:none;">Naar Vakkenspel</a>
+        <button type="button" class="ed-btn ed-btn-accent" id="btn-copy-code">Kopieer Levels-Data.js</button>
+        <button type="button" class="ed-btn ed-btn-primary" id="btn-save-file">Opslaan als Levels-Data.js</button>
+      </div>
+    </header>
+
+    <p class="ed-status" id="global-status" aria-live="polite"></p>
+
+    <!-- OVERZICHT PER MOEILIJKHEIDSGRAAD -->
+    <section id="overview-view">
+      <section class="diff-section">
+        <div class="diff-header">
+          <div>
+            <h2>Makkelijk (4×4)</h2>
+            <span class="diff-count" id="count-easy">0 / 10 levels</span>
+          </div>
+          <button type="button" class="ed-btn ed-btn-primary" data-new-diff="easy">+ Nieuw 4×4 level</button>
+        </div>
+        <div class="level-cards" id="cards-easy"></div>
+      </section>
+
+      <section class="diff-section">
+        <div class="diff-header">
+          <div>
+            <h2>Gemiddeld (6×6)</h2>
+            <span class="diff-count" id="count-medium">0 / 10 levels</span>
+          </div>
+          <button type="button" class="ed-btn ed-btn-primary" data-new-diff="medium">+ Nieuw 6×6 level</button>
+        </div>
+        <div class="level-cards" id="cards-medium"></div>
+      </section>
+
+      <section class="diff-section">
+        <div class="diff-header">
+          <div>
+            <h2>Moeilijk (6×6)</h2>
+            <span class="diff-count" id="count-hard">0 / 10 levels</span>
+          </div>
+          <button type="button" class="ed-btn ed-btn-primary" data-new-diff="hard">+ Nieuw 6×6 level</button>
+        </div>
+        <div class="level-cards" id="cards-hard"></div>
+      </section>
+
+      <section class="diff-section">
+        <div class="diff-header">
+          <div>
+            <h2>Expert (8×8)</h2>
+            <span class="diff-count" id="count-expert">0 levels in bank</span>
+          </div>
+          <button type="button" class="ed-btn ed-btn-primary" data-new-diff="expert">+ Nieuw 8×8 level</button>
+        </div>
+        <div class="level-cards" id="cards-expert"></div>
+      </section>
+    </section>
+
+    <!-- KLIK-EDITOR -->
+    <section id="editor-view" hidden>
+      <div class="editor-workspace">
+        <div class="editor-board-wrap">
+          <p class="editor-board-hint">Klik op een vakje voor het gekozen gereedschap, of klik op de rand tussen twee vakjes voor een muur.</p>
+          <div class="editor-board" id="editor-board" aria-label="Bewerkbaar speelbord"></div>
+
+          <section class="editor-tile-dock" aria-label="Tegels en blokken">
+            <div class="editor-tile-dock-header">
+              <button type="button" class="tool-btn active" data-tool="tile" id="tool-tile">🎨 Tegel</button>
+              <button type="button" class="tool-btn active" id="btn-block-toggle" aria-pressed="true">⬛ Blok vullen: AAN</button>
+              <button type="button" class="theme-fill-btn" id="btn-fill-tiles">Alle gevulde blokken omkleuren</button>
+            </div>
+            <div class="theme-tile-row" id="editor-tile-row" role="group" aria-label="Thema tegel kiezen"></div>
+            <div class="tile-color-bar" id="tile-color-bar">
+              <span class="tile-color-target" id="tile-color-target">Kleur: Standaard</span>
+              <label class="tile-color-pick"><span>Basis</span><input type="color" id="tile-color-base" value="#CFD9E3"></label>
+              <label class="tile-color-pick"><span>Donker</span><input type="color" id="tile-color-dark" value="#98A8BA"></label>
+              <label class="tile-color-pick"><span>Licht</span><input type="color" id="tile-color-light" value="#ECEFF4"></label>
+              <button type="button" class="theme-fill-btn" id="btn-reset-tile-color">Reset</button>
+              <button type="button" class="theme-fill-btn" id="btn-save-preset">+ Preset</button>
+            </div>
+            <div class="tile-presets-row" id="editor-presets-row" aria-label="Opgeslagen kleur-presets"></div>
+          </section>
+        </div>
+
+        <aside class="editor-sidebar">
+          <div class="ed-field">
+            <label for="level-id-input">Level-naam (id)</label>
+            <input type="text" id="level-id-input" placeholder="bijv. makkelijk-3">
+          </div>
+
+          <div class="ed-field">
+            <label>Preview diertje</label>
+            <div class="preview-animal-row" id="editor-animal-row" role="group" aria-label="Preview diertje kiezen"></div>
+          </div>
+
+          <div class="ed-field">
+            <label>Thema (kleur diertje)</label>
+            <div class="key-color-row" id="editor-hue-row" role="group" aria-label="Thema kleur van het diertje"></div>
+          </div>
+
+          <div class="bfs-box ok" id="bfs-status" aria-live="polite">Controleren...</div>
+
+          <div class="ed-field">
+            <label>Gereedschap</label>
+            <div class="tool-grid" id="tool-grid">
+              <button type="button" class="tool-btn" data-tool="coin">🪙 Muntje (C)</button>
+              <button type="button" class="tool-btn" data-tool="key">🔑 Sleutel (K)</button>
+              <button type="button" class="tool-btn" data-tool="door">🔒 Deur (rand)</button>
+              <button type="button" class="tool-btn" data-tool="erase">🧹 Wissen</button>
+              <div class="key-color-row" id="key-color-row" role="group" aria-label="Kleur voor sleutel en deur">
+                <button type="button" class="key-color-dot active" data-key-color="0" style="--dot-color: #d97706" title="Goud"></button>
+                <button type="button" class="key-color-dot" data-key-color="1" style="--dot-color: #2563eb" title="Blauw"></button>
+                <button type="button" class="key-color-dot" data-key-color="2" style="--dot-color: #6d28d9" title="Donkerpaars"></button>
+                <button type="button" class="key-color-dot" data-key-color="3" style="--dot-color: #059669" title="Groen"></button>
+                <button type="button" class="key-color-dot" data-key-color="4" style="--dot-color: #1f2937" title="Zwart"></button>
+                <button type="button" class="key-color-dot" data-key-color="5" style="--dot-color: #ff2e97" title="Neon-roze"></button>
+              </div>
+              <button type="button" class="tool-btn" data-tool="enemy" id="tool-enemy">🐦 Vijand (E)</button>
+              <button type="button" class="tool-btn" data-tool="start" id="tool-start">🐞 Start (S)</button>
+              <button type="button" class="tool-btn tool-btn-wide" data-tool="goal" id="tool-goal">🌿 Doel (G)</button>
+            </div>
+          </div>
+
+          <div class="sidebar-actions">
+            <button type="button" class="ed-btn ed-btn-accent" id="btn-test-level">▶ Test dit level</button>
+            <button type="button" class="ed-btn" id="btn-clear-board">Muren &amp; vijanden wissen</button>
+            <button type="button" class="ed-btn ed-btn-primary" id="btn-save-level">Level bewaren in overzicht</button>
+            <button type="button" class="ed-btn" id="btn-cancel-edit">Terug naar overzicht</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../../../Data/Emoji-Data/Emoji-Data.js"></script>
+  <script src="../Levels-Data.js"></script>
+  <script src="../Sprites-Data.js"></script>
+  <script src="../Themes-Data.js"></script>
+  <script>
+    const DIFF_META = {
+      easy: { label: 'Makkelijk (4×4)', size: 4, prefix: 'makkelijk' },
+      medium: { label: 'Gemiddeld (6×6)', size: 6, prefix: 'gemiddeld' },
+      hard: { label: 'Moeilijk (6×6)', size: 6, prefix: 'moeilijk' },
+      expert: { label: 'Expert (8×8)', size: 8, prefix: 'expert' }
+    };
+
+    const DIR_DELTAS = {
+      up: { dr: -1, dc: 0, wall: 'T' },
+      right: { dr: 0, dc: 1, wall: 'R' },
+      down: { dr: 1, dc: 0, wall: 'B' },
+      left: { dr: 0, dc: -1, wall: 'L' }
+    };
+
+    const DIR_TO_ANGLE = { up: 0, right: 90, down: 180, left: 270 };
+
+    function resolveStartAngle(startRow, startCol, size, walls, enemies, doors) {
+      for (const dir of ['up', 'right', 'down', 'left']) {
+        const d = DIR_DELTAS[dir];
+        const nr = startRow + d.dr;
+        const nc = startCol + d.dc;
+        if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+        if (walls.has(`${startRow},${startCol}-${d.wall}`)) continue;
+        if (doors.has(`${startRow},${startCol}-${d.wall}`)) continue;
+        if (enemies.has(`${nr},${nc}`)) continue;
+        return DIR_TO_ANGLE[dir];
+      }
+      return 0;
+    }
+
+    const OPP = {
+      T: { dr: -1, dc: 0, side: 'B' },
+      R: { dr: 0, dc: 1, side: 'L' },
+      B: { dr: 1, dc: 0, side: 'T' },
+      L: { dr: 0, dc: -1, side: 'R' }
+    };
+
+    function cloneTileColors(raw) {
+      if (!raw || typeof raw !== 'object') return {};
+      const out = {};
+      Object.keys(raw).forEach((k) => {
+        const v = raw[k];
+        if (typeof v === 'string') out[k] = v;
+        else if (Array.isArray(v)) out[k] = [...v];
+      });
+      return out;
+    }
+
+    // Werk-kopie van alle levels (begint vanuit Levels-Data.js)
+    let levels = (typeof levelBank !== 'undefined' && Array.isArray(levelBank))
+      ? levelBank.map((l) => ({
+          id: l.id,
+          difficulty: l.difficulty,
+          startDir: l.startDir || 'up',
+          animalHue: l.animalHue || 'default',
+          grid: [...l.grid],
+          tiles: Array.isArray(l.tiles) ? [...l.tiles] : null,
+          tileColors: l.tileColors ? cloneTileColors(l.tileColors) : null,
+          walls: [...(l.walls || [])],
+          doors: [...(l.doors || [])]
+        }))
+      : [];
+
+    const EDITOR_ANIMALS = {
+      ladybug: {
+        id: 'ladybug',
+        label: 'Lieveheersbeestje',
+        icon: '🐞',
+        sprite: '../Sprite/lieveheersbeestje.svg',
+        goalIcon: '🌿',
+        goalSprite: '../../../../Data/Emoji-Data/blad.webp',
+        enemyIcon: '🐦',
+        enemySprite: '../../../../Data/Emoji-Data/vogel.webp'
+      },
+      mouse: {
+        id: 'mouse',
+        label: 'Muisje',
+        icon: '🐭',
+        sprite: '../Sprite/muis.svg',
+        goalIcon: '🧀',
+        goalSprite: '../../../../Data/Emoji-Data/kaas.webp',
+        enemyIcon: '🐱',
+        enemySprite: '../../../../Data/Emoji-Data/kat.webp'
+      },
+      rabbit: {
+        id: 'rabbit',
+        label: 'Konijn',
+        icon: '🐰',
+        sprite: '../Sprite/konijn.svg',
+        goalIcon: '🥕',
+        goalSprite: '../../../../Data/Emoji-Data/wortel.webp',
+        enemyIcon: '🦊',
+        enemySprite: '../../../../Data/Emoji-Data/vos.webp'
+      },
+      frog: {
+        id: 'frog',
+        label: 'Kikker',
+        icon: '🐸',
+        sprite: '../Sprite/kikker.svg',
+        goalIcon: '🪷',
+        goalSprite: '../../../../Data/Emoji-Data/lotus.webp',
+        enemyIcon: '🐍',
+        enemySprite: '../../../../Data/Emoji-Data/slang.webp'
+      }
+    };
+
+    let editingIndex = -1;
+    let draft = null;
+    let activeTool = 'tile';
+    let fillBlockMode = true;
+    let activeTileCode = '.';
+    let previewAnimal = 'ladybug';
+    let savedFileHandle = null;
+    const isLocalServer = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+    const overviewView = document.querySelector('#overview-view');
+    const editorView = document.querySelector('#editor-view');
+    const globalStatus = document.querySelector('#global-status');
+    const totalSummary = document.querySelector('#total-summary');
+    const editorBoard = document.querySelector('#editor-board');
+    const editorAnimalRow = document.querySelector('#editor-animal-row');
+    const editorHueRow = document.querySelector('#editor-hue-row');
+    const editorTileRow = document.querySelector('#editor-tile-row');
+    const tileColorTarget = document.querySelector('#tile-color-target');
+    const tileColorBaseInput = document.querySelector('#tile-color-base');
+    const tileColorDarkInput = document.querySelector('#tile-color-dark');
+    const tileColorLightInput = document.querySelector('#tile-color-light');
+    const btnResetTileColor = document.querySelector('#btn-reset-tile-color');
+    const btnSavePreset = document.querySelector('#btn-save-preset');
+    const editorPresetsRow = document.querySelector('#editor-presets-row');
+    const btnBlockToggle = document.querySelector('#btn-block-toggle');
+    const btnFillTiles = document.querySelector('#btn-fill-tiles');
+    const toolEnemyBtn = document.querySelector('#tool-enemy');
+    const toolStartBtn = document.querySelector('#tool-start');
+    const toolGoalBtn = document.querySelector('#tool-goal');
+    const toolTileBtn = document.querySelector('#tool-tile');
+    const levelIdInput = document.querySelector('#level-id-input');
+    const bfsStatus = document.querySelector('#bfs-status');
+    const btnTestLevel = document.querySelector('#btn-test-level');
+    const btnSaveLevel = document.querySelector('#btn-save-level');
+    const btnCancelEdit = document.querySelector('#btn-cancel-edit');
+    const btnClearBoard = document.querySelector('#btn-clear-board');
+    const btnCopyCode = document.querySelector('#btn-copy-code');
+    const btnSaveFile = document.querySelector('#btn-save-file');
+    const toolButtons = [...document.querySelectorAll('[data-tool]')];
+
+    function buildSymmetricWalls(rawWalls, size) {
+      const set = new Set();
+      (rawWalls || []).forEach((w) => {
+        const m = /^(\d+),(\d+)-([TRBL])$/.exec(String(w).trim());
+        if (!m) return;
+        const r = Number(m[1]);
+        const c = Number(m[2]);
+        const s = m[3];
+        if (r < 0 || r >= size || c < 0 || c >= size) return;
+        set.add(`${r},${c}-${s}`);
+        const o = OPP[s];
+        const nr = r + o.dr;
+        const nc = c + o.dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+          set.add(`${nr},${nc}-${o.side}`);
+        }
+      });
+      return set;
+    }
+
+    function normalizeWallsToCanonical(wallsSet, size) {
+      // Bewaar elke binnenmuur precies 1 keer ('R' of 'B') voor een super schone Levels-Data.js
+      const out = [];
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          if (c < size - 1 && wallsSet.has(`${r},${c}-R`)) {
+            out.push(`${r},${c}-R`);
+          }
+          if (r < size - 1 && wallsSet.has(`${r},${c}-B`)) {
+            out.push(`${r},${c}-B`);
+          }
+        }
+      }
+      return out;
+    }
+
+    function isCellFullyBoxed(r, c, size, wallsSet) {
+      const topBlocked = r === 0 || wallsSet.has(`${r},${c}-T`);
+      const rightBlocked = c === size - 1 || wallsSet.has(`${r},${c}-R`);
+      const bottomBlocked = r === size - 1 || wallsSet.has(`${r},${c}-B`);
+      const leftBlocked = c === 0 || wallsSet.has(`${r},${c}-L`);
+      return topBlocked && rightBlocked && bottomBlocked && leftBlocked;
+    }
+
+    const KEY_CHARS = ['K', 'B', 'P', 'T', 'R', 'M'];
+    const KEY_BADGE_COLORS = ['#d97706', '#2563eb', '#6d28d9', '#059669', '#1f2937', '#ff2e97'];
+    let activeKeyColor = 0;
+    const KEY_FILTERS = [
+      '',
+      'hue-rotate(185deg) saturate(1.9) brightness(0.86) contrast(1.12)',
+      'hue-rotate(232deg) saturate(2.4) brightness(0.60) contrast(1.25)',
+      'hue-rotate(82deg) saturate(1.7) brightness(0.82) contrast(1.12)',
+      'grayscale(1) brightness(0.34) contrast(1.35)',
+      'hue-rotate(288deg) saturate(3.2) brightness(1.08) contrast(1.15)'
+    ];
+
+    function getSpriteImgEl(src, sizePct = 52, filter = '') {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      const flt = filter ? `;filter:${filter}` : '';
+      img.style.cssText = `display:block;width:${sizePct}%;height:${sizePct}%;margin:auto;object-fit:contain;pointer-events:none${flt}`;
+      return img;
+    }
+
+    function getSpriteImgMarkup(src, sizePct = 52, filter = '') {
+      return getSpriteImgEl(src, sizePct, filter).outerHTML;
+    }
+
+    function getKeySvgMarkup(colorIdx) {
+      const idx = Math.max(0, Math.min(KEY_CHARS.length - 1, Number(colorIdx) || 0));
+      return getSpriteImgMarkup(getEmojiSrc('sleutel', '../../../../'), 52, KEY_FILTERS[idx]);
+    }
+
+    function getLockSvgMarkup(colorIdx, isOpen = false) {
+      const idx = Math.max(0, Math.min(KEY_CHARS.length - 1, Number(colorIdx) || 0));
+      const key = isOpen ? 'slot-open' : 'slot';
+      return getSpriteImgMarkup(getEmojiSrc(key, '../../../../'), 60, KEY_FILTERS[idx]);
+    }
+
+    function getKeyColorIndex(ch) {
+      return KEY_CHARS.indexOf(ch);
+    }
+
+    function parseDoorToken(token) {
+      const [edge, colorStr] = String(token).split(':');
+      const color = Number.isInteger(Number(colorStr)) && colorStr !== undefined ? Number(colorStr) : 0;
+      return { edge, color: Math.max(0, Math.min(KEY_CHARS.length - 1, color)) };
+    }
+
+    function analyzeLevelBfs(grid, rawWalls, rawDoors = []) {
+      const size = grid.length;
+      const walls = buildSymmetricWalls(rawWalls, size);
+      const doorColors = new Map();
+      const parsedDoorEdges = (rawDoors || []).map((token) => {
+        const { edge, color } = parseDoorToken(token);
+        doorColors.set(edge, color);
+        const [pos, side] = edge.split('-');
+        const [er, ec] = pos.split(',').map(Number);
+        if (side === 'R' && ec + 1 < size) doorColors.set(`${er},${ec + 1}-L`, color);
+        if (side === 'L' && ec - 1 >= 0) doorColors.set(`${er},${ec - 1}-R`, color);
+        if (side === 'B' && er + 1 < size) doorColors.set(`${er + 1},${ec}-T`, color);
+        if (side === 'T' && er - 1 >= 0) doorColors.set(`${er - 1},${ec}-B`, color);
+        return edge;
+      });
+      const doors = buildSymmetricWalls(parsedDoorEdges, size);
+      const enemies = new Set();
+      const keyBitByPos = new Map();
+      const requiredMaskByColor = Array(KEY_CHARS.length).fill(0n);
+      let keyIndex = 0;
+      let start = null;
+      let goal = null;
+
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          const ch = grid[r][c];
+          if (ch === 'S') start = { r, c };
+          if (ch === 'G') goal = { r, c };
+          if (ch === 'E' || ch === '#') enemies.add(`${r},${c}`);
+          const kIdx = getKeyColorIndex(ch);
+          if (kIdx !== -1) {
+            const bit = 1n << BigInt(keyIndex++);
+            keyBitByPos.set(`${r},${c}`, bit);
+            requiredMaskByColor[kIdx] |= bit;
+          }
+        }
+      }
+
+      if (!start || !goal) {
+        return { solvable: false, steps: -1, reason: 'Start (S) of Doel (G) ontbreekt.' };
+      }
+
+      const startMask = keyBitByPos.get(`${start.r},${start.c}`) || 0n;
+      const visited = new Set([`${start.r},${start.c},${startMask}`]);
+      const queue = [{ r: start.r, c: start.c, keyMask: startMask, d: 0 }];
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        if (cur.r === goal.r && cur.c === goal.c) {
+          return { solvable: true, steps: cur.d };
+        }
+
+        for (const dir of ['up', 'right', 'down', 'left']) {
+          const delta = DIR_DELTAS[dir];
+          const nr = cur.r + delta.dr;
+          const nc = cur.c + delta.dc;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+          const edge = `${cur.r},${cur.c}-${delta.wall}`;
+          if (walls.has(edge)) continue;
+          if (doors.has(edge)) {
+            const reqColor = doorColors.get(edge) || 0;
+            const reqMask = requiredMaskByColor[reqColor] || 0n;
+            if (reqMask === 0n || (cur.keyMask & reqMask) !== reqMask) continue;
+          }
+          if (enemies.has(`${nr},${nc}`)) continue;
+          const nextBit = keyBitByPos.get(`${nr},${nc}`) || 0n;
+          const nextMask = cur.keyMask | nextBit;
+          const stateKey = `${nr},${nc},${nextMask}`;
+          if (!visited.has(stateKey)) {
+            visited.add(stateKey);
+            queue.push({ r: nr, c: nc, keyMask: nextMask, d: cur.d + 1 });
+          }
+        }
+      }
+
+      return { solvable: false, steps: -1, reason: 'Het diertje zit vast (of kan niet bij alle sleutels/deuren)!' };
+    }
+
+    function getLevelSignature(difficulty, gridStrings, rawWalls, rawDoors = []) {
+      const size = gridStrings.length;
+      const walls = normalizeWallsToCanonical(buildSymmetricWalls(rawWalls, size), size).sort();
+      const doors = normalizeWallsToCanonical(buildSymmetricWalls(rawDoors, size), size).sort();
+      return `${difficulty}|${gridStrings.join('/')}|W:${walls.join(',')}|D:${doors.join(',')}`;
+    }
+
+    function findDuplicateLevel(difficulty, gridStrings, rawWalls, rawDoors = [], ignoreIndex = -1) {
+      const targetSig = getLevelSignature(difficulty, gridStrings, rawWalls, rawDoors);
+      return levels.find((lvl, idx) => {
+        if (idx === ignoreIndex) return false;
+        return getLevelSignature(lvl.difficulty, lvl.grid, lvl.walls || [], lvl.doors || []) === targetSig;
+      }) || null;
+    }
+
+    function setWall(wallsSet, size, r, c, side, value) {
+      const o = OPP[side];
+      const nr = r + o.dr;
+      const nc = c + o.dc;
+      if (nr < 0 || nr >= size || nc < 0 || nc >= size) return;
+      if (value) {
+        wallsSet.add(`${r},${c}-${side}`);
+        wallsSet.add(`${nr},${nc}-${o.side}`);
+      } else {
+        wallsSet.delete(`${r},${c}-${side}`);
+        wallsSet.delete(`${nr},${nc}-${o.side}`);
+      }
+    }
+
+    function generateLevelsDataJs() {
+      const ordered = [
+        ...levels.filter((l) => l.difficulty === 'easy'),
+        ...levels.filter((l) => l.difficulty === 'medium'),
+        ...levels.filter((l) => l.difficulty === 'hard'),
+        ...levels.filter((l) => l.difficulty === 'expert')
+      ];
+
+      const blocks = ordered.map((lvl) => {
+        const gridLines = lvl.grid.map((row) => `      '${row}'`).join(',\r\n');
+        const wallLines = lvl.walls.map((w) => `      '${w}'`).join(',\r\n');
+        const wallsBlock = lvl.walls.length > 0
+          ? `Object.freeze([\r\n${wallLines}\r\n    ])`
+          : `Object.freeze([])`;
+        const doorList = lvl.doors || [];
+        const doorLines = doorList.map((d) => `      '${d}'`).join(',\r\n');
+        const doorsBlock = doorList.length > 0
+          ? `,\r\n    doors: Object.freeze([\r\n${doorLines}\r\n    ])`
+          : '';
+
+        const hueLine = (lvl.animalHue && lvl.animalHue !== 'default')
+          ? `\r\n    animalHue: '${lvl.animalHue}',`
+          : '';
+        const hasTiles = Array.isArray(lvl.tiles) && lvl.tiles.some((row) => /[^.]/.test(row));
+        const tileLines = hasTiles ? lvl.tiles.map((row) => `      '${row}'`).join(',\r\n') : '';
+        const tilesBlock = hasTiles
+          ? `\r\n    tiles: Object.freeze([\r\n${tileLines}\r\n    ]),`
+          : '';
+        const colorKeys = lvl.tileColors ? Object.keys(lvl.tileColors) : [];
+        const colorLines = colorKeys.map((k) => {
+          const v = lvl.tileColors[k];
+          const valStr = Array.isArray(v)
+            ? `Object.freeze([${v.map((c) => `'${c}'`).join(', ')}])`
+            : `'${v}'`;
+          return `      '${k}': ${valStr}`;
+        }).join(',\r\n');
+        const tileColorsBlock = colorKeys.length > 0
+          ? `\r\n    tileColors: Object.freeze({\r\n${colorLines}\r\n    }),`
+          : '';
+
+        return [
+          `  Object.freeze({`,
+          `    id: '${lvl.id.replace(/'/g, '')}',`,
+          `    difficulty: '${lvl.difficulty}',`,
+          `    startDir: '${lvl.startDir || 'up'}',${hueLine}`,
+          `    grid: Object.freeze([`,
+          gridLines,
+          `    ]),${tilesBlock}${tileColorsBlock}`,
+          `    walls: ${wallsBlock}${doorsBlock}`,
+          `  })`
+        ].join('\r\n');
+      });
+
+      return `const levelBank = Object.freeze([\r\n${blocks.join(',\r\n')}\r\n]);\r\n`;
+    }
+
+    function showStatus(msg, isError = false) {
+      globalStatus.textContent = msg;
+      globalStatus.className = `ed-status ${isError ? 'err' : 'ok'}`;
+    }
+
+    function renderOverview() {
+      const modeText = isLocalServer
+        ? 'Direct opslaan actief (via start-editor.bat)'
+        : 'Geopend als los bestand (start start-editor.bat voor 1-klik direct opslaan)';
+      totalSummary.textContent = `${levels.length} levels in Levels-Data.js • ${modeText}`;
+      btnSaveFile.textContent = isLocalServer ? 'Direct opslaan' : 'Opslaan als Levels-Data.js';
+
+      ['easy', 'medium', 'hard', 'expert'].forEach((diff) => {
+        const container = document.querySelector(`#cards-${diff}`);
+        const countEl = document.querySelector(`#count-${diff}`);
+        container.replaceChildren();
+
+        const matching = levels
+          .map((lvl, idx) => ({ lvl, idx }))
+          .filter((item) => item.lvl.difficulty === diff);
+
+        countEl.textContent = diff === 'easy'
+          ? `${matching.length} ${matching.length === 1 ? 'level' : 'levels'} in bank (eerste 3 vast als intro + 7 via shuffle)`
+          : `${matching.length} ${matching.length === 1 ? 'level' : 'levels'} in bank (10 per ronde via shuffle)`;
+
+        if (matching.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'empty-hint';
+          p.textContent = 'Nog geen levels voor dit niveau.';
+          container.append(p);
+          return;
+        }
+
+        matching.forEach(({ lvl, idx }, posInDiff) => {
+          const size = lvl.grid.length;
+          const walls = buildSymmetricWalls(lvl.walls, size);
+          const doors = buildSymmetricWalls(lvl.doors || [], size);
+          const enemies = new Set();
+          let sRow = size - 1;
+          let sCol = 0;
+          for (let r = 0; r < size; r += 1) {
+            for (let c = 0; c < size; c += 1) {
+              if (lvl.grid[r][c] === 'S') { sRow = r; sCol = c; }
+              if (lvl.grid[r][c] === 'E') enemies.add(`${r},${c}`);
+            }
+          }
+          const startAngle = resolveStartAngle(sRow, sCol, size, walls, enemies, doors);
+          const bfs = analyzeLevelBfs(lvl.grid, lvl.walls, lvl.doors || []);
+
+          const card = document.createElement('article');
+          card.className = 'level-card';
+
+          const title = document.createElement('h3');
+          title.className = 'level-card-title';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = lvl.id;
+          title.append(nameSpan);
+          if (diff === 'easy' && posInDiff < 3) {
+            const badge = document.createElement('span');
+            badge.style.fontSize = '0.75rem';
+            badge.style.padding = '2px 7px';
+            badge.style.borderRadius = '999px';
+            badge.style.background = 'var(--accent)';
+            badge.style.color = 'var(--deep-blue)';
+            badge.textContent = `Intro ${posInDiff + 1}`;
+            title.append(badge);
+          }
+          card.append(title);
+
+          const mini = document.createElement('div');
+          mini.className = 'mini-board';
+          mini.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+          mini.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+          const miniDoorColors = new Map();
+          const parsedMiniDoors = (lvl.doors || []).map((token) => {
+            const { edge, color } = parseDoorToken(token);
+            miniDoorColors.set(edge, color);
+            const [pos, side] = edge.split('-');
+            const [er, ec] = pos.split(',').map(Number);
+            if (side === 'R' && ec + 1 < size) miniDoorColors.set(`${er},${ec + 1}-L`, color);
+            if (side === 'L' && ec - 1 >= 0) miniDoorColors.set(`${er},${ec - 1}-R`, color);
+            if (side === 'B' && er + 1 < size) miniDoorColors.set(`${er + 1},${ec}-T`, color);
+            if (side === 'T' && er - 1 >= 0) miniDoorColors.set(`${er - 1},${ec}-B`, color);
+            return edge;
+          });
+          const miniDoors = buildSymmetricWalls(parsedMiniDoors, size);
+
+          const filledSet = new Set();
+          for (let r = 0; r < size; r += 1) {
+            for (let c = 0; c < size; c += 1) {
+              if (lvl.grid[r][c] === '#') {
+                filledSet.add(`${r},${c}`);
+              }
+            }
+          }
+
+          for (let r = 0; r < size; r += 1) {
+            for (let c = 0; c < size; c += 1) {
+              const ch = lvl.grid[r][c];
+              const cell = document.createElement('div');
+              cell.className = 'mini-cell';
+              const curFilled = filledSet.has(`${r},${c}`);
+
+              if (!curFilled) {
+                if (walls.has(`${r},${c}-T`) && !filledSet.has(`${r - 1},${c}`)) cell.classList.add('wall-top');
+                if (walls.has(`${r},${c}-R`) && !filledSet.has(`${r},${c + 1}`)) cell.classList.add('wall-right');
+                if (walls.has(`${r},${c}-B`) && !filledSet.has(`${r + 1},${c}`)) cell.classList.add('wall-bottom');
+                if (walls.has(`${r},${c}-L`) && !filledSet.has(`${r},${c - 1}`)) cell.classList.add('wall-left');
+              }
+
+              if (miniDoors.has(`${r},${c}-T`)) {
+                cell.classList.add('door-top');
+                cell.style.setProperty('--door-color-top', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-T`) || 0]);
+              }
+              if (miniDoors.has(`${r},${c}-R`)) {
+                cell.classList.add('door-right');
+                cell.style.setProperty('--door-color-right', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-R`) || 0]);
+              }
+              if (miniDoors.has(`${r},${c}-B`)) {
+                cell.classList.add('door-bottom');
+                cell.style.setProperty('--door-color-bottom', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-B`) || 0]);
+              }
+              if (miniDoors.has(`${r},${c}-L`)) {
+                cell.classList.add('door-left');
+                cell.style.setProperty('--door-color-left', KEY_BADGE_COLORS[miniDoorColors.get(`${r},${c}-L`) || 0]);
+              }
+
+              const animalMeta = EDITOR_ANIMALS[previewAnimal] || EDITOR_ANIMALS.ladybug;
+              if (ch === 'S') {
+                cell.classList.add('cell-start');
+                const img = document.createElement('img');
+                img.src = getEditorAnimalSrc(previewAnimal, lvl.animalHue);
+                img.alt = 'Start';
+                img.style.transform = `rotate(${startAngle}deg)`;
+                cell.append(img);
+              } else if (ch === 'G') {
+                cell.classList.add('cell-goal');
+                cell.innerHTML = getSpriteImgMarkup(animalMeta.goalSprite, 60);
+              } else if (ch === 'E') {
+                cell.classList.add('cell-enemy');
+                cell.innerHTML = getSpriteImgMarkup(animalMeta.enemySprite, 62);
+              } else if (ch === 'C') {
+                cell.innerHTML = getSpriteImgMarkup('../../../../Data/Emoji-Data/muntje.webp', 54);
+              } else if (getKeyColorIndex(ch) !== -1) {
+                cell.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
+              } else if (ch === '#') {
+                cell.classList.add('cell-filled');
+              }
+
+              if (c < size - 1 && miniDoors.has(`${r},${c}-R`)) {
+                const dColor = miniDoorColors.get(`${r},${c}-R`) || 0;
+                const lock = document.createElement('span');
+                lock.className = 'mini-door-lock mini-door-lock-right';
+                lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+                lock.innerHTML = getLockSvgMarkup(dColor, false);
+                cell.append(lock);
+              }
+
+              if (r < size - 1 && miniDoors.has(`${r},${c}-B`)) {
+                const dColor = miniDoorColors.get(`${r},${c}-B`) || 0;
+                const lock = document.createElement('span');
+                lock.className = 'mini-door-lock mini-door-lock-bottom';
+                lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+                lock.innerHTML = getLockSvgMarkup(dColor, false);
+                cell.append(lock);
+              }
+
+              const miniTileCode = Array.isArray(lvl.tiles) && lvl.tiles[r] ? lvl.tiles[r][c] : '.';
+              applyEditorCellTile(cell, miniTileCode, cell.classList.contains('cell-filled'), r, c, lvl.tileColors || null);
+
+              mini.append(cell);
+            }
+          }
+          card.append(mini);
+
+          const meta = document.createElement('div');
+          meta.className = `level-meta ${bfs.solvable ? 'ok' : 'err'}`;
+          meta.textContent = bfs.solvable
+            ? `✅ Haalbaar (${bfs.steps} stappen)`
+            : '❌ Niet haalbaar';
+          card.append(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'level-card-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'ed-btn ed-btn-primary';
+          editBtn.textContent = 'Bewerken';
+          editBtn.addEventListener('click', () => openEditor(idx));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ed-btn ed-btn-danger';
+          delBtn.textContent = '✕';
+          delBtn.setAttribute('aria-label', `Verwijder ${lvl.id}`);
+          delBtn.addEventListener('click', async () => {
+            levels.splice(idx, 1);
+            renderOverview();
+            if (isLocalServer) {
+              const ok = await saveToLocalServer();
+              if (ok) {
+                showStatus(`Level '${lvl.id}' verwijderd en direct opgeslagen in Levels-Data.js!`);
+                return;
+              }
+            }
+            showStatus(`Level '${lvl.id}' verwijderd. Klik op opslaan om Levels-Data.js bij te werken.`);
+          });
+
+          actions.append(editBtn, delBtn);
+          card.append(actions);
+          container.append(card);
+        });
+      });
+    }
+
+    function openEditor(index, newDiff = null) {
+      editingIndex = index;
+      if (index >= 0) {
+        const src = levels[index];
+        const size = src.grid.length;
+        const doorColors = new Map();
+        const parsedDoorEdges = (src.doors || []).map((token) => {
+          const { edge, color } = parseDoorToken(token);
+          if (color > 0) doorColors.set(edge, color);
+          return edge;
+        });
+        draft = {
+          id: src.id,
+          difficulty: src.difficulty,
+          startDir: src.startDir || 'up',
+          animalHue: src.animalHue || 'default',
+          size,
+          grid: src.grid.map((row) => row.split('')),
+          tiles: normalizeTilesGrid(src.tiles, size),
+          tileColors: cloneTileColors(src.tileColors),
+          walls: buildSymmetricWalls(src.walls, size),
+          doors: buildSymmetricWalls(parsedDoorEdges, size),
+          doorColors
+        };
+      } else {
+        const meta = DIFF_META[newDiff];
+        const size = meta.size;
+        const existingCount = levels.filter((l) => l.difficulty === newDiff).length;
+        const grid = Array.from({ length: size }, () => Array(size).fill('.'));
+        grid[size - 1][0] = 'S';
+        grid[0][size - 1] = 'G';
+        draft = {
+          id: `${meta.prefix}-${existingCount + 1}`,
+          difficulty: newDiff,
+          startDir: 'up',
+          animalHue: 'default',
+          size,
+          grid,
+          tiles: normalizeTilesGrid(null, size),
+          tileColors: {},
+          walls: new Set(),
+          doors: new Set(),
+          doorColors: new Map()
+        };
+      }
+
+      levelIdInput.value = draft.id;
+      overviewView.hidden = true;
+      editorView.hidden = false;
+      globalStatus.textContent = '';
+      renderEditorBoard();
+    }
+
+    function getPresentKeyColors() {
+      const found = new Set();
+      for (const row of draft.grid) {
+        for (const ch of row) {
+          const idx = getKeyColorIndex(ch);
+          if (idx !== -1) found.add(idx);
+        }
+      }
+      if (found.size === 0) return [0];
+      return [...found].sort((a, b) => a - b);
+    }
+
+    function exportDraftDoors() {
+      return normalizeWallsToCanonical(draft.doors, draft.size).map((edge) => {
+        const color = draft.doorColors.get(edge) || 0;
+        return color > 0 ? `${edge}:${color}` : edge;
+      });
+    }
+
+    function toggleDraftDoor(r, c, side) {
+      const edge = `${r},${c}-${side}`;
+      setWall(draft.walls, draft.size, r, c, side, false);
+      const hasDoor = draft.doors.has(edge);
+      const curColor = draft.doorColors.get(edge) || 0;
+      if (hasDoor && curColor === activeKeyColor) {
+        setWall(draft.doors, draft.size, r, c, side, false);
+        draft.doorColors.delete(edge);
+      } else {
+        setWall(draft.doors, draft.size, r, c, side, true);
+        if (activeKeyColor > 0) draft.doorColors.set(edge, activeKeyColor);
+        else draft.doorColors.delete(edge);
+      }
+    }
+
+    function normalizeTilesGrid(rawTiles, size) {
+      if (Array.isArray(rawTiles) && rawTiles.length === size) {
+        return rawTiles.map((row) => String(row).padEnd(size, '.').slice(0, size).split(''));
+      }
+      return Array.from({ length: size }, () => Array(size).fill('.'));
+    }
+
+    function exportDraftTiles(tilesGrid) {
+      if (!Array.isArray(tilesGrid)) return null;
+      const rows = tilesGrid.map((row) => row.join(''));
+      return rows.some((row) => /[^.]/.test(row)) ? rows : null;
+    }
+
+    function applyEditorCellTile(cell, tileCode, isFilled, row = 0, col = 0, tileColors = null) {
+      if (!tileCode || tileCode === '.' || typeof getThemeAssetSrc !== 'function') return;
+      const wallCol = typeof getThemeWallColor === 'function'
+        ? getThemeWallColor(tileCode, tileColors, isFilled, row, col)
+        : (typeof getThemeByCode === 'function' ? getThemeByCode(tileCode)?.wallColor : null);
+      if (wallCol) {
+        cell.style.setProperty('--wall-color', wallCol);
+      }
+      if (cell.classList.contains('cell-goal') && typeof getGoalHaloRgb === 'function') {
+        cell.style.setProperty('--goal-halo-rgb', getGoalHaloRgb(tileCode, tileColors, row, col));
+      }
+      if (cell.classList.contains('cell-enemy') && typeof getEnemyHaloRgb === 'function') {
+        cell.style.setProperty('--enemy-halo-rgb', getEnemyHaloRgb(tileCode, tileColors, row, col));
+      }
+      const src = getThemeAssetSrc(tileCode, isFilled ? 'block' : 'tile', '../Themes/', row, col, tileColors);
+      if (!src) return;
+      cell.classList.add('has-tile-bg');
+      cell.style.backgroundImage = `url("${src}")`;
+    }
+
+    const PRESETS_STORAGE_KEY = 'vakkenspel_tile_presets_v1';
+    let savedPresets = [];
+    const brushColorsByKey = {};
+
+    function getBrushKey(code = activeTileCode, isBlock = fillBlockMode) {
+      if (!code || code === '.') return null;
+      return isBlock ? `${code}:block` : code;
+    }
+
+    function getActiveBrushColors() {
+      const key = getBrushKey();
+      return key && Array.isArray(brushColorsByKey[key]) ? brushColorsByKey[key] : null;
+    }
+
+    function getCurrentTilePalette() {
+      const activeBrush = getActiveBrushColors();
+      if (activeBrush && activeBrush.length === 3) {
+        return [...activeBrush];
+      }
+      const theme = typeof getThemeByCode === 'function' ? getThemeByCode(activeTileCode) : null;
+      if (theme) {
+        const def = (fillBlockMode && theme.defaultBlockColors) ? theme.defaultBlockColors : theme.defaultColors;
+        if (Array.isArray(def) && def.length === 3) return [...def];
+      }
+      return ['#CFD9E3', '#98A8BA', '#ECEFF4'];
+    }
+
+    function syncTileColorPickers() {
+      if (!tileColorBaseInput || !tileColorDarkInput || !tileColorLightInput) return;
+      const theme = typeof getThemeByCode === 'function' ? getThemeByCode(activeTileCode) : null;
+      const isDefault = !activeTileCode || activeTileCode === '.';
+      const palette = getCurrentTilePalette();
+      tileColorBaseInput.value = palette[0];
+      tileColorDarkInput.value = palette[1];
+      tileColorLightInput.value = palette[2];
+      tileColorBaseInput.disabled = isDefault;
+      tileColorDarkInput.disabled = isDefault;
+      tileColorLightInput.disabled = isDefault;
+      if (btnResetTileColor) btnResetTileColor.disabled = isDefault || !getActiveBrushColors();
+      if (btnSavePreset) btnSavePreset.disabled = isDefault;
+      if (tileColorTarget) {
+        const modeWord = fillBlockMode ? 'blok' : 'vloer';
+        tileColorTarget.textContent = isDefault
+          ? 'Penseel: kies een tegel'
+          : `Penseel: ${theme ? theme.label : activeTileCode} (${modeWord})`;
+      }
+    }
+
+    function setActiveTileCustomColors(colors) {
+      const key = getBrushKey();
+      if (!key) return;
+      brushColorsByKey[key] = [...colors];
+      activeTool = 'tile';
+      toolButtons.forEach((b) => b.classList.toggle('active', b === toolTileBtn));
+      renderEditorTileOptions();
+    }
+
+    async function savePresetsToDisk() {
+      try {
+        localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(savedPresets));
+      } catch (err) {
+        // Negeer opslagfouten
+      }
+      if (!isLocalServer) return;
+      try {
+        await fetch('/api/save-presets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
+          body: JSON.stringify(savedPresets)
+        });
+      } catch (err) {
+        // Negeer netwerkfouten
+      }
+    }
+
+    function renderPresets() {
+      if (!editorPresetsRow) return;
+      editorPresetsRow.replaceChildren();
+      savedPresets.forEach((preset, idx) => {
+        if (!preset || !Array.isArray(preset.colors) || preset.colors.length < 3) return;
+        const pill = document.createElement('div');
+        pill.className = 'tile-preset-pill';
+        pill.title = `Pas "${preset.name}" toe op geselecteerde tegel`;
+
+        const swatches = document.createElement('span');
+        swatches.className = 'tile-preset-swatches';
+        preset.colors.slice(0, 3).forEach((hex) => {
+          const dot = document.createElement('span');
+          dot.style.background = hex;
+          swatches.append(dot);
+        });
+
+        const label = document.createElement('span');
+        label.textContent = preset.name || `Preset ${idx + 1}`;
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'tile-preset-del';
+        del.textContent = '✕';
+        del.setAttribute('aria-label', `Verwijder preset ${preset.name || idx + 1}`);
+        del.addEventListener('click', (event) => {
+          event.stopPropagation();
+          savedPresets.splice(idx, 1);
+          renderPresets();
+          savePresetsToDisk();
+        });
+
+        pill.append(swatches, label, del);
+        pill.addEventListener('click', () => {
+          if (!activeTileCode || activeTileCode === '.') {
+            showStatus('Kies eerst een tegel of blok om deze preset op toe te passen.', true);
+            return;
+          }
+          setActiveTileCustomColors(preset.colors.slice(0, 3));
+        });
+        editorPresetsRow.append(pill);
+      });
+    }
+
+    async function loadPresets() {
+      if (isLocalServer) {
+        try {
+          const res = await fetch('/api/presets');
+          if (res.ok) {
+            const parsed = await res.json();
+            if (Array.isArray(parsed)) {
+              savedPresets = parsed;
+              renderPresets();
+              return;
+            }
+          }
+        } catch (err) {
+          // Val terug op localStorage
+        }
+      }
+      try {
+        const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) savedPresets = parsed;
+        }
+      } catch (err) {
+        savedPresets = [];
+      }
+      renderPresets();
+    }
+
+    function updateBlockToggleUI() {
+      if (btnBlockToggle) {
+        btnBlockToggle.classList.toggle('active', fillBlockMode);
+        btnBlockToggle.setAttribute('aria-pressed', String(fillBlockMode));
+        btnBlockToggle.textContent = fillBlockMode ? '⬛ Blok vullen: AAN' : '⬜ Blok vullen: UIT';
+      }
+      if (btnFillTiles) {
+        btnFillTiles.textContent = fillBlockMode
+          ? 'Alle gevulde blokken omkleuren'
+          : 'Alle open vakjes vullen met deze vloer';
+      }
+    }
+
+    function renderEditorTileOptions() {
+      if (!editorTileRow || typeof THEME_BANK === 'undefined') return;
+      updateBlockToggleUI();
+      const assetKind = fillBlockMode ? 'block' : 'tile';
+      const visibleThemes = THEME_BANK.filter((theme) => (fillBlockMode ? !theme.tileOnly : !theme.blockOnly));
+      if (!visibleThemes.some((theme) => theme.code === activeTileCode)) {
+        const curTheme = getThemeByCode(activeTileCode);
+        const fallbackTheme = visibleThemes.find((theme) => theme.folder === curTheme.folder) || visibleThemes[0];
+        activeTileCode = fallbackTheme ? fallbackTheme.code : '.';
+      }
+      editorTileRow.replaceChildren();
+      visibleThemes.forEach((theme) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `theme-tile-btn${activeTileCode === theme.code ? ' active' : ''}`;
+        const defaultSwatch = theme.code === '.' && fillBlockMode ? '#164354' : theme.swatch;
+        btn.style.setProperty('--tile-swatch', defaultSwatch);
+        const themeBrushKey = getBrushKey(theme.code, fillBlockMode);
+        const brushPreviewMap = (themeBrushKey && brushColorsByKey[themeBrushKey])
+          ? { [themeBrushKey]: brushColorsByKey[themeBrushKey] }
+          : null;
+        const tileSrc = getThemeAssetSrc(theme.code, assetKind, '../Themes/', null, null, brushPreviewMap);
+        if (tileSrc) {
+          btn.style.backgroundImage = `url("${tileSrc}")`;
+        }
+        btn.title = fillBlockMode ? `${theme.label} (muur/blok)` : `${theme.label} (vloer)`;
+        btn.setAttribute('aria-label', btn.title);
+        btn.setAttribute('aria-pressed', String(activeTileCode === theme.code));
+        btn.addEventListener('click', () => {
+          activeTileCode = theme.code;
+          activeTool = 'tile';
+          toolButtons.forEach((b) => b.classList.toggle('active', b === toolTileBtn));
+          renderEditorTileOptions();
+        });
+        editorTileRow.append(btn);
+      });
+      syncTileColorPickers();
+    }
+
+    function getEditorAnimalSrc(animalId = 'ladybug', hueId = 'default') {
+      const meta = EDITOR_ANIMALS[animalId] || EDITOR_ANIMALS.ladybug;
+      if (!hueId || hueId === 'default' || typeof getAnimalSpriteSrc !== 'function') {
+        return meta.sprite;
+      }
+      return getAnimalSpriteSrc(meta.id, hueId);
+    }
+
+    function renderEditorAnimalOptions() {
+      if (!editorAnimalRow || !draft) return;
+      const hue = draft.animalHue || 'default';
+      editorAnimalRow.replaceChildren();
+      Object.values(EDITOR_ANIMALS).forEach((animal) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `preview-animal-btn${previewAnimal === animal.id ? ' active' : ''}`;
+        btn.title = animal.label;
+        btn.setAttribute('aria-label', `Preview ${animal.label}`);
+        btn.setAttribute('aria-pressed', String(previewAnimal === animal.id));
+        const img = document.createElement('img');
+        img.src = getEditorAnimalSrc(animal.id, hue);
+        img.alt = animal.label;
+        btn.append(img);
+        btn.addEventListener('click', () => {
+          previewAnimal = animal.id;
+          renderEditorBoard();
+          renderOverview();
+        });
+        editorAnimalRow.append(btn);
+      });
+    }
+
+    function renderEditorHueOptions() {
+      if (!editorHueRow || typeof SPRITE_HUE_PRESETS === 'undefined' || !draft) return;
+      const activeHue = draft.animalHue || 'default';
+      const animalEntry = typeof ANIMAL_SPRITES !== 'undefined' ? ANIMAL_SPRITES[previewAnimal] : null;
+      const defaultColor = animalEntry?.tokens?.primary?.[0] || '#D94B4B';
+      editorHueRow.replaceChildren();
+      SPRITE_HUE_PRESETS.forEach((preset) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = `key-color-dot${activeHue === preset.id ? ' active' : ''}`;
+        dot.style.setProperty('--dot-color', preset.id === 'default' ? defaultColor : preset.swatch);
+        dot.title = preset.label;
+        dot.setAttribute('aria-label', preset.label);
+        dot.setAttribute('aria-pressed', String(activeHue === preset.id));
+        dot.addEventListener('click', () => {
+          draft.animalHue = preset.id;
+          renderEditorBoard();
+        });
+        editorHueRow.append(dot);
+      });
+    }
+
+    function renderEditorBoard() {
+      const size = draft.size;
+      const animalMeta = EDITOR_ANIMALS[previewAnimal] || EDITOR_ANIMALS.ladybug;
+      if (toolEnemyBtn) toolEnemyBtn.textContent = `${animalMeta.enemyIcon} Vijand (E)`;
+      if (toolStartBtn) toolStartBtn.textContent = `${animalMeta.icon} Start (S)`;
+      if (toolGoalBtn) toolGoalBtn.textContent = `${animalMeta.goalIcon} Doel (G)`;
+      renderEditorAnimalOptions();
+      renderEditorHueOptions();
+      renderEditorTileOptions();
+      editorBoard.replaceChildren();
+      editorBoard.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      editorBoard.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+      const filledSet = new Set();
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          if (draft.grid[r][c] === '#') {
+            filledSet.add(`${r},${c}`);
+          }
+        }
+      }
+
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          const ch = draft.grid[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'ed-cell';
+          const curFilled = filledSet.has(`${r},${c}`);
+
+          if (!curFilled) {
+            if (draft.walls.has(`${r},${c}-T`) && !filledSet.has(`${r - 1},${c}`)) cell.classList.add('wall-top');
+            if (draft.walls.has(`${r},${c}-R`) && !filledSet.has(`${r},${c + 1}`)) cell.classList.add('wall-right');
+            if (draft.walls.has(`${r},${c}-B`) && !filledSet.has(`${r + 1},${c}`)) cell.classList.add('wall-bottom');
+            if (draft.walls.has(`${r},${c}-L`) && !filledSet.has(`${r},${c - 1}`)) cell.classList.add('wall-left');
+          }
+
+          if (draft.doors.has(`${r},${c}-T`)) {
+            cell.classList.add('door-top');
+            const dc = draft.doorColors.get(`${r - 1},${c}-B`) || 0;
+            cell.style.setProperty('--door-color-top', KEY_BADGE_COLORS[dc]);
+          }
+          if (draft.doors.has(`${r},${c}-R`)) {
+            cell.classList.add('door-right');
+            const dc = draft.doorColors.get(`${r},${c}-R`) || 0;
+            cell.style.setProperty('--door-color-right', KEY_BADGE_COLORS[dc]);
+          }
+          if (draft.doors.has(`${r},${c}-B`)) {
+            cell.classList.add('door-bottom');
+            const dc = draft.doorColors.get(`${r},${c}-B`) || 0;
+            cell.style.setProperty('--door-color-bottom', KEY_BADGE_COLORS[dc]);
+          }
+          if (draft.doors.has(`${r},${c}-L`)) {
+            cell.classList.add('door-left');
+            const dc = draft.doorColors.get(`${r},${c - 1}-R`) || 0;
+            cell.style.setProperty('--door-color-left', KEY_BADGE_COLORS[dc]);
+          }
+
+          if (c < size - 1 && draft.doors.has(`${r},${c}-R`)) {
+            const lock = document.createElement('span');
+            lock.className = 'ed-door-lock ed-door-lock-right';
+            const dColor = draft.doorColors?.get(`${r},${c}-R`) || 0;
+            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+            lock.innerHTML = getLockSvgMarkup(dColor, false);
+            cell.append(lock);
+          }
+
+          if (r < size - 1 && draft.doors.has(`${r},${c}-B`)) {
+            const lock = document.createElement('span');
+            lock.className = 'ed-door-lock ed-door-lock-bottom';
+            const dColor = draft.doorColors?.get(`${r},${c}-B`) || 0;
+            lock.style.borderColor = KEY_BADGE_COLORS[dColor];
+            lock.innerHTML = getLockSvgMarkup(dColor, false);
+            cell.append(lock);
+          }
+
+          const content = document.createElement('div');
+          content.className = 'ed-cell-content';
+
+          if (ch === 'S') {
+            cell.classList.add('cell-start');
+            const img = document.createElement('img');
+            img.src = getEditorAnimalSrc(previewAnimal, draft.animalHue);
+            img.alt = 'Start';
+            content.append(img);
+          } else if (ch === 'G') {
+            cell.classList.add('cell-goal');
+            content.innerHTML = getSpriteImgMarkup(animalMeta.goalSprite, 52);
+          } else if (ch === 'E') {
+            cell.classList.add('cell-enemy');
+            content.innerHTML = getSpriteImgMarkup(animalMeta.enemySprite, 54);
+          } else if (ch === 'C') {
+            content.innerHTML = getSpriteImgMarkup('../../../../Data/Emoji-Data/muntje.webp', 48);
+          } else if (getKeyColorIndex(ch) !== -1) {
+            const kIdx = getKeyColorIndex(ch);
+            content.innerHTML = getKeySvgMarkup(kIdx);
+          } else if (ch === '#') {
+            cell.classList.add('cell-filled');
+          }
+
+          cell.append(content);
+          const cellTileCode = draft.tiles && draft.tiles[r] ? draft.tiles[r][c] : '.';
+          applyEditorCellTile(cell, cellTileCode, cell.classList.contains('cell-filled'), r, c, draft.tileColors || null);
+          cell.addEventListener('click', () => handleCellClick(r, c));
+
+          // Klikbare rechter- en onderrand alleen TUSSEN twee open vakjes (geen spookmuren tegen '#'-blokken)
+          if (c < size - 1 && !curFilled && !filledSet.has(`${r},${c + 1}`)) {
+            const rightEdge = document.createElement('button');
+            rightEdge.type = 'button';
+            rightEdge.className = 'edge-hit edge-hit-right';
+            rightEdge.setAttribute('aria-label', `Rand rechts van vakje ${r + 1},${c + 1}`);
+            rightEdge.addEventListener('click', (event) => {
+              event.stopPropagation();
+              if (activeTool === 'door') {
+                toggleDraftDoor(r, c, 'R');
+              } else {
+                const hasWall = draft.walls.has(`${r},${c}-R`);
+                setWall(draft.doors, size, r, c, 'R', false);
+                draft.doorColors.delete(`${r},${c}-R`);
+                setWall(draft.walls, size, r, c, 'R', !hasWall);
+              }
+              renderEditorBoard();
+            });
+            cell.append(rightEdge);
+          }
+
+          if (r < size - 1 && !curFilled && !filledSet.has(`${r + 1},${c}`)) {
+            const bottomEdge = document.createElement('button');
+            bottomEdge.type = 'button';
+            bottomEdge.className = 'edge-hit edge-hit-bottom';
+            bottomEdge.setAttribute('aria-label', `Rand onder vakje ${r + 1},${c + 1}`);
+            bottomEdge.addEventListener('click', (event) => {
+              event.stopPropagation();
+              if (activeTool === 'door') {
+                toggleDraftDoor(r, c, 'B');
+              } else {
+                const hasWall = draft.walls.has(`${r},${c}-B`);
+                setWall(draft.doors, size, r, c, 'B', false);
+                draft.doorColors.delete(`${r},${c}-B`);
+                setWall(draft.walls, size, r, c, 'B', !hasWall);
+              }
+              renderEditorBoard();
+            });
+            cell.append(bottomEdge);
+          }
+
+          editorBoard.append(cell);
+        }
+      }
+
+      const gridStrings = draft.grid.map((row) => row.join(''));
+      const canonicalWalls = normalizeWallsToCanonical(draft.walls, size);
+      const canonicalDoors = exportDraftDoors();
+      const bfs = analyzeLevelBfs(gridStrings, canonicalWalls, canonicalDoors);
+      const duplicate = findDuplicateLevel(draft.difficulty, gridStrings, canonicalWalls, canonicalDoors, editingIndex);
+
+      if (!bfs.solvable) {
+        bfsStatus.className = 'bfs-box err';
+        bfsStatus.textContent = `❌ ${bfs.reason}`;
+        btnSaveLevel.disabled = true;
+        btnTestLevel.disabled = true;
+      } else if (duplicate) {
+        bfsStatus.className = 'bfs-box err';
+        bfsStatus.textContent = `⚠️ Identiek aan '${duplicate.id}'! Maak een kleine aanpassing.`;
+        btnSaveLevel.disabled = true;
+        btnTestLevel.disabled = false;
+      } else {
+        bfsStatus.className = 'bfs-box ok';
+        bfsStatus.textContent = `✅ Haalbaar! Kortste route: ${bfs.steps} stappen`;
+        btnSaveLevel.disabled = false;
+        btnTestLevel.disabled = false;
+      }
+    }
+
+    function clearCellWallsPreservingBoxed(walls, size, r, c, grid = null) {
+      const neighbors = [
+        ['T', -1, 0],
+        ['R', 0, 1],
+        ['B', 1, 0],
+        ['L', 0, -1]
+      ];
+      const keep = new Set();
+      neighbors.forEach(([side, dr, dc]) => {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < size && nc >= 0 && nc < size && isCellFullyBoxed(nr, nc, size, walls)) {
+          keep.add(side);
+        }
+      });
+      ['T', 'R', 'B', 'L'].forEach((s) => {
+        if (!keep.has(s)) setWall(walls, size, r, c, s, false);
+      });
+      // Als dit vakje nog steeds volledig ingesloten is (omringd door buurblokken/bordrand),
+      // zet dan ingesloten buurvakjes eerst om naar '#' zodat dit vakje veilig geopend kan worden.
+      if (grid && isCellFullyBoxed(r, c, size, walls)) {
+        neighbors.forEach(([, dr, dc]) => {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (
+            nr >= 0 && nr < size && nc >= 0 && nc < size &&
+            !'SGEKCBPTRM#'.includes(grid[nr][nc]) &&
+            isCellFullyBoxed(nr, nc, size, walls)
+          ) {
+            grid[nr][nc] = '#';
+          }
+        });
+        ['T', 'R', 'B', 'L'].forEach((s) => {
+          setWall(walls, size, r, c, s, false);
+        });
+      }
+    }
+
+    function handleCellClick(r, c) {
+      const size = draft.size;
+      const cur = draft.grid[r][c];
+
+      if (activeTool === 'start') {
+        if (cur === 'G') return;
+        for (let rr = 0; rr < size; rr += 1) {
+          for (let cc = 0; cc < size; cc += 1) {
+            if (draft.grid[rr][cc] === 'S') draft.grid[rr][cc] = '.';
+          }
+        }
+        draft.grid[r][c] = 'S';
+      } else if (activeTool === 'goal') {
+        if (cur === 'S') return;
+        for (let rr = 0; rr < size; rr += 1) {
+          for (let cc = 0; cc < size; cc += 1) {
+            if (draft.grid[rr][cc] === 'G') draft.grid[rr][cc] = '.';
+          }
+        }
+        draft.grid[r][c] = 'G';
+      } else if (activeTool === 'enemy') {
+        if (cur === 'S' || cur === 'G') return;
+        draft.grid[r][c] = cur === 'E' ? '.' : 'E';
+      } else if (activeTool === 'coin') {
+        if (cur === 'S' || cur === 'G') return;
+        draft.grid[r][c] = cur === 'C' ? '.' : 'C';
+      } else if (activeTool === 'key') {
+        if (cur === 'S' || cur === 'G') return;
+        const targetChar = KEY_CHARS[activeKeyColor] || 'K';
+        draft.grid[r][c] = cur === targetChar ? '.' : targetChar;
+      } else if (activeTool === 'tile') {
+        if (!draft.tiles) draft.tiles = normalizeTilesGrid(null, size);
+        if (!draft.tileColors) draft.tileColors = {};
+        const posKey = `${r},${c}`;
+        const activeBrush = getActiveBrushColors();
+        const existingColor = draft.tileColors[posKey] || null;
+        const sameColor = JSON.stringify(existingColor) === JSON.stringify(activeBrush);
+        if (fillBlockMode) {
+          if (cur === 'S' || cur === 'G') return;
+          if (cur === '#' && draft.tiles[r][c] === activeTileCode && sameColor) {
+            draft.grid[r][c] = '.';
+            draft.tiles[r][c] = '.';
+            delete draft.tileColors[posKey];
+          } else {
+            draft.grid[r][c] = '#';
+            draft.tiles[r][c] = activeTileCode;
+            if (activeBrush && activeTileCode !== '.') {
+              draft.tileColors[posKey] = [...activeBrush];
+            } else {
+              delete draft.tileColors[posKey];
+            }
+            ['T', 'R', 'B', 'L'].forEach((s) => {
+              setWall(draft.walls, size, r, c, s, false);
+              setWall(draft.doors, size, r, c, s, false);
+            });
+            draft.doorColors.delete(`${r},${c}-R`);
+            draft.doorColors.delete(`${r},${c}-B`);
+            draft.doorColors.delete(`${r - 1},${c}-B`);
+            draft.doorColors.delete(`${r},${c - 1}-R`);
+          }
+        } else {
+          draft.tiles[r][c] = activeTileCode;
+          if (activeBrush && activeTileCode !== '.') {
+            draft.tileColors[posKey] = [...activeBrush];
+          } else {
+            delete draft.tileColors[posKey];
+          }
+        }
+      } else if (activeTool === 'erase') {
+        if (cur === 'E' || cur === 'C' || cur === '#' || getKeyColorIndex(cur) !== -1) draft.grid[r][c] = '.';
+        if (draft.tiles && draft.tiles[r]) draft.tiles[r][c] = '.';
+        if (draft.tileColors) delete draft.tileColors[`${r},${c}`];
+        ['T', 'R', 'B', 'L'].forEach((s) => {
+          setWall(draft.walls, size, r, c, s, false);
+          setWall(draft.doors, size, r, c, s, false);
+        });
+        draft.doorColors.delete(`${r},${c}-R`);
+        draft.doorColors.delete(`${r},${c}-B`);
+        draft.doorColors.delete(`${r - 1},${c}-B`);
+        draft.doorColors.delete(`${r},${c - 1}-R`);
+      }
+
+      renderEditorBoard();
+    }
+
+    toolButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTool = btn.dataset.tool;
+        toolButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    const keyColorDots = [...document.querySelectorAll('#key-color-row .key-color-dot')];
+    keyColorDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        activeKeyColor = Number(dot.dataset.keyColor) || 0;
+        keyColorDots.forEach((d) => d.classList.toggle('active', d === dot));
+      });
+    });
+
+    if (btnBlockToggle) {
+      btnBlockToggle.addEventListener('click', () => {
+        fillBlockMode = !fillBlockMode;
+        activeTool = 'tile';
+        toolButtons.forEach((b) => b.classList.toggle('active', b === toolTileBtn));
+        renderEditorTileOptions();
+      });
+    }
+
+    if (tileColorBaseInput) {
+      tileColorBaseInput.addEventListener('input', () => {
+        const derived = typeof deriveTileColors === 'function'
+          ? deriveTileColors(tileColorBaseInput.value, fillBlockMode)
+          : [tileColorBaseInput.value, tileColorDarkInput.value, tileColorLightInput.value];
+        setActiveTileCustomColors(derived);
+      });
+    }
+
+    if (tileColorDarkInput) {
+      tileColorDarkInput.addEventListener('input', () => {
+        const cur = getCurrentTilePalette();
+        setActiveTileCustomColors([cur[0], tileColorDarkInput.value.toUpperCase(), cur[2]]);
+      });
+    }
+
+    if (tileColorLightInput) {
+      tileColorLightInput.addEventListener('input', () => {
+        const cur = getCurrentTilePalette();
+        setActiveTileCustomColors([cur[0], cur[1], tileColorLightInput.value.toUpperCase()]);
+      });
+    }
+
+    if (btnResetTileColor) {
+      btnResetTileColor.addEventListener('click', () => {
+        const key = getBrushKey();
+        if (key) delete brushColorsByKey[key];
+        renderEditorTileOptions();
+      });
+    }
+
+    if (btnSavePreset) {
+      btnSavePreset.addEventListener('click', async () => {
+        if (!activeTileCode || activeTileCode === '.') return;
+        const palette = getCurrentTilePalette();
+        const defaultName = `Preset ${savedPresets.length + 1}`;
+        const name = window.prompt('Naam voor deze kleur-preset:', defaultName);
+        if (name === null) return;
+        const cleanName = name.trim() || defaultName;
+        savedPresets.push({ name: cleanName, colors: [...palette] });
+        renderPresets();
+        await savePresetsToDisk();
+        showStatus(`Kleur-preset '${cleanName}' opgeslagen in editor-presets.json!`);
+      });
+    }
+
+    loadPresets();
+
+    if (btnFillTiles) {
+      btnFillTiles.addEventListener('click', () => {
+        if (!draft) return;
+        const size = draft.size;
+        if (!draft.tiles) draft.tiles = normalizeTilesGrid(null, size);
+        if (!draft.tileColors) draft.tileColors = {};
+        const activeBrush = getActiveBrushColors();
+        for (let r = 0; r < size; r += 1) {
+          for (let c = 0; c < size; c += 1) {
+            const isFilled = draft.grid[r][c] === '#';
+            if (fillBlockMode ? isFilled : !isFilled) {
+              draft.tiles[r][c] = activeTileCode;
+              const posKey = `${r},${c}`;
+              if (activeBrush && activeTileCode !== '.') {
+                draft.tileColors[posKey] = [...activeBrush];
+              } else {
+                delete draft.tileColors[posKey];
+              }
+            }
+          }
+        }
+        renderEditorBoard();
+      });
+    }
+
+    document.querySelectorAll('[data-new-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => openEditor(-1, btn.dataset.newDiff));
+    });
+
+    btnTestLevel.addEventListener('click', () => {
+      const exportedTiles = exportDraftTiles(draft.tiles);
+      const exportedColors = draft.tileColors && Object.keys(draft.tileColors).length > 0
+        ? cloneTileColors(draft.tileColors)
+        : null;
+      const testLevel = {
+        id: levelIdInput.value.trim() || draft.id,
+        difficulty: draft.difficulty,
+        startDir: 'up',
+        animalHue: draft.animalHue || 'default',
+        _previewAnimal: previewAnimal,
+        grid: draft.grid.map((row) => row.join('')),
+        ...(exportedTiles ? { tiles: exportedTiles } : {}),
+        ...(exportedColors ? { tileColors: exportedColors } : {}),
+        walls: normalizeWallsToCanonical(draft.walls, draft.size),
+        doors: exportDraftDoors()
+      };
+      try {
+        localStorage.setItem('vakkenspel_editor_test', JSON.stringify(testLevel));
+        window.open('../../../../vakkenspel.html?editorTest=1', 'vakkenspel-test');
+      } catch (err) {
+        showStatus('Kon test-tabblad niet openen.', true);
+      }
+    });
+
+    btnClearBoard.addEventListener('click', () => {
+      for (let r = 0; r < draft.size; r += 1) {
+        for (let c = 0; c < draft.size; c += 1) {
+          const ch = draft.grid[r][c];
+          if (ch === '#') {
+            draft.grid[r][c] = '.';
+            if (draft.tiles && draft.tiles[r]) draft.tiles[r][c] = '.';
+            if (draft.tileColors) delete draft.tileColors[`${r},${c}`];
+          } else if (ch === 'E' || ch === 'C' || getKeyColorIndex(ch) !== -1) {
+            draft.grid[r][c] = '.';
+          }
+        }
+      }
+      draft.walls.clear();
+      draft.doors.clear();
+      draft.doorColors.clear();
+      renderEditorBoard();
+    });
+
+    async function saveToLocalServer() {
+      const code = generateLevelsDataJs();
+      try {
+        const res = await fetch('/api/save-levels', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: code
+        });
+        return res.ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    btnSaveLevel.addEventListener('click', async () => {
+      const cleanId = levelIdInput.value.trim() || draft.id;
+      const exportedTiles = exportDraftTiles(draft.tiles);
+      const exportedColors = draft.tileColors && Object.keys(draft.tileColors).length > 0
+        ? cloneTileColors(draft.tileColors)
+        : null;
+      const saved = {
+        id: cleanId,
+        difficulty: draft.difficulty,
+        startDir: 'up',
+        animalHue: draft.animalHue || 'default',
+        grid: draft.grid.map((row) => row.join('')),
+        ...(exportedTiles ? { tiles: exportedTiles } : {}),
+        ...(exportedColors ? { tileColors: exportedColors } : {}),
+        walls: normalizeWallsToCanonical(draft.walls, draft.size),
+        doors: exportDraftDoors()
+      };
+
+      if (editingIndex >= 0) {
+        levels[editingIndex] = saved;
+      } else {
+        levels.push(saved);
+      }
+
+      editorView.hidden = true;
+      overviewView.hidden = false;
+      renderOverview();
+
+      if (isLocalServer) {
+        const ok = await saveToLocalServer();
+        if (ok) {
+          showStatus(`Level '${cleanId}' direct opgeslagen in Levels-Data.js!`);
+          return;
+        }
+      }
+
+      showStatus(`Level '${cleanId}' bijgewerkt. Start start-editor.bat (of klik op "Opslaan als Levels-Data.js") om weg te schrijven!`);
+    });
+
+    btnCancelEdit.addEventListener('click', () => {
+      editorView.hidden = true;
+      overviewView.hidden = false;
+    });
+
+    btnCopyCode.addEventListener('click', async () => {
+      const code = generateLevelsDataJs();
+      try {
+        await navigator.clipboard.writeText(code);
+        showStatus('Levels-Data.js gekopieerd naar je klembord!');
+      } catch (err) {
+        showStatus('Kopiëren lukte niet automatisch; gebruik de opslaan-knop.', true);
+      }
+    });
+
+    btnSaveFile.addEventListener('click', async () => {
+      if (isLocalServer) {
+        const ok = await saveToLocalServer();
+        if (ok) {
+          showStatus('Levels-Data.js direct bijgewerkt op schijf!');
+          return;
+        }
+        showStatus('Kon lokale editor-server niet bereiken. Draait start-editor.bat nog?', true);
+        return;
+      }
+
+      const code = generateLevelsDataJs();
+
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          if (!savedFileHandle) {
+            savedFileHandle = await window.showSaveFilePicker({
+              suggestedName: 'Levels-Data.js',
+              types: [{ description: 'JavaScript bestand', accept: { 'text/javascript': ['.js'] } }]
+            });
+          }
+          const writable = await savedFileHandle.createWritable();
+          await writable.write(code);
+          await writable.close();
+          showStatus('Levels-Data.js opgeslagen! Volgende keer in dit tabblad slaat hij direct op zonder venster.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          savedFileHandle = null;
+        }
+      }
+
+      const blob = new Blob([code], { type: 'text/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Levels-Data.js';
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus('Levels-Data.js gedownload — plaats hem in Data/Games-Data/Vakkenspel/Levels-Data.js.');
+    });
+
+    renderOverview();
+  </script>
+</body>
+</html>

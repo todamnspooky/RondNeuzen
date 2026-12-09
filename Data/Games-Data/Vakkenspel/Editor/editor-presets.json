@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Snoep-roze",
+    "colors": ["#F7D9E6", "#C989A6", "#FDF0F6"]
+  },
+  {
+    "name": "Zon-goud",
+    "colors": ["#F7E3A8", "#C9A14A", "#FFF6DC"]
+  },
+  {
+    "name": "Bos-groen",
+    "colors": ["#D2ECD9", "#5C9A70", "#EAF7EE"]
+  }
+]
