@@ -15,11 +15,81 @@
 }
 
 @font-face {
+  font-family: 'Arimo';
+  src: url('../Tekst-Data/Arimo/Arimo-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+4DC0-4DFF, U+10100-1FFFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Math';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+1D400-1FFFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+10100-1FFFF;
+}
+
+@font-face {
   font-family: 'OpenDyslexic';
   src: url('../Tekst-Data/OpenDyslexic/OpenDyslexic-Regular.otf') format('opentype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arimo';
+  src: url('../Tekst-Data/Arimo/Arimo-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+4DC0-4DFF, U+10100-1FFFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Math';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+1D400-1FFFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2100-2BFF, U+10100-1FFFF;
 }
 
 @font-face {
@@ -63,7 +133,7 @@ body {
   overflow-x: hidden;
   color: var(--deep-blue);
   background: var(--pastel-blue);
-  font-family: Arial, sans-serif;
+  font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -254,7 +324,7 @@ h1 {
   max-width: 900px;
   margin: 0;
   color: var(--deep-blue);
-  font-family: Arial, sans-serif;
+  font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
   font-size: clamp(3.4rem, 9vw, 8rem);
   line-height: 0.95;
   letter-spacing: 0;

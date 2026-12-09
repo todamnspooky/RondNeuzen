@@ -86,7 +86,7 @@
   height: 56px;
   padding: 0;
   color: var(--deep-blue);
-  font-family: Arial, sans-serif;
+  font-family: 'Arimo', Arial, sans-serif;
   font-size: 1.8rem;
   font-weight: 700;
   place-items: center;
@@ -146,7 +146,7 @@
   height: 52px;
   padding: 0;
   color: var(--deep-blue);
-  font-family: Arial, sans-serif;
+  font-family: 'Arimo', Arial, sans-serif;
   font-size: 1.5rem;
   font-weight: 700;
   cursor: pointer;
@@ -186,7 +186,7 @@
   margin: 0;
   display: grid;
   place-items: center;
-  font-family: Arial, sans-serif;
+  font-family: 'Arimo', Arial, sans-serif;
   font-size: 1.6rem;
   font-weight: 700;
   color: var(--deep-blue);
