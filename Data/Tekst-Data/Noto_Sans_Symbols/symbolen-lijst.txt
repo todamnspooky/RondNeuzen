@@ -24,7 +24,8 @@ RONDNEUZEN UI-SYMBOLEN CHECK
   U+2022  Bullet (•)                       -> [1+2+M] aanwezig
   U+21BA  Linksom draaien (↺)              -> [M] aanwezig
   U+21BB  Rechtsom draaien (↻)             -> [M] aanwezig
-  U+21B3  Regelomslag Vakkenspel (↳)       -> [M] aanwezig
+  U+2935  Regelomslag Vakkenspel (⤵)       -> [M] aanwezig
+  U+21B3  Pijl omlaag-rechts (↳)           -> [M] aanwezig
   U+21A9  Terug-pijl (↩)                   -> [M] aanwezig
 
 ALLE TEKENS PER UNICODE-BLOK (1=Symbols 1, 2=Symbols 2, M=Math)

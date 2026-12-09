@@ -17,7 +17,7 @@
 @font-face {
   font-family: 'Arimo';
   src: url('../Tekst-Data/Arimo/Arimo-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
@@ -25,19 +25,19 @@
 @font-face {
   font-family: 'Noto Sans Symbols 2';
   src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2100-2BFF, U+4DC0-4DFF, U+10100-1FFFF;
+  unicode-range: U+2100-2BFF, U+4DC0-4DFF;
 }
 
 @font-face {
   font-family: 'Noto Sans Math';
   src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2100-2BFF, U+1D400-1FFFF;
+  unicode-range: U+2190-21FF, U+2900-297F;
 }
 
 @font-face {
@@ -46,7 +46,7 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2100-2BFF, U+10100-1FFFF;
+  unicode-range: U+2100-2BFF;
 }
 
 @font-face {
@@ -55,41 +55,6 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-}
-
-@font-face {
-  font-family: 'Arimo';
-  src: url('../Tekst-Data/Arimo/Arimo-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Noto Sans Symbols 2';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+2100-2BFF, U+4DC0-4DFF, U+10100-1FFFF;
-}
-
-@font-face {
-  font-family: 'Noto Sans Math';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+2100-2BFF, U+1D400-1FFFF;
-}
-
-@font-face {
-  font-family: 'Noto Sans Symbols';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-VariableFont_wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+2100-2BFF, U+10100-1FFFF;
 }
 
 @font-face {
@@ -136,6 +101,13 @@ body {
   font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
   -webkit-user-select: none;
   user-select: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 input,
