@@ -24,29 +24,119 @@
 
 @font-face {
   font-family: 'Noto Sans Symbols 2';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-Regular.ttf') format('truetype');
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-technisch.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2100-2BFF, U+4DC0-4DFF;
+  unicode-range: U+2316, U+2318, U+231A-231B, U+2324-2328, U+232B, U+237B, U+237D-237F, U+2394, U+23CE-23CF, U+23E9-23EA, U+23ED-23EF, U+23F1-23FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-vormen.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+25A0-25FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-symbolen.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2600-2609, U+260E-2612, U+2614-2623, U+2630-2637, U+263C, U+2654-2668, U+267F-268F, U+269E-26A1, U+26AA-26AC, U+26BD-26CD, U+26CF-26E1;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-dingbats.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2700-2704, U+2706-2709, U+270B-271C, U+2722-2727, U+2729-274B, U+274D, U+274F-2753, U+2756-2775, U+2794, U+2798-27AF, U+27B1-27BE;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-pijlen.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2122, U+21AF, U+21E6-21F0, U+21F3, U+2212, U+2218-2219, U+2299, U+22C4-22C6, U+2981, U+29BF, U+29EB, U+2B00-2B0D, U+2B12-2B2F, U+2B4D-2B73, U+2B76-2B95, U+2B97-2BFD, U+2BFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols 2';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols2-overig.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2400-2426, U+2440-244A, U+2800-28FF, U+4DC0-4DFF;
 }
 
 @font-face {
   font-family: 'Noto Sans Math';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-Regular.ttf') format('truetype');
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-pijlen.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2190-21FF, U+2900-297F;
+  unicode-range: U+2102, U+2107, U+210A-2113, U+2115, U+2118-211D, U+2124, U+2126-2129, U+212B-212D, U+212F-2138, U+213C-214B, U+2190-21FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Math';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-pijlen-extra.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2900-297F;
+}
+
+@font-face {
+  font-family: 'Noto Sans Math';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-wiskunde.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2200-22FF, U+2A00-2AFF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Math';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansMath-overig.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2300, U+2302, U+2305-2306, U+2308-230B, U+2310-2313, U+2317, U+2319, U+231C-2323, U+232C, U+2332, U+2336-237A, U+237C, U+2394-2395, U+239B-23B9, U+23CE, U+23D0, U+23DC-23E7, U+2422-2423, U+2474-2475, U+2500, U+2506, U+250C, U+2510, U+2514, U+2518, U+2550, U+2571-2572, U+2577, U+2580, U+2584, U+2588, U+258C, U+2590-2593, U+25A0-25FF, U+2605-2606, U+2609, U+2621, U+263B-263E, U+2640, U+2642, U+2660-2667, U+2669-266F, U+267E, U+2680-2689, U+26A5, U+26AA-26AC, U+26B2, U+2713, U+2720, U+272A, U+2736, U+2739, U+273D, U+2772-2773, U+279B, U+27C0-27FF, U+2980-29FF, U+2B00-2B04, U+2B0E-2B4C, U+2B50-2B54, U+2BFE;
 }
 
 @font-face {
   font-family: 'Noto Sans Symbols';
-  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-VariableFont_wght.ttf') format('truetype');
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-pijlen-nummers.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+2100-2BFF;
+  unicode-range: U+2122, U+2160-2183, U+2185-2188, U+218A-218B, U+2190-2199, U+2212, U+2460-24FF, U+2921-2922;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-technisch.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2300-230F, U+2311-2315, U+2317, U+231C-231F, U+2322-2323, U+2329-232A, U+232C-2335, U+237C, U+2380-2394, U+2396-239A, U+23AF, U+23BE-23CD, U+23D0-23DB, U+23E2-23E8;
+}
+
+@font-face {
+  font-family: 'Noto Sans Symbols';
+  src: url('../Tekst-Data/Noto_Sans_Symbols/NotoSansSymbols-symbolen.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+25CC, U+260A-260D, U+2613, U+2624-262F, U+2638-263B, U+263D-2653, U+2669-267E, U+2690-269D, U+26A2-26A9, U+26AD-26BC, U+26CE, U+26E2-26FF, U+271D-2721, U+2776-2793;
 }
 
 @font-face {
