@@ -549,13 +549,20 @@
 
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', (event) => {
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         if (gameSession.hidden || !result.hidden || selectedChoiceMode !== 'input' || isTransitioning) return;
+        const blurKeypadFocus = () => {
+          if (event.isTrusted && document.activeElement && document.activeElement.closest && document.activeElement.closest('#math-question')) {
+            document.activeElement.blur();
+          }
+        };
         if (event.key >= '0' && event.key <= '9') {
           event.preventDefault();
+          blurKeypadFocus();
           handleKeypadInput(event.key);
         } else if (event.key === 'Backspace') {
           event.preventDefault();
+          blurKeypadFocus();
           handleKeypadBackspace();
         } else if (event.key === 'Enter') {
           event.preventDefault();

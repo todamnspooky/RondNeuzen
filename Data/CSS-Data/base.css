@@ -116,6 +116,14 @@ textarea {
   user-select: text;
 }
 
+button,
+a,
+label,
+[role="button"],
+.math-input-box {
+  touch-action: manipulation;
+}
+
 /* ==========================================================================
    Vaste Navigatie & Logo
    ========================================================================== */
@@ -647,6 +655,7 @@ h1 {
 
 .check-button {
   display: grid;
+  flex-shrink: 0;
   width: 54px;
   height: 56px;
   color: var(--soft-white);

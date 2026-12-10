@@ -11,12 +11,18 @@
 
   if (!gamesLink && !menuToggle) return;
 
+  function isMenuToggleVisible() {
+    return Boolean(menuToggle && menuToggle.offsetParent !== null);
+  }
+
   function getVisibleNavItems() {
     const items = [];
     if (gamesLink) items.push(gamesLink);
-    if (menuToggle) items.push(menuToggle);
-    if (menuToggle && menuToggle.checked) {
-      items.push(...menuLinks);
+    if (isMenuToggleVisible()) {
+      items.push(menuToggle);
+      if (menuToggle.checked) {
+        items.push(...menuLinks);
+      }
     }
     return items;
   }
@@ -33,17 +39,30 @@
 
   function focusMainFirst() {
     const mainEl = [...document.querySelectorAll('main a, main button, main [tabindex]')].find(
-      (el) => !el.hidden && !el.disabled && el.offsetParent !== null
+      (el) => !el.hidden && !el.disabled && el.offsetParent !== null && !el.closest('[inert]')
     );
     if (mainEl) {
       mainEl.focus({ preventScroll: true });
+      if (typeof mainEl.scrollIntoView === 'function') {
+        mainEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
       return true;
     }
     return false;
   }
 
+  document.addEventListener('pointerdown', (e) => {
+    if (!menuToggle || !menuToggle.checked) return;
+    const t = e.target;
+    if (t === menuToggle || (menuNav && menuNav.contains(t)) || (t && t.closest && t.closest('.menu-button'))) {
+      return;
+    }
+    menuToggle.checked = false;
+    menuToggle.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
   document.addEventListener('rn:grid-top-edge', () => {
-    const target = menuToggle || gamesLink;
+    const target = isMenuToggleVisible() ? menuToggle : gamesLink;
     if (target) target.focus({ preventScroll: true });
   });
 
@@ -127,7 +146,13 @@
     if (idx === -1) return;
 
     e.preventDefault();
-    if (e.key === 'ArrowRight' && focusMainFirst()) return;
+    if (e.key === 'ArrowRight' && focusMainFirst()) {
+      if (menuToggle && menuToggle.checked) {
+        menuToggle.checked = false;
+        menuToggle.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return;
+    }
     if (isArrowNext && idx === items.length - 1 && (!menuToggle || !menuToggle.checked)) {
       if (focusMainFirst()) return;
     }

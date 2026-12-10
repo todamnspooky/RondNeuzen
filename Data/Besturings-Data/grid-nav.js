@@ -57,8 +57,11 @@ function createGridNav(options) {
 
   function focusItem(el) {
     if (!el) return false;
-    rememberEl(el);
     el.focus({ preventScroll: true });
+    if (typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    rememberEl(el);
     return true;
   }
 

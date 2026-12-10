@@ -257,6 +257,21 @@
   color: var(--soft-white);
 }
 
+.maker-tab-btn:focus-visible,
+.maker-tab-del:focus-visible,
+html.gamepad-active .maker-tab-btn:focus,
+html.gamepad-active .maker-tab-del:focus {
+  outline: 3px solid var(--deep-blue);
+  outline-offset: -3px;
+}
+
+.maker-tab-wrap.active .maker-tab-btn:focus-visible,
+.maker-tab-wrap.active .maker-tab-del:focus-visible,
+html.gamepad-active .maker-tab-wrap.active .maker-tab-btn:focus,
+html.gamepad-active .maker-tab-wrap.active .maker-tab-del:focus {
+  outline-color: var(--soft-white);
+}
+
 .maker-tab-del {
   padding: 0 9px;
   border: 0;
@@ -364,6 +379,11 @@
 html.gamepad-active .maker-cell-hit:focus {
   outline: 3px solid var(--deep-blue);
   outline-offset: -3px;
+}
+
+.maker-cell.cell-filled .maker-cell-hit:focus-visible,
+html.gamepad-active .maker-cell.cell-filled .maker-cell-hit:focus {
+  outline-color: var(--soft-white);
 }
 
 .maker-cell.wall-top { --wt: 0 4px 0 0 var(--deep-blue); }
@@ -1786,6 +1806,7 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 @media (max-width: 600px) {
+  body:has(#game-session:not([hidden])) .menu-toggle,
   body:has(#game-session:not([hidden])) .menu-button,
   body:has(#game-session:not([hidden])) .menu {
     display: none;
@@ -1845,8 +1866,8 @@ html.gamepad-active .maker-edge-hit:focus {
   }
 
   .vakkenspel-workspace {
-    --stage-w: min(92vw, 350px, 34dvh);
-    grid-template-columns: 1fr;
+    --stage-w: min(100%, 350px, 34dvh);
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     max-width: 460px;
     gap: clamp(6px, 1dvh, 10px);
@@ -1856,16 +1877,17 @@ html.gamepad-active .maker-edge-hit:focus {
     grid-template-columns: 1fr;
   }
 
-  .vakkenspel-stage-wrap,
-  .vakkenspel-panel {
+  .vakkenspel-stage-wrap {
     width: var(--stage-w);
     max-width: none;
   }
 
   .vakkenspel-inventory {
+    width: 100%;
+    max-width: calc(100vw - 156px);
     justify-content: center;
-    min-height: 48px;
-    margin: 0 0 8px;
+    min-height: 52px;
+    margin: 0 auto 10px;
   }
 
   .inv-pill {
@@ -1884,6 +1906,8 @@ html.gamepad-active .maker-edge-hit:focus {
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    width: min(100%, 350px);
+    max-width: none;
     margin: 0 auto;
     padding: clamp(6px, 1dvh, 10px);
     gap: clamp(4px, 0.7dvh, 8px);
@@ -1936,13 +1960,15 @@ html.gamepad-active .maker-edge-hit:focus {
   }
 
   .command-row {
-    grid-template-columns: repeat(var(--steps-per-row, 6), minmax(22px, clamp(26px, 4.4dvh, 36px))) 14px;
+    grid-template-columns: repeat(var(--steps-per-row, 6), minmax(0, clamp(26px, 4.4dvh, 36px))) 14px;
     gap: 4px;
   }
 
   .command-chip {
-    width: clamp(26px, 4.4dvh, 36px);
-    height: clamp(26px, 4.4dvh, 36px);
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
     font-size: clamp(0.85rem, 1.8dvh, 1.05rem);
   }
 
