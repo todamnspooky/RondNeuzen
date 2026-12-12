@@ -95,6 +95,7 @@
   border: 2px solid var(--deep-blue);
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(22, 67, 84, 0.12);
+  touch-action: manipulation;
   transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 

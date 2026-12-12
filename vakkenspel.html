@@ -9,7 +9,8 @@
   <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
   <link rel="manifest" href="Data/Favicon/site.webmanifest">
   <link rel="stylesheet" href="Data/CSS-Data/base.css">
-  <link rel="stylesheet" href="Data/CSS-Data/vakkenspel.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/vakkenspel.css">
   <script>try{if(localStorage.getItem('vakkenspel_themes')==='0')document.documentElement.classList.add('vakkenspel-no-themes');}catch(e){}</script>
 </head>
 <body>
@@ -27,9 +28,9 @@
     <a href="over-mij.html">Over mij</a>
   </nav>
 
-  <main class="vakkenspel-game">
+  <main class="game-shell vakkenspel-game">
     <!-- Keuzescherm 1: Besturing -->
-    <section class="player-selection" id="control-selection">
+    <section class="game-setup player-selection" id="control-selection">
       <p class="eyebrow">Kies hoe je stuurt</p>
       <h1>Vakkenspel</h1>
       <div class="player-options" aria-label="Kies de besturing">
@@ -50,7 +51,7 @@
     </section>
 
     <!-- Keuzescherm 2: Diertje & Niveau -->
-    <section class="memory-setup vakkenspel-setup" id="vakkenspel-setup" hidden>
+    <section class="game-setup vakkenspel-setup" id="vakkenspel-setup" hidden>
       <p class="eyebrow" id="setup-control-label">Draaien &amp; Rijden</p>
       <h1>Vakkenspel</h1>
 

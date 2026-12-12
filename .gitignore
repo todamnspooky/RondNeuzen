@@ -1,5 +1,6 @@
 # Lokale test- en auditomgeving
 website test/
+.kilo/
 __pycache__/
 Data/Games-Data/Vakkenspel/vakkenspel-regels.txt
 Data/Games-Data/Vakkenspel/Editor/editor-server.py
