@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weegschaalsom | Rondneuzen</title>
+  <link rel="icon" href="Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
+  <link rel="manifest" href="Data/Favicon/site.webmanifest">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/weegschaalsom.css">
+</head>
+<body>
+  <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
+  <a href="spelletjes.html" class="games-link" aria-label="Naar spelletjes"><img src="Data/Logo/Controller.webp" alt=""></a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle">
+  <label for="menu-toggle" class="menu-button" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <nav class="menu" aria-label="Hoofdnavigatie">
+    <a href="index.html">Home</a>
+    <a href="over-mij.html">Over mij</a>
+  </nav>
+
+  <main class="game-shell scale-game">
+    <section class="game-setup scale-setup" id="mode-selection">
+      <p class="eyebrow">Weeg en vergelijk</p>
+      <h1>Weegschaalsom</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies hoe dicht de sommen bij elkaar liggen</p>
+        <div class="lives-options scale-diff-options" id="spread-mode-options" role="group" aria-label="Kies hoe dicht de sommen bij elkaar liggen">
+          <button type="button" class="selected" data-spread="easy" aria-pressed="true">
+            <span class="option-icon" aria-hidden="true">⭐</span>
+            <span class="option-title">Ruim verschil</span>
+          </button>
+          <button type="button" data-spread="medium" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true">⭐⭐</span>
+            <span class="option-title">Klein verschil</span>
+          </button>
+          <button type="button" data-spread="hard" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true">⭐⭐⭐</span>
+            <span class="option-title">Heel dichtbij</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies een onderdeel</p>
+        <div class="grid-options" role="group" aria-label="Kies een onderdeel">
+          <button type="button" data-mode="plus">Plus (+)</button>
+          <button type="button" data-mode="minus">Min (−)</button>
+          <button type="button" data-mode="times">Keer (×)</button>
+          <button type="button" data-mode="all">Alles door elkaar</button>
+        </div>
+      </div>
+
+      <p class="scale-instructions">Kies de grootste som</p>
+      <a href="spelletjes.html" class="back-link">Terug</a>
+    </section>
+
+    <section class="game-setup table-selection" id="table-selection" hidden>
+      <p class="eyebrow" id="level-eyebrow">Kies een tafel</p>
+      <h1>Weegschaalsom</h1>
+      <div class="table-options" id="table-options" aria-label="Kies welk niveau je wilt oefenen"></div>
+      <button type="button" class="back-link" id="back-to-modes">Terug</button>
+    </section>
+
+    <section class="game-session" id="game-session" hidden>
+      <p class="eyebrow" id="selected-table-label">Alle tafels</p>
+
+      <section class="scale-question" id="scale-question">
+        <h2>Welke som is zwaarder?</h2>
+
+        <div class="scale-area" role="group" aria-label="Kies de zwaarste som">
+          <div class="scale-beam" id="scale-beam">
+            <div class="pan-slot pan-left">
+              <button type="button" class="pan" id="left-pan" aria-pressed="false">
+                <span class="pan-content" id="left-sum"></span>
+              </button>
+            </div>
+            <div class="pan-slot pan-right">
+              <button type="button" class="pan" id="right-pan" aria-pressed="false">
+                <span class="pan-content" id="right-sum"></span>
+              </button>
+            </div>
+          </div>
+          <div class="scale-pivot"></div>
+          <div class="scale-base"></div>
+        </div>
+
+        <div class="submit-row">
+          <button type="button" class="check-button" id="submit-button" aria-label="Controleer keuze" disabled>➔</button>
+        </div>
+      </section>
+
+      <ol class="answer-progress" id="answer-progress" aria-label="Voortgang van de antwoorden">
+        <li aria-label="Ronde 1">○</li>
+        <li aria-label="Ronde 2">○</li>
+        <li aria-label="Ronde 3">○</li>
+        <li aria-label="Ronde 4">○</li>
+        <li aria-label="Ronde 5">○</li>
+        <li aria-label="Ronde 6">○</li>
+        <li aria-label="Ronde 7">○</li>
+        <li aria-label="Ronde 8">○</li>
+        <li aria-label="Ronde 9">○</li>
+        <li aria-label="Ronde 10">○</li>
+      </ol>
+
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+      <section class="game-result" id="game-result" hidden>
+        <div class="trophy" id="trophy" aria-hidden="true" hidden>🏆</div>
+        <h2 id="result-title">Goed gedaan!</h2>
+        <p id="score"></p>
+        <div class="game-actions">
+          <button type="button" id="restart-game">Nog een keer!</button>
+          <button type="button" id="change-setup">Opnieuw kiezen!</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="Data/Emoji-Data/Emoji-Data.js"></script>
+  <script src="Data/Games-Data/Rekenspel/Sommen-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
+  <script>
+    if (
+      typeof timesBank === 'undefined' || timesBank.length !== 100 ||
+      typeof plusBank === 'undefined' || plusBank.length !== 2500 ||
+      typeof minusBank === 'undefined' || minusBank.length !== 4950
+    ) {
+      throw new Error('Ongeldige sommenbank: controleer Data/Games-Data/Rekenspel/Sommen-Data.js.');
+    }
+
+    // Zelfde bandbreedte-systeem (marginFactor & minPoolSize) als rekenspel.html:
+    // groter marginFactor = grotere spreiding (makkelijker te schatten),
+    // kleiner marginFactor = antwoorden dichter bij elkaar (moeilijker).
+    const SPREAD_CONFIG = {
+      easy: {
+        label: 'Ruim verschil',
+        marginFactor: 0.75,
+        minPoolSize: 12,
+        minGap: 4,
+        minGapRatio: 0.40
+      },
+      medium: {
+        label: 'Klein verschil',
+        marginFactor: 0.35,
+        minPoolSize: 6,
+        minGap: 2,
+        minGapRatio: 0
+      },
+      hard: {
+        label: 'Heel dichtbij',
+        marginFactor: 0.20,
+        minPoolSize: 4,
+        minGap: 1,
+        minGapRatio: 0
+      }
+    };
+
+    const ANSWER_MIN = 1;
+    const ANSWER_MAX = 100;
+
+    const toSumObjects = (bank) => bank.map((text) => ({
+      text,
+      answer: Number(text.split(' = ')[1])
+    }));
+
+    const timesSums = toSumObjects(timesBank);
+    const plusSums = toSumObjects(plusBank);
+    const minusSums = toSumObjects(minusBank);
+
+    const modeSelection = document.querySelector('#mode-selection');
+    const tableSelection = document.querySelector('#table-selection');
+    const levelEyebrow = document.querySelector('#level-eyebrow');
+    const tableOptions = document.querySelector('#table-options');
+    const backToModesButton = document.querySelector('#back-to-modes');
+    const gameSession = document.querySelector('#game-session');
+    const selectedTableLabel = document.querySelector('#selected-table-label');
+    const scaleQuestion = document.querySelector('#scale-question');
+    const scaleBeam = document.querySelector('#scale-beam');
+    const leftPan = document.querySelector('#left-pan');
+    const rightPan = document.querySelector('#right-pan');
+    const leftSum = document.querySelector('#left-sum');
+    const rightSum = document.querySelector('#right-sum');
+    const submitButton = document.querySelector('#submit-button');
+    const answerProgress = [...document.querySelectorAll('#answer-progress li')];
+    const feedback = document.querySelector('#game-feedback');
+    const result = document.querySelector('#game-result');
+    const trophy = document.querySelector('#trophy');
+    const resultTitle = document.querySelector('#result-title');
+    const scoreText = document.querySelector('#score');
+    const restartButton = document.querySelector('#restart-game');
+    const changeSetupButton = document.querySelector('#change-setup');
+    const modeButtons = [...document.querySelectorAll('[data-mode]')];
+    const spreadButtons = [...document.querySelectorAll('[data-spread]')];
+
+    let currentRound = 0;
+    let score = 0;
+    let gameRounds = [];
+    let currentRoundSums = null;
+    let selectedSide = null;
+    let selectedMode = 'times';
+    let selectedLevel = 'all';
+    let selectedSpread = 'easy';
+    let isTransitioning = false;
+    let roundTimeoutId = null;
+
+    function shuffle(items) {
+      const shuffled = [...items];
+
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+      }
+
+      return shuffled;
+    }
+
+    function formatExpression(sumObj) {
+      if (sumObj.text.includes(' + ')) {
+        const [a, b] = sumObj.text.split(' = ')[0].split(' + ');
+        const [first, second] = shuffle([a, b]);
+        return `${first} + ${second}`;
+      }
+      if (sumObj.text.includes(' × ')) {
+        const [a, b] = sumObj.text.split(' = ')[0].split(' × ');
+        return `${b} × ${a}`;
+      }
+      return sumObj.text.split(' = ')[0];
+    }
+
+    function getSessionLabel(mode, level) {
+      const spreadLabel = (SPREAD_CONFIG[selectedSpread] || SPREAD_CONFIG.easy).label;
+      let baseLabel;
+      if (mode === 'times') {
+        baseLabel = level === 'all' ? 'Alle tafels' : `Tafel van ${level}`;
+      } else if (mode === 'plus') {
+        baseLabel = level === 'all' ? 'Alle plussommen' : `Plus tot ${level}`;
+      } else if (mode === 'minus') {
+        baseLabel = level === 'all' ? 'Alle minsommen' : `Min tot ${level}`;
+      } else {
+        baseLabel = level === 'all' ? 'Alles door elkaar' : `Alles door elkaar tot ${level}`;
+      }
+      return `${baseLabel} • ${spreadLabel}`;
+    }
+
+    function openLevelSelection(mode) {
+      selectedMode = mode;
+      tableOptions.replaceChildren();
+
+      const buttonsConfig = [];
+
+      if (mode === 'times') {
+        levelEyebrow.textContent = 'Kies een tafel';
+        buttonsConfig.push({ level: 'all', label: 'Alle tafels oefenen' });
+        for (let table = 1; table <= 10; table += 1) {
+          buttonsConfig.push({ level: String(table), label: `Tafel van ${table}` });
+        }
+      } else {
+        if (mode === 'plus') {
+          levelEyebrow.textContent = 'Plus • Kies een niveau';
+          buttonsConfig.push({ level: 'all', label: 'Alle plussommen oefenen' });
+        } else if (mode === 'minus') {
+          levelEyebrow.textContent = 'Min • Kies een niveau';
+          buttonsConfig.push({ level: 'all', label: 'Alle minsommen oefenen' });
+        } else {
+          levelEyebrow.textContent = 'Alles door elkaar • Kies een niveau';
+          buttonsConfig.push({ level: 'all', label: 'Alle sommen oefenen' });
+        }
+
+        for (let limit = 10; limit <= 90; limit += 10) {
+          buttonsConfig.push({ level: String(limit), label: `Tot ${limit}` });
+        }
+      }
+
+      buttonsConfig.forEach((item) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.level = item.level;
+        button.textContent = item.label;
+        button.addEventListener('click', () => startGame(item.level));
+        tableOptions.append(button);
+      });
+
+      modeSelection.hidden = true;
+      gameSession.hidden = true;
+      tableSelection.hidden = false;
+    }
+
+    function buildPoolForSelection(mode, level) {
+      if (mode === 'times') {
+        return level === 'all'
+          ? timesSums
+          : timesSums.filter((sum) => Number(sum.text.split(' × ')[0]) === Number(level));
+      }
+      if (mode === 'plus') {
+        return level === 'all'
+          ? plusSums
+          : plusSums.filter((sum) => sum.answer <= Number(level));
+      }
+      if (mode === 'minus') {
+        return level === 'all'
+          ? minusSums
+          : minusSums.filter((sum) => Number(sum.text.split(' − ')[0]) <= Number(level));
+      }
+      const matchingTimes = level === 'all'
+        ? timesSums
+        : timesSums.filter((sum) => sum.answer <= Number(level));
+      const matchingPlus = level === 'all'
+        ? plusSums
+        : plusSums.filter((sum) => sum.answer <= Number(level));
+      const matchingMinus = level === 'all'
+        ? minusSums
+        : minusSums.filter((sum) => Number(sum.text.split(' − ')[0]) <= Number(level));
+      return [...matchingTimes, ...matchingPlus, ...matchingMinus];
+    }
+
+    function parseSumParts(sumObj) {
+      const expr = sumObj.text.split(' = ')[0];
+      if (expr.includes(' + ')) {
+        const [a, b] = expr.split(' + ').map(Number);
+        return { op: '+', a, b };
+      }
+      if (expr.includes(' − ')) {
+        const [a, b] = expr.split(' − ').map(Number);
+        return { op: '−', a, b };
+      }
+      const [a, b] = expr.split(' × ').map(Number);
+      return { op: '×', a, b };
+    }
+
+    function areSumsDistinct(first, second, minOperandDist) {
+      const p1 = parseSumParts(first);
+      const p2 = parseSumParts(second);
+      if (p1.op !== p2.op) return true;
+      if (minOperandDist <= 0) return true;
+
+      if (p1.op === '−') {
+        return Math.abs(p1.a - p2.a) >= minOperandDist && Math.abs(p1.b - p2.b) >= minOperandDist;
+      }
+
+      const directDistinct = Math.abs(p1.a - p2.a) >= minOperandDist && Math.abs(p1.b - p2.b) >= minOperandDist;
+      const swappedDistinct = Math.abs(p1.a - p2.b) >= minOperandDist && Math.abs(p1.b - p2.a) >= minOperandDist;
+      return directDistinct && swappedDistinct;
+    }
+
+    // Geeft geordende kandidaat-antwoorden rondom `target` met dezelfde
+    // marginFactor / minPoolSize / lowerPool / upperPool-methode als rekenspel.html,
+    // aangevuld met `minGap` en een dichtstbijzijnde fallback voor kleine pools (bijv. losse tafels).
+    function getNearbyAnswerCandidates(target, config, byAnswer, sortedAnswers) {
+      if (sortedAnswers.length < 2) return [];
+
+      const margin = Math.max(Math.ceil(target * config.marginFactor), 1);
+      const effectiveMinGap = Math.max(config.minGap, Math.floor(margin * (config.minGapRatio || 0)));
+      let min = Math.max(ANSWER_MIN, target - margin);
+      let max = Math.min(ANSWER_MAX, target + margin);
+
+      const deficit = config.minPoolSize - (max - min);
+      if (deficit > 0) {
+        const expandLeft = Math.floor(deficit / 2);
+        const expandRight = deficit - expandLeft;
+        min = Math.max(ANSWER_MIN, min - expandLeft);
+        max = Math.min(ANSWER_MAX, max + expandRight);
+
+        const remaining = config.minPoolSize - (max - min);
+        if (remaining > 0) {
+          if (min === ANSWER_MIN) {
+            max = Math.min(ANSWER_MAX, max + remaining);
+          } else if (max === ANSWER_MAX) {
+            min = Math.max(ANSWER_MIN, min - remaining);
+          }
+        }
+      }
+
+      const lowerPool = [];
+      const upperPool = [];
+      for (let num = min; num <= max; num += 1) {
+        if (!byAnswer.has(num)) continue;
+        const diff = Math.abs(num - target);
+        if (diff < effectiveMinGap) continue;
+        if (num < target) {
+          lowerPool.push(num);
+        } else if (num > target) {
+          upperPool.push(num);
+        }
+      }
+
+      const ordered = [];
+      const seen = new Set([target]);
+      const pushUnique = (list) => {
+        list.forEach((ans) => {
+          if (!seen.has(ans)) {
+            seen.add(ans);
+            ordered.push(ans);
+          }
+        });
+      };
+
+      const shuffledLower = shuffle(lowerPool);
+      const shuffledUpper = shuffle(upperPool);
+      if (Math.random() < 0.5) {
+        pushUnique(shuffledLower);
+        pushUnique(shuffledUpper);
+      } else {
+        pushUnique(shuffledUpper);
+        pushUnique(shuffledLower);
+      }
+
+      // Aanvullende kandidaten buiten [min, max] (eerst gehusseld voor 50/50 bij gelijke afstand, daarna op afstand gesorteerd)
+      const remainingAnswers = shuffle(sortedAnswers.filter((ans) => !seen.has(ans)));
+      const withGap = remainingAnswers
+        .filter((ans) => Math.abs(ans - target) >= effectiveMinGap)
+        .sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+      const withoutGap = remainingAnswers
+        .filter((ans) => Math.abs(ans - target) < effectiveMinGap)
+        .sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
+
+      pushUnique(withGap);
+      pushUnique(withoutGap);
+      return ordered;
+    }
+
+    function pickDistinctSecond(first, otherAnswer, byAnswer, usedPairs) {
+      const options = shuffle(byAnswer.get(otherAnswer) || []);
+      for (const minDist of [3, 2, 1, 0]) {
+        const match = options.find((item) => {
+          if (item.text === first.text) return false;
+          const pairKey = [first.text, item.text].sort().join(' || ');
+          if (usedPairs.has(pairKey)) return false;
+          return areSumsDistinct(first, item, minDist);
+        });
+        if (match) return match;
+      }
+      return null;
+    }
+
+    function generateGameRounds(pool, spreadKey) {
+      const config = SPREAD_CONFIG[spreadKey] || SPREAD_CONFIG.easy;
+      const byAnswer = new Map();
+      pool.forEach((sum) => {
+        if (!byAnswer.has(sum.answer)) {
+          byAnswer.set(sum.answer, []);
+        }
+        byAnswer.get(sum.answer).push(sum);
+      });
+      const sortedAnswers = [...byAnswer.keys()].sort((a, b) => a - b);
+      if (sortedAnswers.length < 2) return [];
+
+      const rounds = [];
+      const usedPairs = new Set();
+
+      const tryAddRoundFor = (first) => {
+        const answerCandidates = getNearbyAnswerCandidates(first.answer, config, byAnswer, sortedAnswers);
+        for (let j = 0; j < answerCandidates.length; j += 1) {
+          const otherAnswer = answerCandidates[j];
+          const second = pickDistinctSecond(first, otherAnswer, byAnswer, usedPairs);
+          if (!second) continue;
+
+          const pairKey = [first.text, second.text].sort().join(' || ');
+          usedPairs.add(pairKey);
+
+          rounds.push(Math.random() < 0.5
+            ? { left: first, right: second }
+            : { left: second, right: first });
+          return true;
+        }
+        return false;
+      };
+
+      // Hoofdronde + extra passes voor kleine pools (bijv. 1 tafel met 10 sommen = 45 unieke paren)
+      for (let pass = 0; pass < 3 && rounds.length < 10; pass += 1) {
+        const candidates = shuffle(pool);
+        let addedInPass = false;
+        for (let i = 0; i < candidates.length && rounds.length < 10; i += 1) {
+          if (tryAddRoundFor(candidates[i])) {
+            addedInPass = true;
+          }
+        }
+        if (!addedInPass) break;
+      }
+
+      return rounds;
+    }
+
+    function showQuestion() {
+      isTransitioning = false;
+      currentRoundSums = gameRounds[currentRound];
+      if (!currentRoundSums) {
+        gameSession.hidden = true;
+        tableSelection.hidden = true;
+        modeSelection.hidden = false;
+        return;
+      }
+      selectedSide = null;
+
+      const leftExpr = formatExpression(currentRoundSums.left);
+      const rightExpr = formatExpression(currentRoundSums.right);
+      leftSum.textContent = leftExpr;
+      rightSum.textContent = rightExpr;
+      leftPan.setAttribute('aria-label', `Linkerschaal: ${leftExpr}`);
+      rightPan.setAttribute('aria-label', `Rechterschaal: ${rightExpr}`);
+
+      scaleBeam.className = 'scale-beam';
+      leftPan.classList.remove('selected', 'correct', 'incorrect');
+      rightPan.classList.remove('selected', 'correct', 'incorrect');
+      leftPan.disabled = false;
+      rightPan.disabled = false;
+      leftPan.setAttribute('aria-pressed', 'false');
+      rightPan.setAttribute('aria-pressed', 'false');
+      submitButton.disabled = true;
+      feedback.className = 'game-feedback';
+      feedback.textContent = '';
+    }
+
+    function startGame(level) {
+      clearTimeout(roundTimeoutId);
+      isTransitioning = false;
+      selectedLevel = level;
+
+      const pool = buildPoolForSelection(selectedMode, selectedLevel);
+      gameRounds = generateGameRounds(pool, selectedSpread);
+      currentRound = 0;
+      score = 0;
+
+      selectedTableLabel.textContent = getSessionLabel(selectedMode, selectedLevel);
+      answerProgress.forEach((progressItem, index) => {
+        progressItem.textContent = '○';
+        progressItem.className = '';
+        progressItem.setAttribute('aria-label', `Ronde ${index + 1}`);
+      });
+
+      modeSelection.hidden = true;
+      tableSelection.hidden = true;
+      gameSession.hidden = false;
+      scaleQuestion.hidden = false;
+      feedback.hidden = false;
+      result.hidden = true;
+      trophy.hidden = true;
+      resultTitle.textContent = 'Goed gedaan!';
+      showQuestion();
+    }
+
+    function selectSide(side) {
+      if (isTransitioning) return;
+      selectedSide = side;
+      leftPan.classList.toggle('selected', side === 'left');
+      rightPan.classList.toggle('selected', side === 'right');
+      leftPan.setAttribute('aria-pressed', side === 'left' ? 'true' : 'false');
+      rightPan.setAttribute('aria-pressed', side === 'right' ? 'true' : 'false');
+      submitButton.disabled = false;
+    }
+
+    function submitRound() {
+      if (isTransitioning || !selectedSide) return;
+      isTransitioning = true;
+
+      const leftAnswer = currentRoundSums.left.answer;
+      const rightAnswer = currentRoundSums.right.answer;
+      const isCorrect = (selectedSide === 'left' && leftAnswer > rightAnswer) ||
+        (selectedSide === 'right' && rightAnswer > leftAnswer);
+
+      scaleBeam.classList.add(leftAnswer > rightAnswer ? 'tilt-left' : 'tilt-right');
+
+      const heavierPan = leftAnswer > rightAnswer ? leftPan : rightPan;
+      const chosenPan = selectedSide === 'left' ? leftPan : rightPan;
+      heavierPan.classList.add('correct');
+      if (!isCorrect) {
+        chosenPan.classList.add('incorrect');
+      }
+
+      leftPan.disabled = true;
+      rightPan.disabled = true;
+      submitButton.disabled = true;
+
+      const progressItem = answerProgress[currentRound];
+      if (progressItem) {
+        progressItem.textContent = isCorrect ? '😊' : '😢';
+        if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(progressItem);
+        progressItem.className = isCorrect ? 'correct' : 'incorrect';
+        progressItem.setAttribute('aria-label', isCorrect ? `Ronde ${currentRound + 1}: goed` : `Ronde ${currentRound + 1}: fout`);
+      }
+
+      const heavierAnswer = Math.max(leftAnswer, rightAnswer);
+      const lighterAnswer = Math.min(leftAnswer, rightAnswer);
+      feedback.textContent = isCorrect
+        ? `Goed gedaan! ${heavierAnswer} is groter dan ${lighterAnswer}.`
+        : `Bijna! De ${leftAnswer > rightAnswer ? 'linkerkant' : 'rechterkant'} (${heavierAnswer}) was groter dan ${lighterAnswer}.`;
+      feedback.className = `game-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+      score += isCorrect ? 1 : 0;
+
+      const delay = isCorrect ? 1500 : 2800;
+      roundTimeoutId = setTimeout(() => {
+        currentRound += 1;
+        if (currentRound < gameRounds.length) {
+          showQuestion();
+        } else {
+          scaleQuestion.hidden = true;
+          feedback.hidden = true;
+          const perfectScore = score === gameRounds.length;
+          trophy.hidden = !perfectScore;
+          resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
+          scoreText.textContent = `Je hebt ${score} van de ${gameRounds.length} sommen goed gewogen.`;
+          result.hidden = false;
+        }
+        isTransitioning = false;
+      }, delay);
+    }
+
+    spreadButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        spreadButtons.forEach((btn) => {
+          btn.classList.toggle('selected', btn === button);
+          btn.setAttribute('aria-pressed', btn === button ? 'true' : 'false');
+        });
+        selectedSpread = button.dataset.spread;
+      });
+    });
+
+    modeButtons.forEach((button) => {
+      button.addEventListener('click', () => openLevelSelection(button.dataset.mode));
+    });
+
+    backToModesButton.addEventListener('click', () => {
+      tableSelection.hidden = true;
+      modeSelection.hidden = false;
+    });
+
+    leftPan.addEventListener('click', () => selectSide('left'));
+    rightPan.addEventListener('click', () => selectSide('right'));
+    submitButton.addEventListener('click', submitRound);
+
+    restartButton.addEventListener('click', () => {
+      startGame(selectedLevel);
+    });
+
+    changeSetupButton.addEventListener('click', () => {
+      clearTimeout(roundTimeoutId);
+      isTransitioning = false;
+      gameSession.hidden = true;
+      tableSelection.hidden = true;
+      modeSelection.hidden = false;
+    });
+
+    if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: modeSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !modeSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: tableSelection,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !tableSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: scaleQuestion,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && result.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: result,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !result.hidden,
+        isNavigable: isVisible
+      });
+    }
+  </script>
+</body>
+</html>
