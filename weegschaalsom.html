@@ -238,8 +238,8 @@
       return sumObj.text.split(' = ')[0];
     }
 
-    function getSessionLabel(mode, level) {
-      const spreadLabel = (SPREAD_CONFIG[selectedSpread] || SPREAD_CONFIG.easy).label;
+    function getSessionLabel(mode, level, spreadKey) {
+      const spreadLabel = (SPREAD_CONFIG[spreadKey] || SPREAD_CONFIG.easy).label;
       let baseLabel;
       if (mode === 'times') {
         baseLabel = level === 'all' ? 'Alle tafels' : `Tafel van ${level}`;
@@ -348,6 +348,7 @@
         return Math.abs(p1.a - p2.a) >= minOperandDist && Math.abs(p1.b - p2.b) >= minOperandDist;
       }
 
+      // Beide volgordes controleren omdat formatExpression() bij '+' de termen willekeurig omdraait
       const directDistinct = Math.abs(p1.a - p2.a) >= minOperandDist && Math.abs(p1.b - p2.b) >= minOperandDist;
       const swappedDistinct = Math.abs(p1.a - p2.b) >= minOperandDist && Math.abs(p1.b - p2.a) >= minOperandDist;
       return directDistinct && swappedDistinct;
@@ -519,6 +520,10 @@
       submitButton.disabled = true;
       feedback.className = 'game-feedback';
       feedback.textContent = '';
+
+      if (typeof leftPan.focus === 'function') {
+        leftPan.focus({ preventScroll: true });
+      }
     }
 
     function startGame(level) {
@@ -531,7 +536,7 @@
       currentRound = 0;
       score = 0;
 
-      selectedTableLabel.textContent = getSessionLabel(selectedMode, selectedLevel);
+      selectedTableLabel.textContent = getSessionLabel(selectedMode, selectedLevel, selectedSpread);
       answerProgress.forEach((progressItem, index) => {
         progressItem.textContent = '○';
         progressItem.className = '';

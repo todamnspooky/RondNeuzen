@@ -209,6 +209,14 @@
     width: 112px;
   }
 
+  .pan-left {
+    left: -6px;
+  }
+
+  .pan-right {
+    right: -6px;
+  }
+
   .pan-content {
     min-height: 54px;
     font-size: clamp(1rem, 4vw, 1.2rem);
@@ -216,5 +224,13 @@
 
   .scale-pivot {
     border-bottom-width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale-beam,
+  .pan-slot,
+  .pan-content {
+    transition: none;
   }
 }
