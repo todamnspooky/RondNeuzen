@@ -292,7 +292,7 @@
         <li aria-label="Ronde 10">○</li>
       </ol>
 
-      <section class="game-result" id="game-result" hidden>
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
         <div class="game-result-card">
           <p class="result-badge" id="result-badge" hidden></p>
           <div class="trophy" id="trophy" aria-hidden="true">🏆</div>
@@ -1891,6 +1891,10 @@
 
         workspace.inert = true;
         result.hidden = false;
+        const primaryResultBtn = !nextLevelButton.hidden ? nextLevelButton : restartButton;
+        if (typeof primaryResultBtn.focus === 'function') {
+          primaryResultBtn.focus({ preventScroll: true });
+        }
       }, 950);
     }
 

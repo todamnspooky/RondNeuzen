@@ -80,7 +80,7 @@
 
       <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
 
-      <section class="game-result" id="game-result" hidden>
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
         <div class="trophy" id="trophy" aria-hidden="true" hidden>🏆</div>
         <h2 id="result-title">Goed gedaan!</h2>
         <p id="score-text"></p>
@@ -615,6 +615,9 @@
         resultTitle.textContent = perfect ? 'Gefeliciteerd!' : 'Goed gedaan!';
         scoreText.textContent = `Je hebt ${score} van de 10 dieren goed gespeld.`;
         gameResult.hidden = false;
+        if (typeof restartBtn.focus === 'function') {
+          restartBtn.focus({ preventScroll: true });
+        }
       }
     }
     if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
