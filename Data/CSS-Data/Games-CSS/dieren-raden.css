@@ -8,6 +8,14 @@
   min-height: 58px;
 }
 
+/* 4 gelijkwaardige niveaus in een 2x2-raster zonder brede eerste knop */
+#difficulty-selection .table-options button:first-child {
+  grid-column: auto;
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  border: 0;
+}
+
 .game-feedback.incorrect .feedback-target-word {
   color: var(--deep-blue);
   font-weight: 800;

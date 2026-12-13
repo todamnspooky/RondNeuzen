@@ -45,6 +45,7 @@
       <p class="eyebrow" id="difficulty-eyebrow">Kies een niveau</p>
       <h1>Dieren raden</h1>
       <div class="table-options" aria-label="Kies het aantal verborgen letters">
+        <button type="button" data-difficulty="first" aria-label="Eerste letter ontbreekt">🐱 _ o e s</button>
         <button type="button" data-difficulty="easy" aria-label="Makkelijk: 1 letter ontbreekt">🐱 P _ e s</button>
         <button type="button" data-difficulty="medium" aria-label="Gemiddeld: de helft ontbreekt">🐱 P _ _ s</button>
         <button type="button" data-difficulty="hard" aria-label="Moeilijk: het hele woord spellen">🐱 _ _ _ _</button>
@@ -245,12 +246,17 @@
       targetWord = animal.label.toUpperCase();
       const wordLen = targetWord.length;
 
-      // Bepaal hoeveel letters verborgen worden
-      const maskCount = Math.min(MASK_COUNTS[selectedDifficulty][wordLen] || 1, wordLen);
-
-      // Kies willekeurige indices die leeg moeten zijn via Fisher-Yates
-      const allIndices = shuffle([...Array(wordLen).keys()]);
-      const hiddenIndices = new Set(allIndices.slice(0, maskCount));
+      // Bepaal welke letters verborgen worden
+      let hiddenIndices;
+      if (selectedDifficulty === 'first') {
+        // Altijd alleen de eerste letter verbergen
+        hiddenIndices = new Set([0]);
+      } else {
+        const maskCount = Math.min(MASK_COUNTS[selectedDifficulty][wordLen] || 1, wordLen);
+        // Kies willekeurige indices die leeg moeten zijn via Fisher-Yates
+        const allIndices = shuffle([...Array(wordLen).keys()]);
+        hiddenIndices = new Set(allIndices.slice(0, maskCount));
+      }
 
       // Bouw slot states
       slotStates = [];
