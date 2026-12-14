@@ -16,6 +16,16 @@
   border: 0;
 }
 
+#difficulty-selection .table-options button:first-child:active {
+  background: #245e70;
+}
+
+@media (hover: hover) {
+  #difficulty-selection .table-options button:first-child:hover {
+    background: #245e70;
+  }
+}
+
 .game-feedback.incorrect .feedback-target-word {
   color: var(--deep-blue);
   font-weight: 800;
