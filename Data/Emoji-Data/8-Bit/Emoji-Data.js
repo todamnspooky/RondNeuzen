@@ -1730,7 +1730,9 @@ const emojiBank8Bit = Object.freeze([
   Object.freeze({"id":"hollow-red-circle","emoji":"⭕","label":"Hollow red circle","category":"symbolen","src":"Data/Emoji-Data/8-Bit/emojis/U+2B55.png"}),
   Object.freeze({"id":"wavy-dash","emoji":"〰","label":"Wavy dash","category":"symbolen","src":"Data/Emoji-Data/8-Bit/emojis/U+3030.png"}),
   Object.freeze({"id":"part-alternation-mark","emoji":"〽","label":"Part alternation mark","category":"symbolen","src":"Data/Emoji-Data/8-Bit/emojis/U+303D.png"}),
-  Object.freeze({"id":"japanese-congratulations-button","emoji":"㊗","label":"Japanese “congratulations” button","category":"symbolen","src":"Data/Emoji-Data/8-Bit/emojis/U+3297.png"})
+  Object.freeze({"id":"japanese-congratulations-button","emoji":"㊗","label":"Japanese “congratulations” button","category":"symbolen","src":"Data/Emoji-Data/8-Bit/emojis/U+3297.png"}),
+  Object.freeze({"id":"pill","emoji":"💊","label":"Pill","category":"voorwerpen","src":"Data/Emoji-Data/8-Bit/emojis/U+1F48A.png"}),
+  Object.freeze({"id":"syringe","emoji":"💉","label":"Syringe","category":"voorwerpen","src":"Data/Emoji-Data/8-Bit/emojis/U+1F489.png"})
 ]);
 
 if (typeof registerEmojiStyle === 'function') {

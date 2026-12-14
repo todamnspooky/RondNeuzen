@@ -1575,7 +1575,9 @@ const emojiBank = Object.freeze([
   Object.freeze({"id":"simple-arrow-up","emoji":"","label":"Simpele pijl omhoog","category":"symbolen","plat":"simple_arrow_up_flat.svg","monochrome":false}),
   Object.freeze({"id":"simple-arrow-down","emoji":"","label":"Simpele pijl omlaag","category":"symbolen","plat":"simple_arrow_down_flat.svg","monochrome":false}),
   Object.freeze({"id":"simple-arrow-left","emoji":"","label":"Simpele pijl links","category":"symbolen","plat":"simple_arrow_left_flat.svg","monochrome":false}),
-  Object.freeze({"id":"simple-arrow-right","emoji":"","label":"Simpele pijl rechts","category":"symbolen","plat":"simple_arrow_right_flat.svg","monochrome":false})
+  Object.freeze({"id":"simple-arrow-right","emoji":"","label":"Simpele pijl rechts","category":"symbolen","plat":"simple_arrow_right_flat.svg","monochrome":false}),
+  Object.freeze({"id":"pill","emoji":"💊","label":"Pill","category":"voorwerpen","plat":"pill_flat.svg","monochrome":"pill_high_contrast.svg"}),
+  Object.freeze({"id":"syringe","emoji":"💉","label":"Syringe","category":"voorwerpen","plat":"syringe_flat.svg","monochrome":"syringe_high_contrast.svg"})
 ]);
 
 let defaultEmojiStyle = 'plat';
