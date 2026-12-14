@@ -308,7 +308,7 @@
     </section>
   </main>
 
-  <script src="Data/Emoji-Data/Emoji-Data.js"></script>
+  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Levels-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Sprites-Data.js"></script>
   <script src="Data/Games-Data/Vakkenspel/Themes-Data.js"></script>
@@ -330,11 +330,11 @@
         label: 'Lieveheersbeestje',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/lieveheersbeestje.svg',
         goalIcon: '🌿',
-        goalSprite: 'Data/Emoji-Data/blad.webp',
+        goalSprite: getEmojiSrc('blad'),
         goalLabel: 'Blaadje',
         goalArticle: 'het',
         enemyIcon: '🐦',
-        enemySprite: 'Data/Emoji-Data/vogel.webp',
+        enemySprite: getEmojiSrc('vogel'),
         enemyLabel: 'Vogel'
       }),
       mouse: Object.freeze({
@@ -342,11 +342,11 @@
         label: 'Muisje',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/muis.svg',
         goalIcon: '🧀',
-        goalSprite: 'Data/Emoji-Data/kaas.webp',
+        goalSprite: getEmojiSrc('kaas'),
         goalLabel: 'Kaas',
         goalArticle: 'de',
         enemyIcon: '🐱',
-        enemySprite: 'Data/Emoji-Data/kat.webp',
+        enemySprite: getEmojiSrc('kat'),
         enemyLabel: 'Kat'
       }),
       rabbit: Object.freeze({
@@ -354,11 +354,11 @@
         label: 'Konijn',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/konijn.svg',
         goalIcon: '🥕',
-        goalSprite: 'Data/Emoji-Data/wortel.webp',
+        goalSprite: getEmojiSrc('wortel'),
         goalLabel: 'Wortel',
         goalArticle: 'de',
         enemyIcon: '🦊',
-        enemySprite: 'Data/Emoji-Data/vos.webp',
+        enemySprite: getEmojiSrc('vos'),
         enemyLabel: 'Vos'
       }),
       frog: Object.freeze({
@@ -366,11 +366,11 @@
         label: 'Kikker',
         sprite: 'Data/Games-Data/Vakkenspel/Sprite/kikker.svg',
         goalIcon: '🪷',
-        goalSprite: 'Data/Emoji-Data/lotus.webp',
+        goalSprite: getEmojiSrc('lotus'),
         goalLabel: 'Waterlelie',
         goalArticle: 'de',
         enemyIcon: '🐍',
-        enemySprite: 'Data/Emoji-Data/slang.webp',
+        enemySprite: getEmojiSrc('slang'),
         enemyLabel: 'Slang'
       })
     });
@@ -882,7 +882,7 @@
         if (collectedCoinsSet.size > 0) {
           const coinPill = document.createElement('span');
           coinPill.className = 'inv-pill inv-coin';
-          coinPill.innerHTML = `${getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 80)}<span>${collectedCoinsSet.size}</span>`;
+          coinPill.innerHTML = `${getSpriteImgMarkup(getEmojiSrc('muntje'), 80)}<span>${collectedCoinsSet.size}</span>`;
           coinPill.setAttribute('aria-label', `${collectedCoinsSet.size} muntjes`);
           sessionInventory.append(coinPill);
         }
@@ -1358,7 +1358,7 @@
             const coinBadge = document.createElement('span');
             coinBadge.className = 'cell-icon cell-coin-icon';
             coinBadge.dataset.pos = `${row},${col}`;
-            coinBadge.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 48);
+            coinBadge.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 48);
             coinBadge.setAttribute('aria-label', 'Muntje');
             cell.append(coinBadge);
           } else if (getKeyColorIndex(ch) !== -1) {
@@ -1533,7 +1533,7 @@
               cell.classList.add('cell-enemy');
               cell.innerHTML = getSpriteImgMarkup(theme.enemySprite, 62);
             } else if (ch === 'C') {
-              cell.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 54);
+              cell.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 54);
             } else if (getKeyColorIndex(ch) !== -1) {
               cell.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
             }

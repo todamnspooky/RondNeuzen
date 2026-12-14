@@ -1444,23 +1444,23 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .arrow-up {
-  -webkit-mask-image: url('../../Emoji-Data/pijltje-omhoog.svg');
-  mask-image: url('../../Emoji-Data/pijltje-omhoog.svg');
+  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_up_flat.svg');
+  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_up_flat.svg');
 }
 
 .arrow-down {
-  -webkit-mask-image: url('../../Emoji-Data/pijltje-omlaag.svg');
-  mask-image: url('../../Emoji-Data/pijltje-omlaag.svg');
+  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_down_flat.svg');
+  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_down_flat.svg');
 }
 
 .arrow-left {
-  -webkit-mask-image: url('../../Emoji-Data/pijltje-links.svg');
-  mask-image: url('../../Emoji-Data/pijltje-links.svg');
+  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_left_flat.svg');
+  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_left_flat.svg');
 }
 
 .arrow-right {
-  -webkit-mask-image: url('../../Emoji-Data/pijltje-rechts.svg');
-  mask-image: url('../../Emoji-Data/pijltje-rechts.svg');
+  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_right_flat.svg');
+  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_right_flat.svg');
 }
 
 .control-key-label {

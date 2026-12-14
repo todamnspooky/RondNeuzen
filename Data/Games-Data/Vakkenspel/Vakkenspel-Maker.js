@@ -301,13 +301,13 @@ function renderMaker() {
   const theme = ANIMAL_THEMES[selectedAnimal];
   const controlLabel = selectedControlMode === 'tank' ? 'Draaien & Rijden' : 'Richtingen';
   makerControlLabel.textContent = `${controlLabel} • Eigen levels`;
-  makerToolCoin.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 68);
+  makerToolCoin.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 68);
   makerToolKey.innerHTML = getKeySvgMarkup(activeMakerColor);
   makerToolDoor.innerHTML = getLockSvgMarkup(activeMakerColor, false);
   makerToolEnemy.innerHTML = getSpriteImgMarkup(theme.enemySprite, 72);
   makerToolStart.innerHTML = getSpriteImgMarkup(theme.sprite, 74);
   makerToolGoal.innerHTML = getSpriteImgMarkup(theme.goalSprite, 70);
-  makerToolErase.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/bezem.webp', 70);
+  makerToolErase.innerHTML = getSpriteImgMarkup(getEmojiSrc('bezem'), 70);
 
   const draft = makerDrafts[activeMakerIndex];
   const size = draft.size;
@@ -446,7 +446,7 @@ function renderMaker() {
         cell.classList.add('cell-enemy');
         content.innerHTML = getSpriteImgMarkup(theme.enemySprite, 54);
       } else if (ch === 'C') {
-        content.innerHTML = getSpriteImgMarkup('Data/Emoji-Data/muntje.webp', 48);
+        content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 48);
       } else if (getKeyColorIndex(ch) !== -1) {
         content.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
       } else if (curFilled) {

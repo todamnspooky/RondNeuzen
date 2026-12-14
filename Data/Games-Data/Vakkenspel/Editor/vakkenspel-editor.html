@@ -896,7 +896,7 @@
     </section>
   </main>
 
-  <script src="../../../../Data/Emoji-Data/Emoji-Data.js"></script>
+  <script src="../../../../Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
   <script src="../Levels-Data.js"></script>
   <script src="../Sprites-Data.js"></script>
   <script src="../Themes-Data.js"></script>
@@ -971,9 +971,9 @@
         icon: '🐞',
         sprite: '../Sprite/lieveheersbeestje.svg',
         goalIcon: '🌿',
-        goalSprite: '../../../../Data/Emoji-Data/blad.webp',
+        goalSprite: getEmojiSrc('blad', '../../../../'),
         enemyIcon: '🐦',
-        enemySprite: '../../../../Data/Emoji-Data/vogel.webp'
+        enemySprite: getEmojiSrc('vogel', '../../../../')
       },
       mouse: {
         id: 'mouse',
@@ -981,9 +981,9 @@
         icon: '🐭',
         sprite: '../Sprite/muis.svg',
         goalIcon: '🧀',
-        goalSprite: '../../../../Data/Emoji-Data/kaas.webp',
+        goalSprite: getEmojiSrc('kaas', '../../../../'),
         enemyIcon: '🐱',
-        enemySprite: '../../../../Data/Emoji-Data/kat.webp'
+        enemySprite: getEmojiSrc('kat', '../../../../')
       },
       rabbit: {
         id: 'rabbit',
@@ -991,9 +991,9 @@
         icon: '🐰',
         sprite: '../Sprite/konijn.svg',
         goalIcon: '🥕',
-        goalSprite: '../../../../Data/Emoji-Data/wortel.webp',
+        goalSprite: getEmojiSrc('wortel', '../../../../'),
         enemyIcon: '🦊',
-        enemySprite: '../../../../Data/Emoji-Data/vos.webp'
+        enemySprite: getEmojiSrc('vos', '../../../../')
       },
       frog: {
         id: 'frog',
@@ -1001,9 +1001,9 @@
         icon: '🐸',
         sprite: '../Sprite/kikker.svg',
         goalIcon: '🪷',
-        goalSprite: '../../../../Data/Emoji-Data/lotus.webp',
+        goalSprite: getEmojiSrc('lotus', '../../../../'),
         enemyIcon: '🐍',
-        enemySprite: '../../../../Data/Emoji-Data/slang.webp'
+        enemySprite: getEmojiSrc('slang', '../../../../')
       }
     };
 
@@ -1445,7 +1445,7 @@
                 cell.classList.add('cell-enemy');
                 cell.innerHTML = getSpriteImgMarkup(animalMeta.enemySprite, 62);
               } else if (ch === 'C') {
-                cell.innerHTML = getSpriteImgMarkup('../../../../Data/Emoji-Data/muntje.webp', 54);
+                cell.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje', '../../../../'), 54);
               } else if (getKeyColorIndex(ch) !== -1) {
                 cell.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
               } else if (ch === '#') {
@@ -1983,7 +1983,7 @@
             cell.classList.add('cell-enemy');
             content.innerHTML = getSpriteImgMarkup(animalMeta.enemySprite, 54);
           } else if (ch === 'C') {
-            content.innerHTML = getSpriteImgMarkup('../../../../Data/Emoji-Data/muntje.webp', 48);
+            content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje', '../../../../'), 48);
           } else if (getKeyColorIndex(ch) !== -1) {
             const kIdx = getKeyColorIndex(ch);
             content.innerHTML = getKeySvgMarkup(kIdx);
