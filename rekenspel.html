@@ -487,7 +487,15 @@
           feedback.hidden = true;
           if (mathInputContainer) mathInputContainer.hidden = true;
           const perfectScore = score === 10;
-          trophy.hidden = !perfectScore;
+          const ratio = score / 10;
+          const rewardEmoji = perfectScore ? '🏆' : ratio >= 0.8 ? '🥇' : ratio >= 0.5 ? '🥈' : ratio >= 0.25 ? '🥉' : '';
+          if (rewardEmoji) {
+            trophy.textContent = rewardEmoji;
+            if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(trophy);
+            trophy.hidden = false;
+          } else {
+            trophy.hidden = true;
+          }
           resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
           scoreText.textContent = `Je hebt ${score} van de 10 sommen goed.`;
           result.hidden = false;

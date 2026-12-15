@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vlaggen raden | Rondneuzen</title>
+  <link rel="icon" href="Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
+  <link rel="manifest" href="Data/Favicon/site.webmanifest">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/vlaggen-raden.css">
+</head>
+<body>
+  <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
+  <a href="spelletjes.html" class="games-link" aria-label="Naar spelletjes"><img src="Data/Logo/Controller.webp" alt=""></a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle">
+  <label for="menu-toggle" class="menu-button" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <nav class="menu" aria-label="Hoofdnavigatie">
+    <a href="index.html">Home</a>
+    <a href="over-mij.html">Over mij</a>
+  </nav>
+
+  <main class="game-shell flag-game">
+    <svg class="flag-outline-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter id="flag-outline" color-interpolation-filters="sRGB">
+          <feComponentTransfer in="SourceAlpha" result="CLEAN_ALPHA">
+            <feFuncA type="discrete" tableValues="0 1"/>
+          </feComponentTransfer>
+          <feComposite in="SourceGraphic" in2="CLEAN_ALPHA" operator="in" result="CLEAN_SOURCE"/>
+          <feMorphology in="CLEAN_ALPHA" result="DILATED" operator="dilate" radius="4"/>
+          <feFlood flood-color="var(--deep-blue)" result="OUTLINE_COLOR"/>
+          <feComposite in="OUTLINE_COLOR" in2="DILATED" operator="in" result="OUTLINE"/>
+          <feMerge>
+            <feMergeNode in="OUTLINE"/>
+            <feMergeNode in="CLEAN_SOURCE"/>
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+    <section class="game-setup" id="mode-selection">
+      <p class="eyebrow">Welk land is dit?</p>
+      <h1>Vlaggen raden</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies hoe je antwoordt</p>
+        <div class="lives-options" id="answer-mode-options" aria-label="Kies hoe je antwoordt">
+          <button type="button" class="selected" data-answer-mode="3" aria-pressed="true">
+            <span class="option-icon" aria-hidden="true">3️⃣</span>
+            <span class="option-title">3 keuzes</span>
+          </button>
+          <button type="button" data-answer-mode="6" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true">6️⃣</span>
+            <span class="option-title">6 keuzes</span>
+          </button>
+          <button type="button" data-answer-mode="9" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true">9️⃣</span>
+            <span class="option-title">9 keuzes</span>
+          </button>
+          <button type="button" data-answer-mode="input" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true">⌨️</span>
+            <span class="option-title">Zelf invullen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies continent(en)</p>
+        <div class="continent-options" id="continent-options" aria-label="Kies een of meer continenten"></div>
+      </div>
+
+      <button type="button" class="doorgaan-btn" id="doorgaan-btn" disabled>Doorgaan</button>
+      <button type="button" class="cheatsheet-btn" id="cheatsheet-btn">Cheatsheet: alle vlaggen</button>
+      <button type="button" class="flag-style-toggle" id="toggle-8bit" aria-pressed="false">Thema: Normale vlaggen</button>
+      <a href="spelletjes.html" class="back-link">Terug</a>
+    </section>
+
+    <section class="game-setup cheat-sheet" id="cheatsheet" hidden>
+      <p class="eyebrow">Handige lijst</p>
+      <h1>Cheatsheet</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies continent(en)</p>
+        <div class="continent-options" id="cheat-chips" aria-label="Filter op continent"></div>
+      </div>
+
+      <button type="button" class="flag-style-toggle" id="cheat-toggle-8bit" aria-pressed="false">Thema: Normale vlaggen</button>
+
+      <div class="cheat-sections" id="cheat-sections"></div>
+
+      <button type="button" class="back-link" id="cheatsheet-back">Terug</button>
+    </section>
+
+    <section class="game-session" id="game-session" hidden>
+      <p class="eyebrow" id="session-label"></p>
+
+      <div class="flag-card" id="flag-card">
+        <img id="flag-image" src="" alt="Te raden vlag">
+      </div>
+
+      <section class="flag-question" id="flag-question">
+        <div class="answer-options" id="answer-options" aria-label="Kies het juiste land"></div>
+
+        <div class="flag-input-container" id="flag-input-container" hidden>
+          <div class="flag-input-row">
+            <div class="flag-word-slots" id="flag-word-slots" aria-live="polite" aria-label="Landnaam"></div>
+            <button type="button" class="check-button" id="flag-check-btn" aria-label="Controleer antwoord" disabled>➔</button>
+          </div>
+          <div class="flag-keypad" id="flag-keypad" aria-label="Lettertoetsen"></div>
+        </div>
+      </section>
+
+      <ol class="answer-progress" id="answer-progress" aria-label="Voortgang van de antwoorden"></ol>
+
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
+        <div class="trophy" id="trophy" aria-hidden="true" hidden>🏆</div>
+        <h2 id="result-title">Goed gedaan!</h2>
+        <p id="score-text"></p>
+        <div class="game-actions">
+          <button type="button" id="restart-game" aria-describedby="result-title score-text">Nog een keer!</button>
+          <button type="button" id="change-setup">Opnieuw kiezen!</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
+  <script src="Data/Emoji-Data/8-Bit/Vlaggen-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
+  <script>
+    (function initFlagGame() {
+      // Antwoordwijze: aantal multiple-choice keuzes, of vrij invullen.
+      const ANSWER_MODES = {
+        '3': { label: '3 keuzes', keuzes: 3 },
+        '6': { label: '6 keuzes', keuzes: 6 },
+        '9': { label: '9 keuzes', keuzes: 9 },
+        input: { label: 'Zelf invullen', keuzes: 0 }
+      };
+
+      const MAX_ROUNDS = 10;
+      const BASE_PATH = '';
+      // Losse verbindingswoordjes die in 'zelf invullen' al zijn ingevuld.
+      // Alleen een exacte match op een heel spatie-woord (genormaliseerd),
+      // dus delen van echte namen (bv. 'en' in 'Verenigde') tellen nooit mee.
+      const PREFILLED_WORDS = new Set(['en', 'de']);
+
+      if (typeof getEmojiSrc !== 'function' || typeof replaceEmojisInElement !== 'function') {
+        throw new Error('Emoji-data niet geladen: controleer de Emoji-Data scripttags.');
+      }
+      if (typeof vlaggenBank === 'undefined' || !Array.isArray(vlaggenBank)) {
+        throw new Error('Vlaggen-bank niet geladen: controleer Data/Emoji-Data/8-Bit/Vlaggen-Data.js.');
+      }
+
+      // Alle landsvlaggen uit de vlaggenbank (Vlaggen-Data.js), inclusief continent.
+      const EXCLUDED_CONTINENTS = new Set(['Internationaal', 'Overig', 'Bonus']);
+      const allFlags = [];
+      vlaggenBank.forEach((entry) => {
+        if (!entry || !entry.id || !entry.label || !entry.src) return;
+        if (EXCLUDED_CONTINENTS.has(entry.continent)) return;
+        allFlags.push({
+          id: entry.id,
+          label: entry.label,
+          continent: entry.continent,
+          src8Bit: `${BASE_PATH}${entry.src}`,
+          srcNormaal: `${BASE_PATH}${entry.srcNormaal || entry.src}`
+        });
+      });
+
+      if (allFlags.length === 0) {
+        throw new Error('Geen bruikbare vlaggen gevonden. Controleer Data/Emoji-Data/8-Bit/Vlaggen-Data.js.');
+      }
+
+      const flagGame = document.querySelector('.flag-game');
+      const modeSelection = document.getElementById('mode-selection');
+      const answerModeOptions = document.getElementById('answer-mode-options');
+      const continentOptions = document.getElementById('continent-options');
+      const doorgaanBtn = document.getElementById('doorgaan-btn');
+      const flagStyleToggles = document.querySelectorAll('.flag-style-toggle');
+      const gameSession = document.getElementById('game-session');
+      const sessionLabel = document.getElementById('session-label');
+      const flagCard = document.getElementById('flag-card');
+      const flagImage = document.getElementById('flag-image');
+      const flagQuestion = document.getElementById('flag-question');
+      const answerOptions = document.getElementById('answer-options');
+      const flagInputContainer = document.getElementById('flag-input-container');
+      const flagWordSlots = document.getElementById('flag-word-slots');
+      const flagCheckBtn = document.getElementById('flag-check-btn');
+      const flagKeypad = document.getElementById('flag-keypad');
+      const answerProgress = document.getElementById('answer-progress');
+      const feedback = document.getElementById('game-feedback');
+      const gameResult = document.getElementById('game-result');
+      const trophy = document.getElementById('trophy');
+      const resultTitle = document.getElementById('result-title');
+      const scoreText = document.getElementById('score-text');
+      const restartBtn = document.getElementById('restart-game');
+      const changeSetupBtn = document.getElementById('change-setup');
+      const cheatsheetBtn = document.getElementById('cheatsheet-btn');
+      const cheatsheet = document.getElementById('cheatsheet');
+      const cheatChips = document.getElementById('cheat-chips');
+      const cheatSections = document.getElementById('cheat-sections');
+      const cheatsheetBack = document.getElementById('cheatsheet-back');
+
+      const STORAGE_KEY_8BIT = 'vlaggen_8bit';
+      let use8BitFlags = false;
+      try {
+        use8BitFlags = localStorage.getItem(STORAGE_KEY_8BIT) === '1';
+      } catch {
+        use8BitFlags = false;
+      }
+
+      const flagById = new Map(allFlags.map((flag) => [flag.id, flag]));
+
+      function getFlagSrc(flag) {
+        return use8BitFlags ? flag.src8Bit : flag.srcNormaal;
+      }
+
+      function syncFlagStyle() {
+        if (flagGame) flagGame.classList.toggle('style-normal', !use8BitFlags);
+        flagStyleToggles.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(use8BitFlags));
+          btn.textContent = use8BitFlags ? 'Thema: 8-bit vlaggen' : 'Thema: Normale vlaggen';
+        });
+        cheatSections.querySelectorAll('img[data-flag-id]').forEach((img) => {
+          const flag = flagById.get(img.dataset.flagId);
+          if (flag) img.src = getFlagSrc(flag);
+        });
+      }
+
+      let selectedAnswerMode = '3';
+      const selectedContinents = new Set();
+      let gameCountries = [];
+      let currentRound = 0;
+      let score = 0;
+      let currentCountry = null;
+      let slotGroups = [];
+      let typedLetters = [];
+      let fillableCount = 0;
+      let isTransitioning = false;
+      let roundTimeoutId = null;
+      let totalRounds = MAX_ROUNDS;
+
+      // Alle vlaggen vullen het vierkante vlak (object-fit: fill), zodat elke
+      // vlag exact dezelfde buitenmaat heeft en de SVG-omtrek strak aansluit.
+
+      function shuffle(items) {
+        const shuffled = [...items];
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
+      // Hoofdletter-, trema- en spatie-ongevoelig vergelijken (brazilie = Brazilië).
+      // NFKD decomponeert ook ligaturen zoals ĳ naar ij.
+      function normalizeName(value) {
+        return value
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      // 'Zelf invullen': een vakje per letter, gegroepeerd per woord.
+      // Vakjes komen uit de genormaliseerde naam (bv. 'Ĳ' telt als 'ij'),
+      // zodat ze aansluiten op de getypte letters. Spaties en koppeltekens
+      // zijn scheidingen zonder vakje. Een heel spatie-woord dat
+      // genormaliseerd exact 'en' of 'de' is, staat al ingevuld.
+      function buildFlagSlots(label) {
+        const groups = [];
+        label.split(' ').forEach((token) => {
+          if (!token) return;
+          const prefilled = PREFILLED_WORDS.has(normalizeName(token));
+          const items = [];
+          token.split('-').forEach((part, partIndex) => {
+            if (partIndex > 0) items.push({ type: 'separator', text: '-' });
+            for (const char of normalizeName(part)) {
+              items.push({ type: 'slot', expected: char, locked: prefilled });
+            }
+          });
+          if (items.some((item) => item.type === 'slot')) {
+            groups.push({ separatorBefore: groups.length === 0 ? '' : ' ', items });
+          }
+        });
+        return groups;
+      }
+
+      function getFlatSlots() {
+        return slotGroups.flatMap((group) => group.items.filter((item) => item.type === 'slot'));
+      }
+
+      function getSubmittedFlagName() {
+        let typedIndex = 0;
+        let result = '';
+        getFlatSlots().forEach((slot) => {
+          result += slot.locked ? slot.expected : (typedLetters[typedIndex++] || '');
+        });
+        return result;
+      }
+
+      function renderFlagSlots() {
+        const slots = getFlatSlots();
+        flagWordSlots.className = `flag-word-slots${slots.length > 16 ? ' flag-word-slots-many' : ''}`;
+        flagWordSlots.replaceChildren();
+        let typedIndex = 0;
+        slotGroups.forEach((group) => {
+          if (group.separatorBefore) {
+            const separator = document.createElement('span');
+            separator.className = 'flag-slot-separator';
+            separator.setAttribute('aria-hidden', 'true');
+            flagWordSlots.append(separator);
+          }
+          const groupEl = document.createElement('span');
+          groupEl.className = 'flag-word-group';
+          group.items.forEach((item) => {
+            if (item.type === 'separator') {
+              const separator = document.createElement('span');
+              separator.className = 'flag-slot-separator';
+              separator.setAttribute('aria-hidden', 'true');
+              separator.textContent = item.text;
+              groupEl.append(separator);
+              return;
+            }
+            const slotEl = document.createElement('span');
+            const slotTypedIndex = item.locked ? -1 : typedIndex++;
+            const typed = item.locked ? '' : (typedLetters[slotTypedIndex] || '');
+            slotEl.className = `flag-letter-slot${item.locked ? ' locked' : typed ? ' filled' : ''}`;
+            slotEl.textContent = item.locked ? item.expected.toUpperCase() : typed.toUpperCase();
+            if (!item.locked && typed) {
+              slotEl.addEventListener('click', () => removeTypedLetter(slotTypedIndex, slotEl));
+            }
+            groupEl.append(slotEl);
+          });
+          flagWordSlots.append(groupEl);
+        });
+      }
+
+      function setupFlagSlots(label) {
+        slotGroups = buildFlagSlots(label);
+        typedLetters = [];
+        fillableCount = getFlatSlots().filter((slot) => !slot.locked).length;
+        renderFlagSlots();
+        flagCheckBtn.disabled = true;
+      }
+
+      // Vlieganimatie zoals in dieren-raden: de letter zweeft van de toets
+      // naar zijn vakje en landt daar met een kleine pop.
+      function getTargetSlotIndex() {
+        let typedIndex = 0;
+        const slots = getFlatSlots();
+        for (let index = 0; index < slots.length; index += 1) {
+          if (slots[index].locked) continue;
+          if (typedIndex === typedLetters.length) return index;
+          typedIndex += 1;
+        }
+        return -1;
+      }
+
+      function prepareFlagLetterFly(char, sourceEl) {
+        if (!sourceEl || typeof sourceEl.getBoundingClientRect !== 'function' || typeof sourceEl.animate !== 'function') return null;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+        const targetIndex = getTargetSlotIndex();
+        if (targetIndex === -1) return null;
+        const targetEl = flagWordSlots.querySelectorAll('.flag-letter-slot')[targetIndex];
+        if (!targetEl) return null;
+        const startRect = sourceEl.getBoundingClientRect();
+        const endRect = targetEl.getBoundingClientRect();
+        if (!startRect.width || !startRect.height || !endRect.width || !endRect.height) return null;
+        return { char, startRect, endRect, targetIndex };
+      }
+
+      function animateFlagLetterFly(fly, sourceEl) {
+        const targetEl = flagWordSlots.querySelectorAll('.flag-letter-slot')[fly.targetIndex];
+        const flyEl = document.createElement('div');
+        flyEl.className = 'flying-flag-letter';
+        flyEl.textContent = fly.char;
+        flyEl.style.left = `${fly.startRect.left}px`;
+        flyEl.style.top = `${fly.startRect.top}px`;
+        flyEl.style.width = `${fly.startRect.width}px`;
+        flyEl.style.height = `${fly.startRect.height}px`;
+        document.body.appendChild(flyEl);
+        sourceEl.classList.add('incoming');
+        if (targetEl) targetEl.classList.add('incoming');
+
+        const startCenterX = fly.startRect.left + fly.startRect.width / 2;
+        const startCenterY = fly.startRect.top + fly.startRect.height / 2;
+        const endCenterX = fly.endRect.left + fly.endRect.width / 2;
+        const endCenterY = fly.endRect.top + fly.endRect.height / 2;
+        const deltaX = endCenterX - startCenterX;
+        const deltaY = endCenterY - startCenterY;
+        const scaleX = fly.endRect.width / (fly.startRect.width || 1);
+        const scaleY = fly.endRect.height / (fly.startRect.height || 1);
+        const arcY = -18;
+
+        const animation = flyEl.animate([
+          {
+            transform: 'translate(0px, 0px) scale(1)',
+            boxShadow: '0 4px 10px rgba(22, 67, 84, 0.12)'
+          },
+          {
+            offset: 0.45,
+            transform: `translate(${deltaX * 0.45}px, ${deltaY * 0.45 + arcY}px) scale(1.06)`,
+            boxShadow: '0 10px 24px rgba(22, 67, 84, 0.22)'
+          },
+          {
+            transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`,
+            boxShadow: '0 4px 10px rgba(22, 67, 84, 0.12)'
+          }
+        ], {
+          duration: 220,
+          easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+        });
+
+        let finished = false;
+        const onComplete = () => {
+          if (finished) return;
+          finished = true;
+          flyEl.remove();
+          sourceEl.classList.remove('incoming');
+          const finalTarget = flagWordSlots.querySelectorAll('.flag-letter-slot')[fly.targetIndex];
+          if (finalTarget) {
+            finalTarget.classList.remove('incoming');
+            finalTarget.classList.remove('pop');
+            void finalTarget.offsetWidth;
+            finalTarget.classList.add('pop');
+            setTimeout(() => finalTarget.classList.remove('pop'), 200);
+          }
+        };
+        animation.onfinish = onComplete;
+        animation.oncancel = onComplete;
+      }
+
+      // Terugvlucht zoals in dieren-raden: een aangeklikte letter in een
+      // vakje zweeft terug naar zijn toets op het toetsenbord.
+      function animateFlagLetterFlyBack(fly, keyEl) {
+        const flyEl = document.createElement('div');
+        flyEl.className = 'flying-flag-letter';
+        flyEl.textContent = fly.char;
+        flyEl.style.left = `${fly.startRect.left}px`;
+        flyEl.style.top = `${fly.startRect.top}px`;
+        flyEl.style.width = `${fly.startRect.width}px`;
+        flyEl.style.height = `${fly.startRect.height}px`;
+        document.body.appendChild(flyEl);
+        keyEl.classList.add('incoming');
+
+        const startCenterX = fly.startRect.left + fly.startRect.width / 2;
+        const startCenterY = fly.startRect.top + fly.startRect.height / 2;
+        const endCenterX = fly.endRect.left + fly.endRect.width / 2;
+        const endCenterY = fly.endRect.top + fly.endRect.height / 2;
+        const deltaX = endCenterX - startCenterX;
+        const deltaY = endCenterY - startCenterY;
+        const scaleX = fly.endRect.width / (fly.startRect.width || 1);
+        const scaleY = fly.endRect.height / (fly.startRect.height || 1);
+        const arcY = -14;
+
+        const animation = flyEl.animate([
+          {
+            transform: 'translate(0px, 0px) scale(1)',
+            boxShadow: '0 4px 10px rgba(22, 67, 84, 0.12)'
+          },
+          {
+            offset: 0.45,
+            transform: `translate(${deltaX * 0.45}px, ${deltaY * 0.45 + arcY}px) scale(1.06)`,
+            boxShadow: '0 10px 24px rgba(22, 67, 84, 0.22)'
+          },
+          {
+            transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`,
+            boxShadow: '0 4px 10px rgba(22, 67, 84, 0.08)'
+          }
+        ], {
+          duration: 220,
+          easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+        });
+
+        let finished = false;
+        const onComplete = () => {
+          if (finished) return;
+          finished = true;
+          flyEl.remove();
+          keyEl.classList.remove('incoming');
+          keyEl.classList.remove('pop');
+          void keyEl.offsetWidth;
+          keyEl.classList.add('pop');
+          setTimeout(() => keyEl.classList.remove('pop'), 200);
+        };
+        animation.onfinish = onComplete;
+        animation.oncancel = onComplete;
+      }
+
+      function removeTypedLetter(typedIndex, slotEl) {
+        if (isTransitioning || getMode().keuzes > 0) return;
+        const letter = typedLetters[typedIndex];
+        if (!letter) return;
+        const keyBtn = flagKeypad.querySelector(`[data-key="${letter.toUpperCase()}"]`);
+        let fly = null;
+        if (keyBtn && typeof keyBtn.getBoundingClientRect === 'function' && slotEl && typeof slotEl.getBoundingClientRect === 'function' && typeof keyBtn.animate === 'function' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          const startRect = slotEl.getBoundingClientRect();
+          const endRect = keyBtn.getBoundingClientRect();
+          if (startRect.width && startRect.height && endRect.width && endRect.height) {
+            fly = { char: letter.toUpperCase(), startRect, endRect };
+          }
+        }
+        typedLetters.splice(typedIndex, 1);
+        renderFlagSlots();
+        flagCheckBtn.disabled = typedLetters.length !== fillableCount;
+        if (fly) animateFlagLetterFlyBack(fly, keyBtn);
+      }
+
+      function getMode() {
+        return ANSWER_MODES[selectedAnswerMode] || ANSWER_MODES['3'];
+      }
+
+      function getPool() {
+        const pool = allFlags.filter((flag) => selectedContinents.has(flag.continent));
+        return pool.length >= 2 ? pool : allFlags;
+      }
+
+      function buildChoices(correct) {
+        const mode = getMode();
+        const pool = getPool();
+        const choiceCount = Math.min(mode.keuzes, pool.length);
+        const others = shuffle(pool.filter((country) => country.id !== correct.id));
+        const fallback = shuffle(allFlags.filter((country) => country.id !== correct.id && !pool.some((p) => p.id === country.id)));
+        const distractors = [];
+        const seen = new Set([normalizeName(correct.label)]);
+        for (const country of [...others, ...fallback]) {
+          if (distractors.length >= choiceCount - 1) break;
+          const key = normalizeName(country.label);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          distractors.push(country);
+        }
+        return shuffle([correct, ...distractors]);
+      }
+
+      function renderProgress() {
+        answerProgress.replaceChildren();
+        for (let index = 0; index < totalRounds; index += 1) {
+          const li = document.createElement('li');
+          li.textContent = '○';
+          li.setAttribute('aria-label', `Ronde ${index + 1}`);
+          answerProgress.append(li);
+        }
+      }
+
+      function buildKeypad() {
+        flagKeypad.replaceChildren();
+        const rows = [
+          ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+          ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+          ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+          ['backspace']
+        ];
+        rows.forEach((rowKeys) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'flag-keypad-row';
+          rowKeys.forEach((key) => {
+            if (key === 'backspace') {
+              const backBtn = appendKey('backspace', '⌫', rowEl);
+              backBtn.classList.add('flag-key-wide');
+            } else {
+              appendKey(key, key, rowEl);
+            }
+          });
+          flagKeypad.append(rowEl);
+        });
+      }
+
+      function appendKey(key, display, parent = flagKeypad) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flag-key';
+        btn.dataset.key = key;
+        btn.textContent = display;
+        if (key === 'backspace') {
+          btn.setAttribute('aria-label', 'Wis laatste letter');
+        } else {
+          btn.setAttribute('aria-label', `Letter ${key}`);
+        }
+        btn.addEventListener('click', () => handleKeypadInput(key, btn));
+        parent.append(btn);
+        return btn;
+      }
+
+      function updateSessionLabel() {
+        const mode = getMode();
+        const continentText = [...selectedContinents].join(', ');
+        sessionLabel.textContent = mode.keuzes > 0
+          ? `${continentText} • ${mode.keuzes} keuzes`
+          : `${continentText} • typ de naam`;
+      }
+
+      function startGame() {
+        clearTimeout(roundTimeoutId);
+        roundTimeoutId = null;
+        isTransitioning = false;
+
+        const pool = getPool();
+        totalRounds = Math.min(MAX_ROUNDS, pool.length);
+        gameCountries = shuffle(pool).slice(0, totalRounds);
+        currentRound = 0;
+        score = 0;
+
+        renderProgress();
+        updateSessionLabel();
+        buildKeypad();
+
+        modeSelection.hidden = true;
+        gameSession.hidden = false;
+        gameResult.hidden = true;
+        trophy.hidden = true;
+        flagCard.hidden = false;
+        flagQuestion.hidden = false;
+        feedback.hidden = false;
+        feedback.className = 'game-feedback';
+        feedback.textContent = '';
+
+        showRound();
+      }
+
+      function showRound() {
+        isTransitioning = false;
+        clearTimeout(roundTimeoutId);
+        roundTimeoutId = null;
+        currentCountry = gameCountries[currentRound];
+
+        flagImage.src = getFlagSrc(currentCountry);
+        flagImage.alt = 'Te raden vlag';
+
+        feedback.className = 'game-feedback';
+        feedback.textContent = '';
+
+        const mode = getMode();
+        if (mode.keuzes > 0) {
+          flagInputContainer.hidden = true;
+          answerOptions.hidden = false;
+          answerOptions.replaceChildren();
+
+          buildChoices(currentCountry).forEach((country) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.label = country.label;
+            button.textContent = country.label;
+            button.addEventListener('click', () => checkAnswer(country.label, button));
+            answerOptions.append(button);
+          });
+        } else {
+          answerOptions.hidden = true;
+          answerOptions.replaceChildren();
+          flagInputContainer.hidden = false;
+          setupFlagSlots(currentCountry.label);
+          flagKeypad.querySelectorAll('button').forEach((btn) => { btn.disabled = false; });
+        }
+      }
+
+      function handleKeypadInput(key, sourceEl = null) {
+        if (isTransitioning || getMode().keuzes > 0) return;
+        if (key === 'backspace') {
+          typedLetters.pop();
+        } else if (/^[a-z]$/i.test(key)) {
+          if (typedLetters.length >= fillableCount) return;
+          const fly = prepareFlagLetterFly(key.toUpperCase(), sourceEl);
+          typedLetters.push(key.toLowerCase());
+          renderFlagSlots();
+          if (fly) animateFlagLetterFly(fly, sourceEl);
+          flagCheckBtn.disabled = typedLetters.length !== fillableCount;
+          return;
+        } else {
+          return;
+        }
+        renderFlagSlots();
+        flagCheckBtn.disabled = typedLetters.length !== fillableCount;
+      }
+
+      function checkAnswer(submittedLabel, chosenButton) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        const isCorrect = normalizeName(submittedLabel) === normalizeName(currentCountry.label);
+
+        if (getMode().keuzes > 0) {
+          if (chosenButton) {
+            answerOptions.querySelectorAll('button').forEach((button) => {
+              button.disabled = true;
+              if (button.dataset.label === currentCountry.label) {
+                button.classList.add('correct');
+              } else if (button === chosenButton && !isCorrect) {
+                button.classList.add('incorrect');
+              }
+            });
+          }
+        } else {
+          flagCheckBtn.disabled = true;
+          flagKeypad.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          flagWordSlots.classList.add(isCorrect ? 'correct' : 'incorrect');
+          const slotEls = flagWordSlots.querySelectorAll('.flag-letter-slot');
+          // Groen-golf van links naar rechts, zoals in dieren-raden.
+          // Stap per vakje nooit meer dan 90 ms en nooit meer dan ~1 s totaal.
+          const waveStep = slotEls.length > 1 ? Math.min(90, Math.floor(1000 / (slotEls.length - 1))) : 0;
+          let typedIndex = 0;
+          getFlatSlots().forEach((slot, index) => {
+            const slotEl = slotEls[index];
+            if (!slotEl) return;
+            if (isCorrect) {
+              setTimeout(() => {
+                slotEl.classList.add('correct', 'correct-wave');
+              }, index * waveStep);
+              return;
+            }
+            if (slot.locked) return;
+            const typed = typedLetters[typedIndex++] || '';
+            slotEl.classList.add(normalizeName(typed) === normalizeName(slot.expected) ? 'correct' : 'incorrect');
+          });
+        }
+
+        const progressItem = answerProgress.children[currentRound];
+        if (progressItem) {
+          progressItem.textContent = isCorrect ? '😊' : '😢';
+          if (typeof replaceEmojisInElement === 'function') {
+            replaceEmojisInElement(progressItem, { basePath: BASE_PATH });
+          }
+          progressItem.className = isCorrect ? 'correct' : 'incorrect';
+          progressItem.setAttribute('aria-label', `Ronde ${currentRound + 1}: ${isCorrect ? 'goed' : 'fout'}`);
+        }
+
+        score += isCorrect ? 1 : 0;
+        feedback.className = `game-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        if (isCorrect) {
+          feedback.textContent = 'Goed geraden!';
+        } else {
+          feedback.replaceChildren();
+          const prefix = document.createElement('span');
+          prefix.textContent = 'Bijna! Het juiste antwoord is ';
+          feedback.append(prefix);
+          const label = document.createElement('span');
+          label.className = 'feedback-target-word';
+          label.textContent = currentCountry.label;
+          feedback.append(label);
+          const suffix = document.createElement('span');
+          suffix.textContent = '.';
+          feedback.append(suffix);
+          if (typeof replaceEmojisInElement === 'function') {
+            replaceEmojisInElement(feedback, { basePath: BASE_PATH });
+          }
+        }
+
+        const delay = isCorrect ? 1500 : 2800;
+        roundTimeoutId = setTimeout(() => {
+          currentRound += 1;
+          if (currentRound < totalRounds) {
+            showRound();
+          } else {
+            endGame();
+          }
+          isTransitioning = false;
+        }, delay);
+      }
+
+      function endGame() {
+        flagImage.removeAttribute('src');
+        flagCard.hidden = true;
+        flagQuestion.hidden = true;
+        answerOptions.hidden = true;
+        answerOptions.replaceChildren();
+        flagInputContainer.hidden = true;
+        feedback.hidden = true;
+
+        const perfect = score === totalRounds;
+        const ratio = totalRounds > 0 ? score / totalRounds : 0;
+        const rewardEmoji = totalRounds <= 0 || ratio < 0.25
+          ? ''
+          : score >= totalRounds
+            ? '🏆'
+            : ratio >= 0.8
+              ? '🥇'
+              : ratio >= 0.5
+                ? '🥈'
+                : '🥉';
+        if (rewardEmoji) {
+          trophy.textContent = rewardEmoji;
+          if (typeof replaceEmojisInElement === 'function') {
+            replaceEmojisInElement(trophy, { basePath: BASE_PATH });
+          }
+          trophy.hidden = false;
+        } else {
+          trophy.hidden = true;
+        }
+        resultTitle.textContent = perfect ? 'Gefeliciteerd!' : 'Goed gedaan!';
+        scoreText.textContent = `Je hebt ${score} van de ${totalRounds} vlaggen goed geraden.`;
+        gameResult.hidden = false;
+        if (typeof restartBtn.focus === 'function') {
+          restartBtn.focus({ preventScroll: true });
+        }
+      }
+
+      answerModeOptions.querySelectorAll('button').forEach((button) => {
+        button.addEventListener('click', () => {
+          answerModeOptions.querySelectorAll('button').forEach((btn) => {
+            btn.classList.toggle('selected', btn === button);
+            btn.setAttribute('aria-pressed', btn === button ? 'true' : 'false');
+          });
+          selectedAnswerMode = button.dataset.answerMode;
+        });
+      });
+
+      function renderContinentCheckboxes(container, continents, onToggle) {
+        container.replaceChildren();
+        continents.forEach((continent) => {
+          const label = document.createElement('label');
+          label.className = 'continent-option';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.value = continent;
+          checkbox.autocomplete = 'off';
+          checkbox.checked = false;
+          checkbox.addEventListener('change', () => onToggle(continent, checkbox.checked));
+          const text = document.createElement('span');
+          text.textContent = continent;
+          label.append(checkbox, text);
+          container.append(label);
+        });
+      }
+
+      function buildContinentOptions() {
+        const continents = [...new Set(allFlags.map((flag) => flag.continent))].sort((a, b) => a.localeCompare(b, 'nl'));
+        renderContinentCheckboxes(continentOptions, continents, (continent, isChecked) => {
+          if (isChecked) {
+            selectedContinents.add(continent);
+          } else {
+            selectedContinents.delete(continent);
+          }
+          doorgaanBtn.disabled = selectedContinents.size === 0;
+        });
+      }
+
+      function resetContinentSelection() {
+        selectedContinents.clear();
+        continentOptions.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.checked = false;
+        });
+        doorgaanBtn.disabled = true;
+      }
+
+      doorgaanBtn.addEventListener('click', () => {
+        if (selectedContinents.size === 0) return;
+        startGame();
+      });
+
+      flagStyleToggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          use8BitFlags = !use8BitFlags;
+          try {
+            localStorage.setItem(STORAGE_KEY_8BIT, use8BitFlags ? '1' : '0');
+          } catch {
+            // Negeer als localStorage niet beschikbaar is.
+          }
+          syncFlagStyle();
+        });
+      });
+
+      buildContinentOptions();
+      resetContinentSelection();
+      syncFlagStyle();
+
+      window.addEventListener('pageshow', () => {
+        resetContinentSelection();
+        resetCheatsheetSelection();
+      });
+
+      flagCheckBtn.addEventListener('click', () => {
+        if (!flagCheckBtn.disabled) {
+          checkAnswer(getSubmittedFlagName());
+        }
+      });
+
+      restartBtn.addEventListener('click', () => startGame());
+
+      changeSetupBtn.addEventListener('click', () => {
+        clearTimeout(roundTimeoutId);
+        roundTimeoutId = null;
+        isTransitioning = false;
+        gameSession.hidden = true;
+        gameResult.hidden = true;
+        feedback.hidden = false;
+        modeSelection.hidden = false;
+      });
+
+      // Cheatsheet: alle vlaggen uit vlaggenBank, gegroepeerd per continent.
+      const cheatVisible = new Set();
+      let cheatBuilt = false;
+
+      function getCheatContinents() {
+        return [...new Set(allFlags.map((flag) => flag.continent))].sort((a, b) => a.localeCompare(b, 'nl'));
+      }
+
+      function buildCheatsheet() {
+        if (cheatBuilt) return;
+        cheatBuilt = true;
+
+        const continents = getCheatContinents();
+
+        continents.forEach((continent, continentIndex) => {
+          const flags = allFlags
+            .filter((flag) => flag.continent === continent)
+            .sort((a, b) => a.label.localeCompare(b.label, 'nl'));
+
+          const section = document.createElement('section');
+          section.className = 'cheat-section';
+          section.dataset.continent = continent;
+
+          const body = document.createElement('div');
+          body.className = 'cheat-section-body';
+          body.id = `cheat-section-body-${continentIndex}`;
+
+          const header = document.createElement('button');
+          header.type = 'button';
+          header.className = 'cheat-section-header';
+          header.setAttribute('aria-expanded', 'true');
+          header.setAttribute('aria-controls', body.id);
+
+          const title = document.createElement('span');
+          title.className = 'cheat-section-title';
+          title.textContent = continent;
+
+          const count = document.createElement('span');
+          count.className = 'cheat-section-count';
+          count.textContent = `${flags.length} ${flags.length === 1 ? 'land' : 'landen'}`;
+
+          const arrow = document.createElement('span');
+          arrow.className = 'cheat-section-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+
+          header.append(title, count, arrow);
+          header.addEventListener('click', () => {
+            const expanded = header.getAttribute('aria-expanded') !== 'true';
+            header.setAttribute('aria-expanded', String(expanded));
+            body.hidden = !expanded;
+          });
+
+          const grid = document.createElement('div');
+          grid.className = 'cheat-grid';
+          flags.forEach((flag) => {
+            const card = document.createElement('figure');
+            card.className = 'cheat-card';
+
+            const img = document.createElement('img');
+            img.dataset.flagId = flag.id;
+            img.src = getFlagSrc(flag);
+            img.alt = `Vlag van ${flag.label}`;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+
+            const caption = document.createElement('figcaption');
+            caption.textContent = flag.label;
+
+            card.append(img, caption);
+            grid.append(card);
+          });
+          body.append(grid);
+
+          section.append(header, body);
+          cheatSections.append(section);
+        });
+
+        buildCheatChips(continents);
+        syncCheatVisibility(continents);
+      }
+
+      function buildCheatChips(continents) {
+        renderContinentCheckboxes(cheatChips, continents, (continent, isChecked) => {
+          if (isChecked) {
+            cheatVisible.add(continent);
+          } else {
+            cheatVisible.delete(continent);
+          }
+          syncCheatVisibility(continents);
+        });
+      }
+
+      function syncCheatVisibility(continents) {
+        cheatChips.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.checked = cheatVisible.has(checkbox.value);
+        });
+
+        cheatSections.querySelectorAll('.cheat-section').forEach((section) => {
+          section.hidden = !cheatVisible.has(section.dataset.continent);
+        });
+      }
+
+      function resetCheatsheetSelection() {
+        if (!cheatBuilt) return;
+        cheatVisible.clear();
+        cheatSections.querySelectorAll('.cheat-section').forEach((section) => {
+          const header = section.querySelector('.cheat-section-header');
+          const body = section.querySelector('.cheat-section-body');
+          if (header) header.setAttribute('aria-expanded', 'true');
+          if (body) body.hidden = false;
+        });
+        syncCheatVisibility(getCheatContinents());
+      }
+
+      function openCheatsheet() {
+        buildCheatsheet();
+        modeSelection.hidden = true;
+        cheatsheet.hidden = false;
+        window.scrollTo(0, 0);
+        if (typeof cheatsheetBack.focus === 'function') {
+          cheatsheetBack.focus({ preventScroll: true });
+        }
+      }
+
+      function closeCheatsheet() {
+        cheatsheet.hidden = true;
+        modeSelection.hidden = false;
+      }
+
+      cheatsheetBtn.addEventListener('click', openCheatsheet);
+      cheatsheetBack.addEventListener('click', closeCheatsheet);
+
+      window.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (gameSession.hidden || !gameResult.hidden || getMode().keuzes > 0 || isTransitioning) return;
+        const blurKeypadFocus = () => {
+          if (event.isTrusted && document.activeElement && document.activeElement.closest && document.activeElement.closest('#flag-question')) {
+            document.activeElement.blur();
+          }
+        };
+        const lowerKey = event.key.toLowerCase();
+        if (/^[a-z]$/.test(lowerKey)) {
+          event.preventDefault();
+          blurKeypadFocus();
+          const keyBtn = flagKeypad.querySelector(`[data-key="${event.key.toUpperCase()}"]`);
+          handleKeypadInput(event.key, keyBtn);
+        } else if (event.key === ' ' || event.key === '-') {
+          event.preventDefault();
+          blurKeypadFocus();
+          handleKeypadInput(event.key);
+        } else if (event.key === 'Backspace') {
+          event.preventDefault();
+          blurKeypadFocus();
+          handleKeypadInput('backspace');
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          if (typedLetters.length === fillableCount && fillableCount > 0) {
+            checkAnswer(getSubmittedFlagName());
+          }
+        }
+      });
+
+      if (typeof replaceEmojisInElement === 'function') {
+        replaceEmojisInElement(document.body, { basePath: BASE_PATH });
+      }
+
+      if (typeof createGridNav === 'function') {
+        const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+        createGridNav({
+          container: modeSelection,
+          selector: 'button, input[type="checkbox"], a.back-link',
+          spatial: true,
+          isActive: () => !modeSelection.hidden,
+          isNavigable: isVisible
+        });
+        createGridNav({
+          container: document.getElementById('flag-question'),
+          selector: '#answer-options button, #flag-keypad button, #flag-check-btn',
+          spatial: true,
+          isActive: () => !gameSession.hidden && gameResult.hidden,
+          isNavigable: isVisible,
+          isSelectable: (el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true'
+        });
+        createGridNav({
+          container: gameResult,
+          selector: 'button',
+          spatial: true,
+          isActive: () => !gameSession.hidden && !gameResult.hidden,
+          isNavigable: isVisible
+        });
+        createGridNav({
+          container: cheatsheet,
+          selector: 'button, input[type="checkbox"]',
+          spatial: true,
+          isActive: () => !cheatsheet.hidden,
+          isNavigable: isVisible
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
