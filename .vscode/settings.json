@@ -1,0 +1,7 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "index.html": "over-mij.html, CNAME, .gitignore, robots.txt, sitemap.xml",
+    "spelletjes.html": "dieren-raden.html, memory.html, rekenspel.html, vakkenspel.html, vlaggen-raden.html, weegschaalsom.html"
+  }
+}
