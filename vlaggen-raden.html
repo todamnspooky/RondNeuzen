@@ -133,8 +133,6 @@
     </section>
   </main>
 
-  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
-  <script src="Data/Emoji-Data/8-Bit/Emoji-Data.js"></script>
   <script src="Data/Emoji-Data/8-Bit/Vlaggen-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
@@ -156,9 +154,19 @@
       // dus delen van echte namen (bv. 'en' in 'Verenigde') tellen nooit mee.
       const PREFILLED_WORDS = new Set(['en', 'de']);
 
-      if (typeof getEmojiSrc !== 'function' || typeof replaceEmojisInElement !== 'function') {
-        throw new Error('Emoji-data niet geladen: controleer de Emoji-Data scripttags.');
-      }
+      const EMOJI_PATHS = {
+        drie: { plat: 'Data/Emoji-Data/Normaal/Plat/keycap_3_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+0033_U+FE0F_U+20E3.png' },
+        zes: { plat: 'Data/Emoji-Data/Normaal/Plat/keycap_6_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+0036_U+FE0F_U+20E3.png' },
+        negen: { plat: 'Data/Emoji-Data/Normaal/Plat/keycap_9_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+0039_U+FE0F_U+20E3.png' },
+        toetsenbord: { plat: 'Data/Emoji-Data/Normaal/Plat/keyboard_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+2328.png' },
+        blij: { plat: 'Data/Emoji-Data/Normaal/Plat/smiling_face_with_smiling_eyes_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F60A.png' },
+        verdrietig: { plat: 'Data/Emoji-Data/Normaal/Plat/crying_face_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F622.png' },
+        trofee: { plat: 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F3C6.png' },
+        goud: { plat: 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F947.png' },
+        zilver: { plat: 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F948.png' },
+        brons: { plat: 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg', bit8: 'Data/Emoji-Data/8-Bit/emojis/U+1F949.png' }
+      };
+
       if (typeof vlaggenBank === 'undefined' || !Array.isArray(vlaggenBank)) {
         throw new Error('Vlaggen-bank niet geladen: controleer Data/Emoji-Data/8-Bit/Vlaggen-Data.js.');
       }
@@ -226,16 +234,31 @@
         return use8BitFlags ? flag.src8Bit : flag.srcNormaal;
       }
 
+      function getEmojiPath(key) {
+        const entry = EMOJI_PATHS[key];
+        if (!entry) return '';
+        return `${BASE_PATH}${use8BitFlags ? entry.bit8 : entry.plat}`;
+      }
+
+      function createEmojiImg(key) {
+        const img = document.createElement('img');
+        img.className = 'rn-emoji';
+        img.dataset.emoji = key;
+        img.src = getEmojiPath(key);
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        return img;
+      }
+
       function syncFlagStyle() {
-        const emojiStyle = use8BitFlags ? '8-bit' : 'plat';
-        if (typeof setEmojiStyle === 'function') setEmojiStyle(emojiStyle);
         if (flagGame) flagGame.classList.toggle('style-normal', !use8BitFlags);
         flagStyleToggles.forEach((btn) => {
           btn.setAttribute('aria-pressed', String(use8BitFlags));
           btn.textContent = use8BitFlags ? 'Thema: 8-bit vlaggen' : 'Thema: Normale vlaggen';
         });
         document.querySelectorAll('img.rn-emoji[data-emoji]').forEach((img) => {
-          const src = getEmojiSrc(img.dataset.emoji, BASE_PATH, emojiStyle);
+          const src = getEmojiPath(img.dataset.emoji);
           if (src) img.src = src;
         });
         cheatSections.querySelectorAll('img[data-flag-id]').forEach((img) => {
@@ -733,10 +756,7 @@
 
         const progressItem = answerProgress.children[currentRound];
         if (progressItem) {
-          progressItem.textContent = isCorrect ? '😊' : '😢';
-          if (typeof replaceEmojisInElement === 'function') {
-            replaceEmojisInElement(progressItem, { basePath: BASE_PATH });
-          }
+          progressItem.replaceChildren(createEmojiImg(isCorrect ? 'blij' : 'verdrietig'));
           progressItem.className = isCorrect ? 'correct' : 'incorrect';
           progressItem.setAttribute('aria-label', `Ronde ${currentRound + 1}: ${isCorrect ? 'goed' : 'fout'}`);
         }
@@ -757,9 +777,6 @@
           const suffix = document.createElement('span');
           suffix.textContent = '.';
           feedback.append(suffix);
-          if (typeof replaceEmojisInElement === 'function') {
-            replaceEmojisInElement(feedback, { basePath: BASE_PATH });
-          }
         }
 
         const delay = isCorrect ? 1500 : 2800;
@@ -785,20 +802,17 @@
 
         const perfect = score === totalRounds;
         const ratio = totalRounds > 0 ? score / totalRounds : 0;
-        const rewardEmoji = totalRounds <= 0 || ratio < 0.25
+        const rewardKey = totalRounds <= 0 || ratio < 0.25
           ? ''
           : score >= totalRounds
-            ? '🏆'
+            ? 'trofee'
             : ratio >= 0.8
-              ? '🥇'
+              ? 'goud'
               : ratio >= 0.5
-                ? '🥈'
-                : '🥉';
-        if (rewardEmoji) {
-          trophy.textContent = rewardEmoji;
-          if (typeof replaceEmojisInElement === 'function') {
-            replaceEmojisInElement(trophy, { basePath: BASE_PATH });
-          }
+                ? 'zilver'
+                : 'brons';
+        if (rewardKey) {
+          trophy.replaceChildren(createEmojiImg(rewardKey));
           trophy.hidden = false;
         } else {
           trophy.hidden = true;
@@ -1064,10 +1078,6 @@
           }
         }
       });
-
-      if (typeof replaceEmojisInElement === 'function') {
-        replaceEmojisInElement(document.body, { basePath: BASE_PATH });
-      }
 
       if (typeof createGridNav === 'function') {
         const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;

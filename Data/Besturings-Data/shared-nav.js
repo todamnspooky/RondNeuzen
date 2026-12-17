@@ -162,3 +162,67 @@
     items[nextIdx].focus({ preventScroll: true });
   });
 })();
+
+/* ==========================================================================
+   RONDNEUZEN.NL - AUTOMATISCHE STREAK-VLAM OP .answer-progress
+   Zet .streak-fire op de actieve reeks vanaf 4 goede antwoorden op rij.
+   ========================================================================== */
+(function initAnswerProgressStreak() {
+  const lists = [...document.querySelectorAll('.answer-progress')];
+  if (!lists.length || typeof MutationObserver !== 'function') return;
+
+  lists.forEach((list) => {
+    let updating = false;
+
+    function syncStreak() {
+      if (updating) return;
+      updating = true;
+      try {
+        const items = [...list.children];
+        let streak = 0;
+        let last = 0;
+        for (let i = 0; i < items.length; i += 1) {
+          if (items[i].classList.contains('correct')) {
+            streak += 1;
+            last = i + 1;
+          } else if (items[i].classList.contains('incorrect')) {
+            streak = 0;
+            last = i + 1;
+          } else {
+            break;
+          }
+        }
+        items.forEach((li, i) => {
+          const shouldFire = streak >= 4 && i >= last - streak && i < last;
+          if (li.classList.contains('streak-fire') !== shouldFire) {
+            li.classList.toggle('streak-fire', shouldFire);
+          }
+        });
+        if (streak >= 4 && typeof requestAnimationFrame === 'function') {
+          const start = last - streak;
+          requestAnimationFrame(() => {
+            const firstEl = items[start];
+            if (!firstEl || typeof firstEl.getAnimations !== 'function') return;
+            const refAnim = firstEl.getAnimations().find((a) => a.animationName === 'streak-pulse');
+            if (!refAnim || refAnim.startTime === null) return;
+            for (let i = start + 1; i < last; i += 1) {
+              const anim = items[i].getAnimations().find((a) => a.animationName === 'streak-pulse');
+              if (anim) anim.startTime = refAnim.startTime;
+            }
+          });
+        }
+      } finally {
+        updating = false;
+      }
+    }
+
+    const observer = new MutationObserver(syncStreak);
+    observer.observe(list, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    syncStreak();
+  });
+})();

@@ -285,17 +285,53 @@
 }
 
 .answer-progress li {
+  position: relative;
+  z-index: 1;
   display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
-  overflow: hidden;
+  overflow: visible;
   color: var(--deep-blue);
   font-size: 1.05rem;
   line-height: 1;
   background: var(--pastel-blue);
   border: 2px solid rgba(22, 67, 84, 0.35);
   border-radius: 50%;
+}
+
+.answer-progress li::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 44px;
+  height: 44px;
+  content: '';
+  background: url('../../Emoji-Data/Normaal/Plat/fire_flat.svg') center / contain no-repeat;
+  opacity: 0;
+  transform: translate(-50%, -63%) scale(0.35);
+  pointer-events: none;
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+
+.answer-progress li.streak-fire {
+  animation: streak-pulse 950ms ease-in-out infinite alternate;
+}
+
+.answer-progress li.streak-fire::after {
+  opacity: 0.92;
+  transform: translate(-50%, -63%) scale(1);
+}
+
+@keyframes streak-pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  100% {
+    transform: scale(1.08);
+  }
 }
 
 .answer-progress li.correct {

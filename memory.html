@@ -141,7 +141,6 @@
     </section>
   </main>
 
-  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
@@ -167,9 +166,28 @@
       throw new Error('Ongeldige dierenbank: controleer Data/Games-Data/Plaatjes-Dieren/Dieren-Data.js.');
     }
 
-    const applyEmojis = (el) => {
-      if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(el);
+    const EMOJI_PATHS = {
+      '♾️': 'Data/Emoji-Data/Normaal/Plat/infinity_flat.svg',
+      '❤️': 'Data/Emoji-Data/Normaal/Plat/red_heart_flat.svg',
+      '🤍': 'Data/Emoji-Data/Normaal/Plat/white_heart_flat.svg',
+      '🐰': 'Data/Emoji-Data/Normaal/Plat/rabbit_face_flat.svg',
+      '🐱': 'Data/Emoji-Data/Normaal/Plat/cat_face_flat.svg',
+      '🐸': 'Data/Emoji-Data/Normaal/Plat/frog_flat.svg',
+      '🦊': 'Data/Emoji-Data/Normaal/Plat/fox_flat.svg',
+      '😁': 'Data/Emoji-Data/Normaal/Plat/beaming_face_with_smiling_eyes_flat.svg',
+      '😎': 'Data/Emoji-Data/Normaal/Plat/smiling_face_with_sunglasses_flat.svg',
+      '⚔️': 'Data/Emoji-Data/Normaal/Plat/crossed_swords_flat.svg'
     };
+
+    function createEmojiImg(key) {
+      const img = document.createElement('img');
+      img.className = 'rn-emoji';
+      img.src = EMOJI_PATHS[key] || '';
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      return img;
+    }
 
     const playerSelection = document.querySelector('#player-selection');
     const memorySetup = document.querySelector('#memory-setup');
@@ -243,16 +261,15 @@
 
     function updateLivesDisplay() {
       if (selectedLives === 'infinite') {
-        livesDisplay.textContent = '♾️';
-        applyEmojis(livesDisplay);
+        livesDisplay.replaceChildren(createEmojiImg('♾️'));
         livesDisplay.setAttribute('aria-label', 'Onbeperkt aantal levens');
         return;
       }
 
-      const fullHearts = '❤️'.repeat(remainingLives);
-      const emptyHearts = '🤍'.repeat(maxLives - remainingLives);
-      livesDisplay.textContent = fullHearts + emptyHearts;
-      applyEmojis(livesDisplay);
+      const nodes = [];
+      for (let i = 0; i < remainingLives; i += 1) nodes.push(createEmojiImg('❤️'));
+      for (let i = 0; i < maxLives - remainingLives; i += 1) nodes.push(createEmojiImg('🤍'));
+      livesDisplay.replaceChildren(...nodes);
       livesDisplay.setAttribute('aria-label', `${remainingLives} van de ${maxLives} levens over`);
     }
 
@@ -311,17 +328,14 @@
         versusScoreboard.hidden = true;
         feedback.textContent = '';
       } else {
-        player1Avatar.textContent = playerAvatars[1];
-        player2Avatar.textContent = playerAvatars[2];
-        applyEmojis(player1Avatar);
-        applyEmojis(player2Avatar);
+        player1Avatar.replaceChildren(createEmojiImg(playerAvatars[1]));
+        player2Avatar.replaceChildren(createEmojiImg(playerAvatars[2]));
         player1Score.textContent = '0';
         player2Score.textContent = '0';
         updateActivePlayerUI();
         soloStatus.hidden = true;
         versusScoreboard.hidden = false;
-        feedback.textContent = `${playerAvatars[1]} Speler 1 mag beginnen!`;
-        applyEmojis(feedback);
+        feedback.replaceChildren(createEmojiImg(playerAvatars[1]), ' Speler 1 mag beginnen!');
       }
 
       const deck = createDeck(totalPairs);
@@ -390,12 +404,10 @@
         trophy.hidden = false;
 
         if (scores[1] > scores[2]) {
-          resultTitle.textContent = `${playerAvatars[1]} wint!`;
-          applyEmojis(resultTitle);
+          resultTitle.replaceChildren(createEmojiImg(playerAvatars[1]), ' wint!');
           scoreText.textContent = `Met ${scores[1]} : ${scores[2]}`;
         } else if (scores[2] > scores[1]) {
-          resultTitle.textContent = `${playerAvatars[2]} wint!`;
-          applyEmojis(resultTitle);
+          resultTitle.replaceChildren(createEmojiImg(playerAvatars[2]), ' wint!');
           scoreText.textContent = `Met ${scores[2]} : ${scores[1]}`;
         } else {
           resultTitle.textContent = 'Gelijkspel!';
@@ -444,10 +456,11 @@
           } else {
             player2Score.textContent = String(scores[2]);
           }
-          feedback.textContent = matchedPairs < totalPairs
-            ? `Goed zo! ${playerAvatars[currentPlayer]} Speler ${currentPlayer} mag nog een keer!`
-            : 'Alle dieren gevonden!';
-          applyEmojis(feedback);
+          if (matchedPairs < totalPairs) {
+            feedback.replaceChildren('Goed zo! ', createEmojiImg(playerAvatars[currentPlayer]), ` Speler ${currentPlayer} mag nog een keer!`);
+          } else {
+            feedback.textContent = 'Alle dieren gevonden!';
+          }
         }
 
         if (matchedPairs === totalPairs) {
@@ -504,8 +517,7 @@
             flippedCards = [];
             currentPlayer = currentPlayer === 1 ? 2 : 1;
             updateActivePlayerUI();
-            feedback.textContent = `${playerAvatars[currentPlayer]} Speler ${currentPlayer} is aan de beurt!`;
-            applyEmojis(feedback);
+            feedback.replaceChildren(createEmojiImg(playerAvatars[currentPlayer]), ` Speler ${currentPlayer} is aan de beurt!`);
             isBoardLocked = false;
           }, 1400);
         }
@@ -517,8 +529,11 @@
         selectedPlayers = Number(button.dataset.players);
         const isSinglePlayer = selectedPlayers === 1;
 
-        setupModeLabel.textContent = isSinglePlayer ? '1 Speler 😁' : '2 Spelers 😎 ⚔️ 😎';
-        applyEmojis(setupModeLabel);
+        if (isSinglePlayer) {
+          setupModeLabel.replaceChildren('1 Speler ', createEmojiImg('😁'));
+        } else {
+          setupModeLabel.replaceChildren('2 Spelers ', createEmojiImg('😎'), ' ', createEmojiImg('⚔️'), ' ', createEmojiImg('😎'));
+        }
         livesGroup.hidden = !isSinglePlayer;
         avatarsGroup.hidden = isSinglePlayer;
         updateAvatarPickersUI();
@@ -611,7 +626,6 @@
         isNavigable: isVisible
       });
     }
-    if (typeof replaceEmojisInElement === 'function') applyEmojis(document.body);
   </script>
 </body>
 </html>

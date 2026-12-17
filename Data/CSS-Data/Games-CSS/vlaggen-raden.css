@@ -558,6 +558,18 @@
   letter-spacing: 0.04em;
 }
 
+.flag-game:not(.style-normal) .answer-progress li::after {
+  background-image: url('../../Emoji-Data/8-Bit/emojis/U+1F525.png');
+  transform: translate(-50%, -68%) scale(0.35);
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.flag-game:not(.style-normal) .answer-progress li.streak-fire::after {
+  transform: translate(-50%, -68%) scale(1);
+}
+
 @media (hover: hover) {
   .answer-options button:not(:disabled):hover {
     transform: translateY(-2px) scale(1.10);

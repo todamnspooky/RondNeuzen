@@ -125,7 +125,6 @@
     </section>
   </main>
 
-  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Rekenspel/Sommen-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
@@ -588,8 +587,9 @@
 
       const progressItem = answerProgress[currentRound];
       if (progressItem) {
-        progressItem.textContent = isCorrect ? '😊' : '😢';
-        if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(progressItem);
+        progressItem.replaceChildren(createEmojiImg(isCorrect
+          ? 'Data/Emoji-Data/Normaal/Plat/smiling_face_with_smiling_eyes_flat.svg'
+          : 'Data/Emoji-Data/Normaal/Plat/crying_face_flat.svg'));
         progressItem.className = isCorrect ? 'correct' : 'incorrect';
         progressItem.setAttribute('aria-label', isCorrect ? `Ronde ${currentRound + 1}: goed` : `Ronde ${currentRound + 1}: fout`);
       }
@@ -658,7 +658,15 @@
       modeSelection.hidden = false;
     });
 
-    if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+    function createEmojiImg(src) {
+      const img = document.createElement('img');
+      img.className = 'rn-emoji';
+      img.src = src;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      return img;
+    }
 
     if (typeof createGridNav === 'function') {
       const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;

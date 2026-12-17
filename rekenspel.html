@@ -132,7 +132,6 @@
     </section>
   </main>
 
-  <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
   <script src="Data/Games-Data/Rekenspel/Sommen-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
@@ -467,8 +466,9 @@
       }
 
       if (progressItem) {
-        progressItem.textContent = isCorrect ? '😊' : '😢';
-        if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(progressItem);
+        progressItem.replaceChildren(createEmojiImg(isCorrect
+          ? 'Data/Emoji-Data/Normaal/Plat/smiling_face_with_smiling_eyes_flat.svg'
+          : 'Data/Emoji-Data/Normaal/Plat/crying_face_flat.svg'));
         progressItem.className = isCorrect ? 'correct' : 'incorrect';
         progressItem.setAttribute('aria-label', isCorrect ? `Ronde ${currentRound + 1}: goed` : `Ronde ${currentRound + 1}: fout`);
       }
@@ -488,10 +488,17 @@
           if (mathInputContainer) mathInputContainer.hidden = true;
           const perfectScore = score === 10;
           const ratio = score / 10;
-          const rewardEmoji = perfectScore ? '🏆' : ratio >= 0.8 ? '🥇' : ratio >= 0.5 ? '🥈' : ratio >= 0.25 ? '🥉' : '';
-          if (rewardEmoji) {
-            trophy.textContent = rewardEmoji;
-            if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(trophy);
+          const rewardSrc = perfectScore
+            ? 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg'
+            : ratio >= 0.8
+              ? 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg'
+              : ratio >= 0.5
+                ? 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg'
+                : ratio >= 0.25
+                  ? 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg'
+                  : '';
+          if (rewardSrc) {
+            trophy.replaceChildren(createEmojiImg(rewardSrc));
             trophy.hidden = false;
           } else {
             trophy.hidden = true;
@@ -615,7 +622,16 @@
       tableSelection.hidden = true;
       modeSelection.hidden = false;
     });
-    if (typeof replaceEmojisInElement === 'function') replaceEmojisInElement(document.body);
+
+    function createEmojiImg(src) {
+      const img = document.createElement('img');
+      img.className = 'rn-emoji';
+      img.src = src;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      return img;
+    }
 
     if (typeof createGridNav === 'function') {
       const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
