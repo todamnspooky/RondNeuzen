@@ -72,6 +72,17 @@
       </div>
 
       <div class="setup-group">
+        <p class="setup-label">Kies moeilijkheid</p>
+        <div class="difficulty-options" id="difficulty-options" aria-label="Kies moeilijkheid">
+          <button type="button" class="selected" data-difficulty="alle" aria-pressed="true">Alles</button>
+          <button type="button" data-difficulty="makkelijk" aria-pressed="false">Makkelijk</button>
+          <button type="button" data-difficulty="gemiddeld" aria-pressed="false">Gemiddeld</button>
+          <button type="button" data-difficulty="moeilijk" aria-pressed="false">Moeilijk</button>
+        </div>
+        <p class="difficulty-hint" id="difficulty-hint" hidden></p>
+      </div>
+
+      <div class="setup-group">
         <p class="setup-label">Kies continent(en)</p>
         <div class="continent-options" id="continent-options" aria-label="Kies een of meer continenten"></div>
       </div>
@@ -181,6 +192,7 @@
           id: entry.id,
           label: entry.label,
           continent: entry.continent,
+          moeilijkheid: entry.moeilijkheid || '',
           src8Bit: `${BASE_PATH}${entry.src}`,
           srcNormaal: `${BASE_PATH}${entry.srcNormaal || entry.src}`
         });
@@ -194,6 +206,8 @@
       const modeSelection = document.getElementById('mode-selection');
       const answerModeOptions = document.getElementById('answer-mode-options');
       const continentOptions = document.getElementById('continent-options');
+      const difficultyOptions = document.getElementById('difficulty-options');
+      const difficultyHint = document.getElementById('difficulty-hint');
       const doorgaanBtn = document.getElementById('doorgaan-btn');
       const flagStyleToggles = document.querySelectorAll('.flag-style-toggle');
       const gameSession = document.getElementById('game-session');
@@ -220,13 +234,7 @@
       const cheatSections = document.getElementById('cheat-sections');
       const cheatsheetBack = document.getElementById('cheatsheet-back');
 
-      const STORAGE_KEY_8BIT = 'vlaggen_8bit';
       let use8BitFlags = false;
-      try {
-        use8BitFlags = localStorage.getItem(STORAGE_KEY_8BIT) === '1';
-      } catch {
-        use8BitFlags = false;
-      }
 
       const flagById = new Map(allFlags.map((flag) => [flag.id, flag]));
 
@@ -268,6 +276,7 @@
       }
 
       let selectedAnswerMode = '3';
+      let selectedDifficulty = 'alle';
       const selectedContinents = new Set();
       let gameCountries = [];
       let currentRound = 0;
@@ -552,8 +561,59 @@
       }
 
       function getPool() {
-        const pool = allFlags.filter((flag) => selectedContinents.has(flag.continent));
-        return pool.length >= 2 ? pool : allFlags;
+        const continentPool = allFlags.filter((flag) => selectedContinents.has(flag.continent));
+        const base = continentPool.length >= 2 ? continentPool : allFlags;
+        if (selectedDifficulty === 'alle') return base;
+        const primary = base.filter((flag) => flag.moeilijkheid === selectedDifficulty);
+        if (primary.length >= MAX_ROUNDS) return primary;
+        const rest = base.filter((flag) => flag.moeilijkheid !== selectedDifficulty);
+        const orderedRest = [
+          ...rest.filter((flag) => flag.moeilijkheid === 'gemiddeld'),
+          ...rest.filter((flag) => flag.moeilijkheid !== 'gemiddeld')
+        ];
+        return [...primary, ...orderedRest.slice(0, Math.max(0, MAX_ROUNDS - primary.length))];
+      }
+
+      function syncDifficultyAvailability() {
+        const continentPool = selectedContinents.size > 0
+          ? allFlags.filter((flag) => selectedContinents.has(flag.continent))
+          : allFlags;
+
+        const available = new Set(['alle']);
+        continentPool.forEach((flag) => {
+          if (flag.moeilijkheid) available.add(flag.moeilijkheid);
+        });
+
+        if (!available.has(selectedDifficulty)) {
+          selectedDifficulty = available.has('gemiddeld') ? 'gemiddeld' : 'alle';
+        }
+
+        difficultyOptions.querySelectorAll('button').forEach((btn) => {
+          const diff = btn.dataset.difficulty;
+          const isAvail = available.has(diff);
+          const isSelected = diff === selectedDifficulty;
+          btn.disabled = !isAvail;
+          btn.classList.toggle('selected', isSelected);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+      }
+
+      function syncDifficultyHint() {
+        syncDifficultyAvailability();
+        if (!difficultyHint) return;
+        const onlyMedium = [...selectedContinents].filter((continent) => {
+          const flags = allFlags.filter((flag) => flag.continent === continent);
+          return flags.length > 0 && flags.every((flag) => flag.moeilijkheid === 'gemiddeld');
+        });
+        if (onlyMedium.length > 0) {
+          const listText = onlyMedium.length === 1
+            ? onlyMedium[0]
+            : `${onlyMedium.slice(0, -1).join(', ')} en ${onlyMedium[onlyMedium.length - 1]}`;
+          difficultyHint.textContent = `${listText} ${onlyMedium.length === 1 ? 'heeft' : 'hebben'} alleen Gemiddeld.`;
+          difficultyHint.hidden = false;
+        } else {
+          difficultyHint.hidden = true;
+        }
       }
 
       function buildChoices(correct) {
@@ -835,6 +895,14 @@
         });
       });
 
+      difficultyOptions.querySelectorAll('button').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.disabled) return;
+          selectedDifficulty = button.dataset.difficulty;
+          syncDifficultyAvailability();
+        });
+      });
+
       function renderContinentCheckboxes(container, continents, onToggle) {
         container.replaceChildren();
         continents.forEach((continent) => {
@@ -862,6 +930,7 @@
             selectedContinents.delete(continent);
           }
           doorgaanBtn.disabled = selectedContinents.size === 0;
+          syncDifficultyHint();
         });
       }
 
@@ -871,6 +940,7 @@
           checkbox.checked = false;
         });
         doorgaanBtn.disabled = true;
+        syncDifficultyHint();
       }
 
       doorgaanBtn.addEventListener('click', () => {
@@ -881,11 +951,6 @@
       flagStyleToggles.forEach((btn) => {
         btn.addEventListener('click', () => {
           use8BitFlags = !use8BitFlags;
-          try {
-            localStorage.setItem(STORAGE_KEY_8BIT, use8BitFlags ? '1' : '0');
-          } catch {
-            // Negeer als localStorage niet beschikbaar is.
-          }
           syncFlagStyle();
         });
       });
