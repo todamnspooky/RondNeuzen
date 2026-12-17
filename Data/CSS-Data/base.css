@@ -213,6 +213,15 @@ label,
   touch-action: manipulation;
 }
 
+.rn-emoji {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  vertical-align: -0.18em;
+  pointer-events: none;
+}
+
 /* ==========================================================================
    Vaste Navigatie & Logo
    ========================================================================== */

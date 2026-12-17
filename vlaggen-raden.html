@@ -53,19 +53,19 @@
         <p class="setup-label">Kies hoe je antwoordt</p>
         <div class="lives-options" id="answer-mode-options" aria-label="Kies hoe je antwoordt">
           <button type="button" class="selected" data-answer-mode="3" aria-pressed="true">
-            <span class="option-icon" aria-hidden="true">3️⃣</span>
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" data-emoji="drie" src="Data/Emoji-Data/Normaal/Plat/keycap_3_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
             <span class="option-title">3 keuzes</span>
           </button>
           <button type="button" data-answer-mode="6" aria-pressed="false">
-            <span class="option-icon" aria-hidden="true">6️⃣</span>
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" data-emoji="zes" src="Data/Emoji-Data/Normaal/Plat/keycap_6_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
             <span class="option-title">6 keuzes</span>
           </button>
           <button type="button" data-answer-mode="9" aria-pressed="false">
-            <span class="option-icon" aria-hidden="true">9️⃣</span>
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" data-emoji="negen" src="Data/Emoji-Data/Normaal/Plat/keycap_9_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
             <span class="option-title">9 keuzes</span>
           </button>
           <button type="button" data-answer-mode="input" aria-pressed="false">
-            <span class="option-icon" aria-hidden="true">⌨️</span>
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" data-emoji="toetsenbord" src="Data/Emoji-Data/Normaal/Plat/keyboard_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
             <span class="option-title">Zelf invullen</span>
           </button>
         </div>
@@ -122,7 +122,7 @@
       <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
 
       <section class="game-result" id="game-result" aria-live="polite" hidden>
-        <div class="trophy" id="trophy" aria-hidden="true" hidden>🏆</div>
+        <div class="trophy" id="trophy" aria-hidden="true" hidden><img class="rn-emoji" data-emoji="trofee" src="Data/Emoji-Data/Normaal/Plat/trophy_flat.svg" alt="" aria-hidden="true" draggable="false"></div>
         <h2 id="result-title">Goed gedaan!</h2>
         <p id="score-text"></p>
         <div class="game-actions">
@@ -134,6 +134,7 @@
   </main>
 
   <script src="Data/Emoji-Data/Normaal/Emoji-Data.js"></script>
+  <script src="Data/Emoji-Data/8-Bit/Emoji-Data.js"></script>
   <script src="Data/Emoji-Data/8-Bit/Vlaggen-Data.js"></script>
   <script src="Data/Besturings-Data/shared-nav.js"></script>
   <script src="Data/Besturings-Data/grid-nav.js"></script>
@@ -226,10 +227,16 @@
       }
 
       function syncFlagStyle() {
+        const emojiStyle = use8BitFlags ? '8-bit' : 'plat';
+        if (typeof setEmojiStyle === 'function') setEmojiStyle(emojiStyle);
         if (flagGame) flagGame.classList.toggle('style-normal', !use8BitFlags);
         flagStyleToggles.forEach((btn) => {
           btn.setAttribute('aria-pressed', String(use8BitFlags));
           btn.textContent = use8BitFlags ? 'Thema: 8-bit vlaggen' : 'Thema: Normale vlaggen';
+        });
+        document.querySelectorAll('img.rn-emoji[data-emoji]').forEach((img) => {
+          const src = getEmojiSrc(img.dataset.emoji, BASE_PATH, emojiStyle);
+          if (src) img.src = src;
         });
         cheatSections.querySelectorAll('img[data-flag-id]').forEach((img) => {
           const flag = flagById.get(img.dataset.flagId);

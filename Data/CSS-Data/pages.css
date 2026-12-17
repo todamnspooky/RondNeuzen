@@ -20,6 +20,41 @@
   line-height: 1.6;
 }
 
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 5px 24px 5px 12px;
+  color: var(--soft-white);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--deep-blue);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(22, 67, 84, 0.16);
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.hero-cta svg {
+  width: auto;
+  height: 38px;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .hero-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(22, 67, 84, 0.22);
+  }
+}
+
+.hero-cta:active {
+  transform: translateY(1px) scale(0.98);
+}
+
 .profile-link {
   margin: 24px 0 0;
   text-align: center;

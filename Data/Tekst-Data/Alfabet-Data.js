@@ -64,16 +64,19 @@ const klankenBank = Object.freeze([
   Object.freeze({ teken: 'ai', categorie: 'klinker', type: 'bijzondere-klank', aantalLetters: 2 }),
   Object.freeze({ teken: 'oi', categorie: 'klinker', type: 'bijzondere-klank', aantalLetters: 2 }),
 
-  // Vaste spellingpatronen (-eeuw, -ieuw, -uw)
+  // Vaste spellingpatronen (-eeuw, -ieuw, -uw, -eer, -oor, -eur)
   Object.freeze({ teken: 'eeuw', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 4 }),
   Object.freeze({ teken: 'ieuw', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 4 }),
   Object.freeze({ teken: 'uw', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 2 }),
+  Object.freeze({ teken: 'eer', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 3 }),
+  Object.freeze({ teken: 'oor', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 3 }),
+  Object.freeze({ teken: 'eur', categorie: 'spellingpatroon', type: 'vast-spellingpatroon', aantalLetters: 3 }),
 
   // Eenduidige medeklinkers
   Object.freeze({ teken: 'b', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
   Object.freeze({ teken: 'd', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
   Object.freeze({ teken: 'f', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
-  Object.freeze({ teken: 'g', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
+  Object.freeze({ teken: 'g', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1, klankId: 'g-ch' }),
   Object.freeze({ teken: 'h', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
   Object.freeze({ teken: 'j', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
   Object.freeze({ teken: 'k', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
@@ -89,11 +92,12 @@ const klankenBank = Object.freeze([
   Object.freeze({ teken: 'z', categorie: 'medeklinker', type: 'medeklinker', aantalLetters: 1 }),
 
   // Medeklinkercombinaties (meerdere letters voor één medeklinkerklank)
-  Object.freeze({ teken: 'ch', categorie: 'medeklinker', type: 'medeklinkercombinatie', aantalLetters: 2 }),
+  Object.freeze({ teken: 'ch', categorie: 'medeklinker', type: 'medeklinkercombinatie', aantalLetters: 2, klankId: 'g-ch' }),
   Object.freeze({ teken: 'ng', categorie: 'medeklinker', type: 'medeklinkercombinatie', aantalLetters: 2 }),
 
   // Gangbare medeklinkerclusters
   Object.freeze({ teken: 'nk', categorie: 'medeklinker', type: 'medeklinkercluster', aantalLetters: 2 }),
   Object.freeze({ teken: 'sch', categorie: 'medeklinker', type: 'medeklinkercluster', aantalLetters: 3 }),
-  Object.freeze({ teken: 'cht', categorie: 'medeklinker', type: 'medeklinkercluster', aantalLetters: 3 })
+  Object.freeze({ teken: 'cht', categorie: 'medeklinker', type: 'medeklinkercluster', aantalLetters: 3 }),
+  Object.freeze({ teken: 'schr', categorie: 'medeklinker', type: 'medeklinkercluster', aantalLetters: 4 })
 ]);

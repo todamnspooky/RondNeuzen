@@ -286,6 +286,12 @@
   image-rendering: auto;
 }
 
+.flag-game:not(.style-normal) .rn-emoji {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
 .flag-question {
   padding: 24px 20px 26px;
   background: rgba(248, 252, 253, 0.8);
