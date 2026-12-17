@@ -35,8 +35,8 @@
       <div class="setup-group">
         <p class="setup-label">Kies wat je wilt doen</p>
         <div class="clock-play-options" id="play-mode-options" aria-label="Kies wat je wilt doen">
-          <button type="button" class="selected" data-play-mode="read" aria-pressed="true">Kijk de klok</button>
-          <button type="button" data-play-mode="set" aria-pressed="false">Zet de klok</button>
+          <button type="button" class="selected" data-play-mode="read" aria-pressed="true">Klok kijken</button>
+          <button type="button" data-play-mode="set" aria-pressed="false">Klok zetten</button>
         </div>
       </div>
 
@@ -581,7 +581,7 @@
       function updateSessionLabel() {
         const typeLabel = CLOCK_TYPE_LABELS[clockType] || 'Analoge klok';
         const levelLabel = LEVEL_CONFIG[selectedLevel].label;
-        const modeLabel = playMode === 'set' ? 'Zet de klok' : `Kijk de klok (${selectedChoiceCount} keuzes)`;
+        const modeLabel = playMode === 'set' ? 'Klok zetten' : `Klok kijken (${selectedChoiceCount} keuzes)`;
         sessionLabel.textContent = `${typeLabel} • ${levelLabel} • ${modeLabel}`;
       }
 
