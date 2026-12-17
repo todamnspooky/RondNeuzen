@@ -1618,20 +1618,20 @@ html.gamepad-active .maker-edge-hit:focus {
     color: var(--soft-white);
   }
 
-  .control-key:not(:disabled):hover {
+  html:not(.rn-touch) .control-key:not(:disabled):hover {
     color: var(--soft-white);
     background: var(--deep-blue);
     transform: translateY(-2px);
   }
 
-  .command-chip:not(:disabled):hover {
+  html:not(.rn-touch) .command-chip:not(:disabled):hover {
     color: var(--soft-white);
     background: var(--error-color);
     border-color: var(--error-color);
     transform: translateY(-2px);
   }
 
-  .action-btn:not(:disabled):hover {
+  html:not(.rn-touch) .action-btn:not(:disabled):hover {
     transform: translateY(-2px);
   }
 

@@ -237,6 +237,7 @@
   let synthesizing = false;
 
   document.addEventListener('pointerdown', (e) => {
+    document.documentElement.classList.toggle('rn-touch', e.pointerType === 'touch' || e.pointerType === 'pen');
     suppressed = null;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const target = e.target && e.target.closest ? e.target.closest('button:not(:disabled), a[href]') : null;
@@ -299,6 +300,12 @@
       }
     }, 0);
   }, true);
+
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      document.documentElement.classList.remove('rn-touch');
+    }
+  }, { passive: true });
 
   document.addEventListener('pointercancel', (e) => {
     if (pressed && e.pointerId === pressed.pointerId) {
