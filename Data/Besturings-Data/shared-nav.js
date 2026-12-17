@@ -233,8 +233,11 @@
 (function initForgivingPointerClicks() {
   let pressed = null;
   const pendingClicks = new Set();
+  let suppressed = null;
+  let synthesizing = false;
 
   document.addEventListener('pointerdown', (e) => {
+    suppressed = null;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const target = e.target && e.target.closest ? e.target.closest('button:not(:disabled), a[href]') : null;
     if (!target) {
@@ -251,6 +254,14 @@
   }, true);
 
   document.addEventListener('click', (e) => {
+    if (!synthesizing && suppressed && Date.now() < suppressed.expiresAt) {
+      if (e.target === suppressed.target || suppressed.target.contains(e.target)) {
+        suppressed = null;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        return;
+      }
+    }
     pendingClicks.forEach((entry) => {
       if (e.target === entry.target || entry.target.contains(e.target)) {
         entry.clicked = true;
@@ -273,7 +284,13 @@
     setTimeout(() => {
       pendingClicks.delete(entry);
       if (!entry.clicked && entry.target && entry.target.isConnected && !entry.target.disabled) {
-        entry.target.click();
+        suppressed = { target: entry.target, expiresAt: Date.now() + 350 };
+        synthesizing = true;
+        try {
+          entry.target.click();
+        } finally {
+          synthesizing = false;
+        }
       }
     }, 0);
   }, true);
