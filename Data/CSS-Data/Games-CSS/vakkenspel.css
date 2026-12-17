@@ -3,6 +3,7 @@
    ========================================================================== */
 
 .vakkenspel-game {
+  --door-default: #8c5a2b;
   width: min(100% - 48px, 920px);
 }
 
@@ -75,7 +76,7 @@
 }
 
 .vakkenspel-level-options button:active {
-  background: #245e70;
+  background: var(--deep-blue-hover);
   transform: translateY(-2px) scale(1.06);
 }
 
@@ -179,7 +180,7 @@
 }
 
 .picker-side-btn:not(:disabled):active {
-  background: #245e70;
+  background: var(--deep-blue-hover);
   transform: scale(0.96);
 }
 
@@ -390,10 +391,10 @@ html.gamepad-active .maker-cell.cell-filled .maker-cell-hit:focus {
 .maker-cell.wall-right { --wr: -4px 0 0 0 var(--deep-blue); }
 .maker-cell.wall-bottom { --wb: 0 -4px 0 0 var(--deep-blue); }
 .maker-cell.wall-left { --wl: 4px 0 0 0 var(--deep-blue); }
-.maker-cell.door-top { --wt: 0 4px 0 0 var(--door-color-top, #8c5a2b); }
-.maker-cell.door-right { --wr: -4px 0 0 0 var(--door-color-right, #8c5a2b); }
-.maker-cell.door-bottom { --wb: 0 -4px 0 0 var(--door-color-bottom, #8c5a2b); }
-.maker-cell.door-left { --wl: 4px 0 0 0 var(--door-color-left, #8c5a2b); }
+.maker-cell.door-top { --wt: 0 4px 0 0 var(--door-color-top, var(--door-default)); }
+.maker-cell.door-right { --wr: -4px 0 0 0 var(--door-color-right, var(--door-default)); }
+.maker-cell.door-bottom { --wb: 0 -4px 0 0 var(--door-color-bottom, var(--door-default)); }
+.maker-cell.door-left { --wl: 4px 0 0 0 var(--door-color-left, var(--door-default)); }
 
 .maker-cell.cell-filled {
   background: var(--deep-blue);
@@ -484,7 +485,7 @@ html.gamepad-active .maker-edge-hit:focus {
   width: clamp(20px, 4vw, 30px);
   height: clamp(20px, 4vw, 30px);
   background: var(--soft-white);
-  border: 2px solid #8c5a2b;
+  border: 2px solid var(--door-default);
   border-radius: 50%;
   box-shadow: 0 2px 5px rgba(22, 67, 84, 0.22);
   pointer-events: none;
@@ -765,10 +766,10 @@ html.gamepad-active .maker-edge-hit:focus {
 .picker-mini-cell.wall-right { --wr: -2px 0 0 0 var(--wall-color, var(--deep-blue)); }
 .picker-mini-cell.wall-bottom { --wb: 0 -2px 0 0 var(--wall-color, var(--deep-blue)); }
 .picker-mini-cell.wall-left { --wl: 2px 0 0 0 var(--wall-color, var(--deep-blue)); }
-.picker-mini-cell.door-top { --wt: 0 2px 0 0 var(--door-color-top, #8c5a2b); }
-.picker-mini-cell.door-right { --wr: -2px 0 0 0 var(--door-color-right, #8c5a2b); }
-.picker-mini-cell.door-bottom { --wb: 0 -2px 0 0 var(--door-color-bottom, #8c5a2b); }
-.picker-mini-cell.door-left { --wl: 2px 0 0 0 var(--door-color-left, #8c5a2b); }
+.picker-mini-cell.door-top { --wt: 0 2px 0 0 var(--door-color-top, var(--door-default)); }
+.picker-mini-cell.door-right { --wr: -2px 0 0 0 var(--door-color-right, var(--door-default)); }
+.picker-mini-cell.door-bottom { --wb: 0 -2px 0 0 var(--door-color-bottom, var(--door-default)); }
+.picker-mini-cell.door-left { --wl: 2px 0 0 0 var(--door-color-left, var(--door-default)); }
 
 .picker-mini-lock {
   position: absolute;
@@ -778,7 +779,7 @@ html.gamepad-active .maker-edge-hit:focus {
   width: 14px;
   height: 14px;
   background: var(--soft-white);
-  border: 1.5px solid #8c5a2b;
+  border: 1.5px solid var(--door-default);
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(22, 67, 84, 0.25);
   pointer-events: none;
@@ -1011,19 +1012,19 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .vakkenspel-cell.door-top:not(.door-unlocked-top) {
-  --wt: 0 4px 0 0 var(--door-color-top, #8c5a2b);
+  --wt: 0 4px 0 0 var(--door-color-top, var(--door-default));
 }
 
 .vakkenspel-cell.door-right:not(.door-unlocked-right) {
-  --wr: -4px 0 0 0 var(--door-color-right, #8c5a2b);
+  --wr: -4px 0 0 0 var(--door-color-right, var(--door-default));
 }
 
 .vakkenspel-cell.door-bottom:not(.door-unlocked-bottom) {
-  --wb: 0 -4px 0 0 var(--door-color-bottom, #8c5a2b);
+  --wb: 0 -4px 0 0 var(--door-color-bottom, var(--door-default));
 }
 
 .vakkenspel-cell.door-left:not(.door-unlocked-left) {
-  --wl: 4px 0 0 0 var(--door-color-left, #8c5a2b);
+  --wl: 4px 0 0 0 var(--door-color-left, var(--door-default));
 }
 
 .door-lock-badge {
@@ -1036,7 +1037,7 @@ html.gamepad-active .maker-edge-hit:focus {
   font-size: 1.35rem;
   line-height: 1;
   background: var(--soft-white);
-  border: 2px solid #8c5a2b;
+  border: 2px solid var(--door-default);
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(22, 67, 84, 0.2);
   pointer-events: none;
@@ -1448,23 +1449,23 @@ html.gamepad-active .maker-edge-hit:focus {
 }
 
 .arrow-up {
-  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_up_flat.svg');
-  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_up_flat.svg');
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4L21 19H3Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4L21 19H3Z' fill='black'/%3E%3C/svg%3E");
 }
 
 .arrow-down {
-  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_down_flat.svg');
-  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_down_flat.svg');
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20L3 5H21Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20L3 5H21Z' fill='black'/%3E%3C/svg%3E");
 }
 
 .arrow-left {
-  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_left_flat.svg');
-  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_left_flat.svg');
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12L19 3V21Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12L19 3V21Z' fill='black'/%3E%3C/svg%3E");
 }
 
 .arrow-right {
-  -webkit-mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_right_flat.svg');
-  mask-image: url('../../Emoji-Data/Normaal/Plat/simple_arrow_right_flat.svg');
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12L5 21V3Z' fill='black'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12L5 21V3Z' fill='black'/%3E%3C/svg%3E");
 }
 
 .control-key-label {
@@ -1609,7 +1610,7 @@ html.gamepad-active .maker-edge-hit:focus {
 
 @media (hover: hover) {
   .vakkenspel-level-options button:hover {
-    background: #245e70;
+    background: var(--deep-blue-hover);
     transform: translateY(-2px) scale(1.10);
   }
 
@@ -1648,7 +1649,7 @@ html.gamepad-active .maker-edge-hit:focus {
   }
 
   .picker-side-btn:not(:disabled):hover {
-    background: #245e70;
+    background: var(--deep-blue-hover);
     transform: translateY(-2px);
   }
 }

@@ -160,7 +160,7 @@
 
 @media (hover: hover) {
   .math-key:not(:disabled):hover {
-    background: #e2f1f6;
+    background: var(--pastel-blue);
     transform: translateY(-2px);
   }
 }

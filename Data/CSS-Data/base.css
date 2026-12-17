@@ -1,10 +1,11 @@
 /* ==========================================================================
-   RONDNEUZEN.NL - GEDEELDE BASISSTIJL (Huisstijl, Fonts & Navigatie)
+   GEDEELDE BASISSTIJL (Huisstijl, Fonts & Navigatie)
    ========================================================================== */
 
 :root {
   --pastel-blue: #cfeaf3;
   --deep-blue: #164354;
+  --deep-blue-hover: #245e70;
   --soft-white: #f8fcfd;
   --accent: #f2b6a0;
   --secondary-text: #356878;

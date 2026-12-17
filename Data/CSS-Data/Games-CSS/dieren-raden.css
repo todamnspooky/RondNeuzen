@@ -17,12 +17,12 @@
 }
 
 #difficulty-selection .table-options button:first-child:active {
-  background: #245e70;
+  background: var(--deep-blue-hover);
 }
 
 @media (hover: hover) {
   #difficulty-selection .table-options button:first-child:hover {
-    background: #245e70;
+    background: var(--deep-blue-hover);
   }
 }
 

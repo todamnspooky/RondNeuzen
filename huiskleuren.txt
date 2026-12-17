@@ -14,7 +14,12 @@ Pastel Blauw (Achtergrond)
 Deep Blue (Donker blauw)
   HEX: #164354
   RGB: 22, 67, 84
-  Gebruik: Tekst, iconen, borders, buttons, hover-effecten
+  Gebruik: Tekst, iconen, borders, buttons
+
+Deep Blue Hover (Knop hover/actief)
+  HEX: #245E70
+  RGB: 36, 94, 112
+  Gebruik: Hover- en active-status van donkere knoppen en memorykaarten
 
 Soft White (Bijna wit)
   HEX: #F8FCFD
@@ -64,6 +69,7 @@ QUICK REFERENCE (Kopiëren)
 ==========================
 #CFEAF3  Pastel Blue
 #164354  Deep Blue
+#245E70  Deep Blue Hover
 #F8FCFD  Soft White
 #F2B6A0  Accent
 #356878  Secondary Text

@@ -226,7 +226,7 @@
   }
 
   .memory-card:not(:disabled):not([aria-disabled="true"]):hover .card-back {
-    background: #245e70;
+    background: var(--deep-blue-hover);
   }
 }
 
