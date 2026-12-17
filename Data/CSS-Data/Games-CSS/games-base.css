@@ -439,7 +439,7 @@
 
 .game-result[data-tier="perfect"] .trophy::before,
 .game-result[data-tier="perfect"] .trophy::after {
-  content: '✦';
+  content: '\2726';
   position: absolute;
   font-size: 1.35rem;
   color: #f0b429;

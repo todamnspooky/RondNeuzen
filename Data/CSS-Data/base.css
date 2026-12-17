@@ -317,12 +317,12 @@ html.gamepad-active .menu-toggle:focus + .menu-button {
 }
 
 .menu-button::before {
-  content: '☰';
+  content: '\2630';
   transition: opacity 180ms ease;
 }
 
 .menu-toggle:checked + .menu-button::before {
-  content: '✕';
+  content: '\2715';
 }
 
 @media (hover: hover) {
