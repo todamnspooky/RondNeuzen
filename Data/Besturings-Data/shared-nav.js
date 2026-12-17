@@ -255,7 +255,10 @@
 
   document.addEventListener('click', (e) => {
     if (!synthesizing && suppressed && Date.now() < suppressed.expiresAt) {
-      if (e.target === suppressed.target || suppressed.target.contains(e.target)) {
+      const sameTarget = e.target === suppressed.target || suppressed.target.contains(e.target);
+      const nearSameSpot = Number.isFinite(e.clientX) && Number.isFinite(e.clientY)
+        && Math.hypot(e.clientX - suppressed.x, e.clientY - suppressed.y) <= 48;
+      if (sameTarget || nearSameSpot) {
         suppressed = null;
         e.stopImmediatePropagation();
         e.preventDefault();
@@ -281,10 +284,12 @@
 
     const entry = { target: current.target, clicked: false };
     pendingClicks.add(entry);
+    const upX = e.clientX;
+    const upY = e.clientY;
     setTimeout(() => {
       pendingClicks.delete(entry);
       if (!entry.clicked && entry.target && entry.target.isConnected && !entry.target.disabled) {
-        suppressed = { target: entry.target, expiresAt: Date.now() + 350 };
+        suppressed = { target: entry.target, x: upX, y: upY, expiresAt: Date.now() + 350 };
         synthesizing = true;
         try {
           entry.target.click();
