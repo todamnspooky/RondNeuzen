@@ -390,6 +390,7 @@
       feedback.hidden = true;
 
       if (selectedPlayers === 1) {
+        result.dataset.tier = didWin ? 'perfect' : 'loss';
         trophy.hidden = !didWin;
         resultTitle.textContent = didWin ? 'Gefeliciteerd!' : 'Bijna!';
 
@@ -401,6 +402,7 @@
           scoreText.textContent = `Je levens zijn op. Je hebt ${matchedPairs} van de ${totalPairs} setjes gevonden.`;
         }
       } else {
+        result.dataset.tier = 'perfect';
         trophy.hidden = false;
 
         if (scores[1] > scores[2]) {

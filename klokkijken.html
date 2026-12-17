@@ -687,28 +687,14 @@
         answerOptions.hidden = true;
         clockInputControls.hidden = true;
         feedback.hidden = true;
+        applyGameResult({
+          resultEl: result,
+          trophyEl: trophy,
+          titleEl: resultTitle,
+          score,
+          total: TOTAL_ROUNDS
+        });
         result.hidden = false;
-
-        const perfectScore = score === TOTAL_ROUNDS;
-        const ratio = score / TOTAL_ROUNDS;
-        const rewardSrc = perfectScore
-          ? 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg'
-          : ratio >= 0.8
-            ? 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg'
-            : ratio >= 0.5
-              ? 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg'
-              : ratio >= 0.25
-                ? 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg'
-                : '';
-
-        if (rewardSrc) {
-          trophy.replaceChildren(createEmojiImg(rewardSrc));
-          trophy.hidden = false;
-        } else {
-          trophy.hidden = true;
-        }
-
-        resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
         scoreText.textContent = `Je hebt ${score} van de ${TOTAL_ROUNDS} goed!`;
       }
 

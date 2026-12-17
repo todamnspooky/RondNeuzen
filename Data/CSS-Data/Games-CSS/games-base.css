@@ -411,6 +411,178 @@
   transform: translateY(-2px) scale(1.10);
 }
 
+.game-result[data-tier="perfect"],
+.game-result[data-tier="gold"],
+.game-result[data-tier="silver"],
+.game-result[data-tier="bronze"] {
+  position: relative;
+  overflow: hidden;
+  animation: rnResultPop 420ms cubic-bezier(0.22, 1.24, 0.36, 1) both;
+}
+
+.game-result[data-tier="none"],
+.game-result[data-tier="loss"] {
+  animation: rnResultSoft 320ms ease-out both;
+}
+
+.game-result[data-tier="perfect"] {
+  border-color: rgba(235, 179, 40, 0.55);
+  box-shadow: 0 12px 28px rgba(235, 179, 40, 0.16), 0 6px 16px rgba(22, 67, 84, 0.08);
+}
+
+.game-result[data-tier="perfect"] .trophy {
+  position: relative;
+  display: inline-block;
+  animation: rnTrophyCelebrate 780ms cubic-bezier(0.22, 1.35, 0.36, 1) 110ms both;
+  filter: drop-shadow(0 6px 14px rgba(245, 184, 46, 0.45));
+}
+
+.game-result[data-tier="perfect"] .trophy::before,
+.game-result[data-tier="perfect"] .trophy::after {
+  content: '✦';
+  position: absolute;
+  font-size: 1.35rem;
+  color: #f0b429;
+  pointer-events: none;
+  opacity: 0;
+  animation: rnSparkle 1.4s ease-out 260ms infinite;
+}
+
+.game-result[data-tier="perfect"] .trophy::before {
+  top: 4px;
+  left: -26px;
+}
+
+.game-result[data-tier="perfect"] .trophy::after {
+  bottom: 10px;
+  right: -24px;
+  font-size: 1.1rem;
+  animation-delay: 560ms;
+}
+
+.game-result[data-tier="gold"] .trophy {
+  display: inline-block;
+  animation: rnMedalBounce 620ms cubic-bezier(0.22, 1.28, 0.36, 1) 100ms both;
+  filter: drop-shadow(0 5px 12px rgba(245, 184, 46, 0.36));
+}
+
+.game-result[data-tier="silver"] .trophy {
+  display: inline-block;
+  animation: rnMedalBounce 540ms cubic-bezier(0.22, 1.18, 0.36, 1) 90ms both;
+  filter: drop-shadow(0 4px 10px rgba(130, 155, 175, 0.35));
+}
+
+.game-result[data-tier="bronze"] .trophy {
+  display: inline-block;
+  animation: rnMedalBounce 540ms cubic-bezier(0.22, 1.18, 0.36, 1) 90ms both;
+  filter: drop-shadow(0 4px 10px rgba(186, 118, 68, 0.3));
+}
+
+.game-result[data-tier] h2 {
+  animation: rnFadeUp 340ms ease-out 90ms both;
+}
+
+.game-result[data-tier] p {
+  animation: rnFadeUp 340ms ease-out 150ms both;
+}
+
+.game-result[data-tier] .game-actions {
+  animation: rnFadeUp 340ms ease-out 210ms both;
+}
+
+@keyframes rnResultPop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rnResultSoft {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rnTrophyCelebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18) rotate(8deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes rnMedalBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(-10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1) translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rnFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rnSparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(0deg);
+  }
+  40% {
+    opacity: 0.95;
+    transform: scale(1.15) rotate(18deg);
+  }
+  75% {
+    opacity: 0;
+    transform: scale(0.75) rotate(35deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-result[data-tier],
+  .game-result[data-tier] .trophy,
+  .game-result[data-tier] .trophy::before,
+  .game-result[data-tier] .trophy::after,
+  .game-result[data-tier] h2,
+  .game-result[data-tier] p,
+  .game-result[data-tier] .game-actions {
+    animation: none !important;
+  }
+}
+
 @keyframes shake {
   0%, 100% {
     transform: translateX(0);

@@ -610,9 +610,13 @@
         } else {
           scaleQuestion.hidden = true;
           feedback.hidden = true;
-          const perfectScore = score === gameRounds.length;
-          trophy.hidden = !perfectScore;
-          resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
+          applyGameResult({
+            resultEl: result,
+            trophyEl: trophy,
+            titleEl: resultTitle,
+            score,
+            total: gameRounds.length
+          });
           scoreText.textContent = `Je hebt ${score} van de ${gameRounds.length} sommen goed gewogen.`;
           result.hidden = false;
           if (typeof restartButton.focus === 'function') {

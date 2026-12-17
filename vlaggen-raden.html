@@ -860,24 +860,20 @@
         flagInputContainer.hidden = true;
         feedback.hidden = true;
 
-        const perfect = score === totalRounds;
-        const ratio = totalRounds > 0 ? score / totalRounds : 0;
-        const rewardKey = totalRounds <= 0 || ratio < 0.25
-          ? ''
-          : score >= totalRounds
-            ? 'trofee'
-            : ratio >= 0.8
-              ? 'goud'
-              : ratio >= 0.5
-                ? 'zilver'
-                : 'brons';
-        if (rewardKey) {
-          trophy.replaceChildren(createEmojiImg(rewardKey));
-          trophy.hidden = false;
-        } else {
-          trophy.hidden = true;
-        }
-        resultTitle.textContent = perfect ? 'Gefeliciteerd!' : 'Goed gedaan!';
+        const tierRewards = {
+          perfect: 'trofee',
+          gold: 'goud',
+          silver: 'zilver',
+          bronze: 'brons'
+        };
+        applyGameResult({
+          resultEl: gameResult,
+          trophyEl: trophy,
+          titleEl: resultTitle,
+          score,
+          total: totalRounds,
+          createRewardEl: (tier) => tierRewards[tier] ? createEmojiImg(tierRewards[tier]) : null
+        });
         scoreText.textContent = `Je hebt ${score} van de ${totalRounds} vlaggen goed geraden.`;
         gameResult.hidden = false;
         if (typeof restartBtn.focus === 'function') {

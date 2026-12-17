@@ -626,9 +626,13 @@
         letterKeyboard.hidden = true;
         feedback.hidden = true;
 
-        const perfect = score === 10;
-        trophy.hidden = !perfect;
-        resultTitle.textContent = perfect ? 'Gefeliciteerd!' : 'Goed gedaan!';
+        applyGameResult({
+          resultEl: gameResult,
+          trophyEl: trophy,
+          titleEl: resultTitle,
+          score,
+          total: 10
+        });
         scoreText.textContent = `Je hebt ${score} van de 10 dieren goed gespeld.`;
         gameResult.hidden = false;
         if (typeof restartBtn.focus === 'function') {

@@ -1,6 +1,9 @@
 /* ==========================================================================
-   RONDNEUZEN.NL - GEDEELDE NAVIGATIE TOETSENBORD-BESTURING
-   Pijltjes + Spatie/Enter + Escape voor .games-link, #menu-toggle en .menu
+   RONDNEUZEN.NL - GEDEELDE NAVIGATIE & GAME-HELPERS
+   - Toetsenbord-besturing voor .games-link, #menu-toggle en .menu
+   - Automatische streak-vlam op .answer-progress
+   - Vergevingsgezinde pointer-clicks op knoppen en links
+   - Gedeelde winscherm-helper (applyGameResult) voor percentage-spellen
    ========================================================================== */
 
 (function initSharedNav() {
@@ -281,3 +284,79 @@
     }
   }, true);
 })();
+
+/* ==========================================================================
+   RONDNEUZEN.NL - GEDEELDE WINSCHERM-HELPER VOOR PERCENTAGE-SPELLEN
+   Bepaalt tier (perfect/gold/silver/bronze/none), medaille-icoon en titel.
+   ========================================================================== */
+function applyGameResult({
+  resultEl = document.getElementById('game-result'),
+  trophyEl = document.getElementById('trophy'),
+  titleEl = document.getElementById('result-title'),
+  score = 0,
+  total = 0,
+  createRewardEl = null
+} = {}) {
+  const ratio = total > 0 ? score / total : 0;
+  const tier = total <= 0 || ratio < 0.25
+    ? 'none'
+    : score >= total
+      ? 'perfect'
+      : ratio >= 0.8
+        ? 'gold'
+        : ratio >= 0.5
+          ? 'silver'
+          : 'bronze';
+
+  const rewardSrcMap = {
+    perfect: 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg',
+    gold: 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg',
+    silver: 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg',
+    bronze: 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg',
+    none: ''
+  };
+
+  const tierTitles = {
+    perfect: 'Gefeliciteerd!',
+    gold: 'Knap gedaan!',
+    silver: 'Goed gedaan!',
+    bronze: 'Goed geprobeerd!',
+    none: 'Nog even oefenen!'
+  };
+
+  const rewardSrc = rewardSrcMap[tier];
+  if (resultEl) {
+    resultEl.dataset.tier = tier;
+  }
+
+  if (trophyEl) {
+    if (rewardSrc) {
+      let node = null;
+      if (typeof createRewardEl === 'function') {
+        node = createRewardEl(tier, rewardSrc);
+      } else {
+        const img = document.createElement('img');
+        img.className = 'rn-emoji';
+        img.src = rewardSrc;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        node = img;
+      }
+      if (node) {
+        trophyEl.replaceChildren(node);
+        trophyEl.hidden = false;
+      } else {
+        trophyEl.hidden = true;
+      }
+    } else {
+      trophyEl.hidden = true;
+    }
+  }
+
+  if (titleEl) {
+    titleEl.textContent = tierTitles[tier];
+  }
+
+  return { tier, title: tierTitles[tier], rewardSrc };
+}

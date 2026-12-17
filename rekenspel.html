@@ -486,24 +486,13 @@
           mathQuestion.hidden = true;
           feedback.hidden = true;
           if (mathInputContainer) mathInputContainer.hidden = true;
-          const perfectScore = score === 10;
-          const ratio = score / 10;
-          const rewardSrc = perfectScore
-            ? 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg'
-            : ratio >= 0.8
-              ? 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg'
-              : ratio >= 0.5
-                ? 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg'
-                : ratio >= 0.25
-                  ? 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg'
-                  : '';
-          if (rewardSrc) {
-            trophy.replaceChildren(createEmojiImg(rewardSrc));
-            trophy.hidden = false;
-          } else {
-            trophy.hidden = true;
-          }
-          resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
+          applyGameResult({
+            resultEl: result,
+            trophyEl: trophy,
+            titleEl: resultTitle,
+            score,
+            total: 10
+          });
           scoreText.textContent = `Je hebt ${score} van de 10 sommen goed.`;
           result.hidden = false;
           if (typeof restartButton.focus === 'function') {
