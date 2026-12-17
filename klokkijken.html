@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klokkijken | Rondneuzen</title>
+  <link rel="icon" href="Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
+  <link rel="manifest" href="Data/Favicon/site.webmanifest">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/klokkijken.css">
+</head>
+<body>
+  <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
+  <a href="spelletjes.html" class="games-link" aria-label="Naar spelletjes"><img src="Data/Logo/Controller.webp" alt=""></a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle">
+  <label for="menu-toggle" class="menu-button" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <nav class="menu" aria-label="Hoofdnavigatie">
+    <a href="index.html">Home</a>
+    <a href="over-mij.html">Over mij</a>
+  </nav>
+
+  <main class="game-shell clock-game">
+    <section class="game-setup clock-setup" id="mode-selection">
+      <p class="eyebrow">Hoe laat is het?</p>
+      <h1>Klokkijken</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies wat je wilt doen</p>
+        <div class="clock-play-options" id="play-mode-options" aria-label="Kies wat je wilt doen">
+          <button type="button" class="selected" data-play-mode="read" aria-pressed="true">Kijk de klok</button>
+          <button type="button" data-play-mode="set" aria-pressed="false">Zet de klok</button>
+        </div>
+      </div>
+
+      <div class="setup-group" id="answer-mode-group">
+        <p class="setup-label">Kies hoe je antwoordt</p>
+        <div class="lives-options clock-choice-options" id="answer-mode-options" aria-label="Kies hoe je antwoordt">
+          <button type="button" class="selected" data-answer-mode="3" aria-pressed="true">
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/keycap_3_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
+            <span class="option-title">3 keuzes</span>
+          </button>
+          <button type="button" data-answer-mode="6" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/keycap_6_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
+            <span class="option-title">6 keuzes</span>
+          </button>
+          <button type="button" data-answer-mode="9" aria-pressed="false">
+            <span class="option-icon" aria-hidden="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/keycap_9_flat.svg" alt="" aria-hidden="true" draggable="false"></span>
+            <span class="option-title">9 keuzes</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies het type klok</p>
+        <div class="clock-type-options" id="clock-type-options" aria-label="Kies het type klok">
+          <button type="button" class="selected" data-clock-type="analog" aria-pressed="true">Analoog</button>
+          <button type="button" data-clock-type="digital12" aria-pressed="false">Digitaal 12u</button>
+          <button type="button" data-clock-type="digital24" aria-pressed="false">Digitaal 24u</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies welk niveau je wilt oefenen</p>
+        <div class="grid-options clock-level-options" id="clock-level-options" aria-label="Kies welk niveau je wilt oefenen">
+          <button type="button" data-level="hour">Heel uur</button>
+          <button type="button" data-level="half">Half uur</button>
+          <button type="button" data-level="quarter">Kwartier</button>
+          <button type="button" data-level="five">5 minuten</button>
+          <button type="button" class="clock-level-wide" data-level="minute">Op de minuut</button>
+        </div>
+      </div>
+
+      <a href="spelletjes.html" class="back-link">Terug</a>
+    </section>
+
+    <section class="game-session" id="game-session" hidden>
+      <p class="eyebrow" id="session-label"></p>
+      <h2 class="clock-prompt" id="clock-prompt">Hoe laat is het?</h2>
+
+      <div class="clock-stage" id="clock-stage">
+        <svg class="clock-svg is-readonly" id="clock-svg" viewBox="0 0 240 240" role="img" aria-label="Analoge klok">
+          <g id="clock-base">
+            <circle class="clock-face" cx="120" cy="120" r="110"/>
+            <circle class="clock-inner-rim" cx="120" cy="120" r="102"/>
+          </g>
+          <g id="clock-ticks"></g>
+          <g id="clock-numbers"></g>
+          <g id="clock-hands"></g>
+        </svg>
+        <div class="digital-clock" id="digital-clock" aria-label="Digitale klok" hidden>
+          <div class="digital-screen">
+            <span class="digital-part" id="digital-hours">
+              <button type="button" class="digital-digit" data-slot="0" aria-label="Eerste uurcijfer" disabled>1</button>
+              <button type="button" class="digital-digit" data-slot="1" aria-label="Tweede uurcijfer" disabled>0</button>
+            </span>
+            <span class="digital-colon" aria-hidden="true">:</span>
+            <span class="digital-part" id="digital-minutes">
+              <button type="button" class="digital-digit" data-slot="2" aria-label="Eerste minuutcijfer" disabled>1</button>
+              <button type="button" class="digital-digit" data-slot="3" aria-label="Tweede minuutcijfer" disabled>0</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="clock-answer-options" id="answer-options"></div>
+
+      <div class="clock-input-controls" id="clock-input-controls" hidden>
+        <div class="clock-keypad" id="clock-keypad" aria-label="Cijfertoetsen" hidden>
+          <button type="button" class="clock-key" data-key="1">1</button>
+          <button type="button" class="clock-key" data-key="2">2</button>
+          <button type="button" class="clock-key" data-key="3">3</button>
+          <button type="button" class="clock-key" data-key="4">4</button>
+          <button type="button" class="clock-key" data-key="5">5</button>
+          <button type="button" class="clock-key" data-key="6">6</button>
+          <button type="button" class="clock-key" data-key="7">7</button>
+          <button type="button" class="clock-key" data-key="8">8</button>
+          <button type="button" class="clock-key" data-key="9">9</button>
+          <button type="button" class="clock-key clock-key-action" data-key="clear" aria-label="Wis alles">C</button>
+          <button type="button" class="clock-key" data-key="0">0</button>
+          <button type="button" class="clock-key clock-key-action" data-key="backspace" aria-label="Wis cijfer">⌫</button>
+        </div>
+        <button type="button" class="check-button" id="clock-check-btn" aria-label="Controleer tijd">➔</button>
+      </div>
+
+      <ol class="answer-progress" id="answer-progress" aria-label="Voortgang van de antwoorden">
+        <li aria-label="Ronde 1">○</li>
+        <li aria-label="Ronde 2">○</li>
+        <li aria-label="Ronde 3">○</li>
+        <li aria-label="Ronde 4">○</li>
+        <li aria-label="Ronde 5">○</li>
+        <li aria-label="Ronde 6">○</li>
+        <li aria-label="Ronde 7">○</li>
+        <li aria-label="Ronde 8">○</li>
+        <li aria-label="Ronde 9">○</li>
+        <li aria-label="Ronde 10">○</li>
+      </ol>
+
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
+        <div class="trophy" id="trophy" aria-hidden="true" hidden><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/trophy_flat.svg" alt="" aria-hidden="true" draggable="false"></div>
+        <h2 id="result-title">Goed gedaan!</h2>
+        <p id="score"></p>
+        <div class="game-actions">
+          <button type="button" id="restart-game" aria-describedby="result-title score">Nog een keer!</button>
+          <button type="button" id="choose-level">Opnieuw kiezen!</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="Data/Games-Data/Klokkijken/Klok-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
+  <script>
+    (function initClockGame() {
+      if (
+        typeof heelUurBank === 'undefined' || heelUurBank.length !== 24 ||
+        typeof halfUurBank === 'undefined' || halfUurBank.length !== 48 ||
+        typeof kwartierBank === 'undefined' || kwartierBank.length !== 96 ||
+        typeof vijfMinutenBank === 'undefined' || vijfMinutenBank.length !== 288 ||
+        typeof minuutBank === 'undefined' || minuutBank.length !== 1440
+      ) {
+        throw new Error('Ongeldige klokbank: controleer Data/Games-Data/Klokkijken/Klok-Data.js.');
+      }
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const CLOCK_CENTER = 120;
+      const NUMBER_RADIUS = 82;
+      const TOTAL_ROUNDS = 10;
+
+      const LEVEL_CONFIG = {
+        hour: { label: 'Heel uur', bank: heelUurBank, windowMinutes: 240, minGap: 60 },
+        half: { label: 'Half uur', bank: halfUurBank, windowMinutes: 180, minGap: 30 },
+        quarter: { label: 'Kwartier', bank: kwartierBank, windowMinutes: 150, minGap: 15 },
+        five: { label: '5 minuten', bank: vijfMinutenBank, windowMinutes: 90, minGap: 5 },
+        minute: { label: 'Op de minuut', bank: minuutBank, windowMinutes: 60, minGap: 3 }
+      };
+
+      function parseBank(bank) {
+        return bank.map((entry) => {
+          const [digital, dutch] = entry.split(' = ');
+          const [hStr, mStr] = digital.split(':');
+          const hours = Number(hStr);
+          const minutes = Number(mStr);
+          return {
+            hours,
+            minutes,
+            digital,
+            dutch,
+            totalMinutes: hours * 60 + minutes
+          };
+        });
+      }
+
+      const PARSED_BANKS = {
+        hour: parseBank(heelUurBank),
+        half: parseBank(halfUurBank),
+        quarter: parseBank(kwartierBank),
+        five: parseBank(vijfMinutenBank),
+        minute: parseBank(minuutBank)
+      };
+
+      const modeSelection = document.getElementById('mode-selection');
+      const gameSession = document.getElementById('game-session');
+      const sessionLabel = document.getElementById('session-label');
+      const clockPrompt = document.getElementById('clock-prompt');
+      const playModeOptions = document.getElementById('play-mode-options');
+      const answerModeGroup = document.getElementById('answer-mode-group');
+      const answerModeOptions = document.getElementById('answer-mode-options');
+      const clockTypeOptions = document.getElementById('clock-type-options');
+      const clockLevelOptions = document.getElementById('clock-level-options');
+
+      const clockStage = document.getElementById('clock-stage');
+      const ticksLayer = document.getElementById('clock-ticks');
+      const numbersLayer = document.getElementById('clock-numbers');
+      const handsLayer = document.getElementById('clock-hands');
+      const clockSvg = document.getElementById('clock-svg');
+      const digitalClock = document.getElementById('digital-clock');
+      const digitalDigitBtns = [...document.querySelectorAll('.digital-digit')];
+
+      const answerOptions = document.getElementById('answer-options');
+      const clockInputControls = document.getElementById('clock-input-controls');
+      const clockKeypad = document.getElementById('clock-keypad');
+      const clockDigitKeys = [...clockKeypad.querySelectorAll('button[data-key]')].filter((b) => /^[0-9]$/.test(b.dataset.key));
+      const clockCheckBtn = document.getElementById('clock-check-btn');
+      const answerProgress = [...document.querySelectorAll('#answer-progress li')];
+      const feedback = document.getElementById('game-feedback');
+      const result = document.getElementById('game-result');
+      const trophy = document.getElementById('trophy');
+      const resultTitle = document.getElementById('result-title');
+      const scoreText = document.getElementById('score');
+      const restartButton = document.getElementById('restart-game');
+      const chooseLevelButton = document.getElementById('choose-level');
+
+      let clockType = 'analog';
+      let playMode = 'read';
+      let selectedLevel = 'hour';
+      let selectedChoiceCount = 3;
+      let currentHours = 10;
+      let currentMinutes = 10;
+      let activeDragHand = null;
+
+      let activePool = [];
+      let roundQuestions = [];
+      let currentRound = 0;
+      let score = 0;
+      let currentQuestion = null;
+      let typedSlots = ['', '', '', ''];
+      let minTypedDigits = 0;
+      let isTransitioning = false;
+      let roundTimeoutId = null;
+
+      function createEmojiImg(src) {
+        const img = document.createElement('img');
+        img.className = 'rn-emoji';
+        img.src = src;
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        img.draggable = false;
+        return img;
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function shuffle(items) {
+        const shuffled = [...items];
+        for (let i = shuffled.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      }
+
+      let hourHandEl = null;
+      let minuteHandEl = null;
+      let hourHitEl = null;
+      let minuteHitEl = null;
+
+      function createHandLine(className, length) {
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('class', className);
+        line.setAttribute('x1', CLOCK_CENTER);
+        line.setAttribute('y1', CLOCK_CENTER);
+        line.setAttribute('x2', CLOCK_CENTER);
+        line.setAttribute('y2', CLOCK_CENTER - length);
+        return line;
+      }
+
+      function renderClockHands() {
+        handsLayer.replaceChildren();
+        hourHandEl = createHandLine('clock-hand-hour', 54);
+        hourHitEl = createHandLine('clock-hand-hit', 58);
+        hourHitEl.dataset.hand = 'hour';
+
+        minuteHandEl = createHandLine('clock-hand-minute', 76);
+        minuteHitEl = createHandLine('clock-hand-hit', 82);
+        minuteHitEl.dataset.hand = 'minute';
+
+        const centerOuter = document.createElementNS(SVG_NS, 'circle');
+        centerOuter.setAttribute('class', 'clock-center-outer');
+        centerOuter.setAttribute('cx', CLOCK_CENTER);
+        centerOuter.setAttribute('cy', CLOCK_CENTER);
+        centerOuter.setAttribute('r', '7');
+
+        const centerInner = document.createElementNS(SVG_NS, 'circle');
+        centerInner.setAttribute('class', 'clock-center-inner');
+        centerInner.setAttribute('cx', CLOCK_CENTER);
+        centerInner.setAttribute('cy', CLOCK_CENTER);
+        centerInner.setAttribute('r', '2.5');
+
+        handsLayer.append(hourHandEl, hourHitEl, minuteHandEl, minuteHitEl, centerOuter, centerInner);
+      }
+
+      function renderClockTicks() {
+        ticksLayer.replaceChildren();
+        for (let i = 0; i < 60; i += 1) {
+          const isHourTick = i % 5 === 0;
+          const angleRad = (i * 6 - 90) * (Math.PI / 180);
+          const innerR = isHourTick ? 93 : 96;
+          const outerR = 100;
+
+          const tick = document.createElementNS(SVG_NS, 'line');
+          tick.setAttribute('class', isHourTick ? 'clock-tick-hour' : 'clock-tick-minute');
+          tick.setAttribute('x1', (CLOCK_CENTER + Math.cos(angleRad) * innerR).toFixed(2));
+          tick.setAttribute('y1', (CLOCK_CENTER + Math.sin(angleRad) * innerR).toFixed(2));
+          tick.setAttribute('x2', (CLOCK_CENTER + Math.cos(angleRad) * outerR).toFixed(2));
+          tick.setAttribute('y2', (CLOCK_CENTER + Math.sin(angleRad) * outerR).toFixed(2));
+          ticksLayer.append(tick);
+        }
+      }
+
+      function renderClockNumbers(mode = 'all') {
+        numbersLayer.replaceChildren();
+        if (mode === 'none') return;
+
+        const hours = mode === 'quarters'
+          ? [12, 3, 6, 9]
+          : [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+        hours.forEach((hour) => {
+          const angleRad = ((hour % 12) * 30 - 90) * (Math.PI / 180);
+          const x = CLOCK_CENTER + Math.cos(angleRad) * NUMBER_RADIUS;
+          const y = CLOCK_CENTER + Math.sin(angleRad) * NUMBER_RADIUS;
+
+          const text = document.createElementNS(SVG_NS, 'text');
+          text.setAttribute('class', 'clock-number');
+          text.setAttribute('x', x.toFixed(2));
+          text.setAttribute('y', y.toFixed(2));
+          text.textContent = String(hour);
+          numbersLayer.append(text);
+        });
+      }
+
+      function showClockTime(hours, minutes) {
+        const safeHours = ((Math.trunc(Number(hours)) % 24) + 24) % 24;
+        const safeMinutes = ((Math.trunc(Number(minutes)) % 60) + 60) % 60;
+        currentHours = safeHours;
+        currentMinutes = safeMinutes;
+
+        if (hourHandEl && minuteHandEl) {
+          const hourAngle = ((safeHours % 12) + safeMinutes / 60) * 30;
+          const minuteAngle = safeMinutes * 6;
+          const hourTransform = `rotate(${hourAngle} ${CLOCK_CENTER} ${CLOCK_CENTER})`;
+          const minuteTransform = `rotate(${minuteAngle} ${CLOCK_CENTER} ${CLOCK_CENTER})`;
+          hourHandEl.setAttribute('transform', hourTransform);
+          if (hourHitEl) hourHitEl.setAttribute('transform', hourTransform);
+          minuteHandEl.setAttribute('transform', minuteTransform);
+          if (minuteHitEl) minuteHitEl.setAttribute('transform', minuteTransform);
+        }
+
+        const isDigital = clockType !== 'analog';
+        if (!(playMode === 'set' && isDigital)) {
+          const displayDigits = pad2(safeHours) + pad2(safeMinutes);
+          digitalDigitBtns.forEach((btn, idx) => {
+            btn.textContent = displayDigits[idx];
+            btn.disabled = true;
+          });
+        }
+
+        clockSvg.toggleAttribute('hidden', isDigital);
+        digitalClock.hidden = !isDigital;
+        clockSvg.classList.toggle('is-readonly', !(playMode === 'set' && !isDigital && !isTransitioning));
+        clockSvg.classList.toggle('is-hour-only', selectedLevel === 'hour');
+      }
+
+      function resetTypedSlots() {
+        typedSlots = [minTypedDigits === 1 ? '0' : '', '', '', ''];
+      }
+
+      function isDigitAllowedForSlot(digit, slotIdx) {
+        const d = Number(digit);
+        if (slotIdx === 0) {
+          const maxTens = clockType === 'digital24' ? 2 : 1;
+          if (d > maxTens) return false;
+          const ones = typedSlots[1];
+          if (ones !== '') {
+            const h = d * 10 + Number(ones);
+            return clockType === 'digital24' ? (h >= 0 && h <= 23) : (h >= 1 && h <= 12);
+          }
+          return true;
+        }
+        if (slotIdx === 1) {
+          const h = Number(typedSlots[0]) * 10 + d;
+          return clockType === 'digital24' ? (h >= 0 && h <= 23) : (h >= 1 && h <= 12);
+        }
+        if (slotIdx === 2) {
+          return d >= 0 && d <= 5;
+        }
+        return d >= 0 && d <= 9;
+      }
+
+      function addTypedDigit(digit) {
+        const emptyIdx = typedSlots.findIndex((val, idx) => idx >= minTypedDigits && val === '');
+        if (emptyIdx === -1 || !isDigitAllowedForSlot(digit, emptyIdx)) return;
+        typedSlots[emptyIdx] = digit;
+        updateDigitalInputDisplay();
+      }
+
+      function removeLastTypedDigit() {
+        for (let idx = typedSlots.length - 1; idx >= minTypedDigits; idx -= 1) {
+          if (typedSlots[idx] !== '') {
+            typedSlots[idx] = '';
+            updateDigitalInputDisplay();
+            return;
+          }
+        }
+      }
+
+      function updateDigitalInputDisplay() {
+        const isEditable = playMode === 'set' && clockType !== 'analog' && !isTransitioning;
+        digitalDigitBtns.forEach((btn, idx) => {
+          const val = typedSlots[idx];
+          btn.textContent = val || '-';
+          btn.disabled = !isEditable || idx < minTypedDigits || val === '';
+        });
+
+        const emptyIdx = typedSlots.findIndex((val, idx) => idx >= minTypedDigits && val === '');
+        clockDigitKeys.forEach((btn) => {
+          btn.disabled = !isEditable || emptyIdx === -1 || !isDigitAllowedForSlot(btn.dataset.key, emptyIdx);
+        });
+
+        const isComplete = typedSlots.every((val) => val !== '');
+        if (isComplete) {
+          const h = Number(typedSlots[0] + typedSlots[1]);
+          const m = Number(typedSlots[2] + typedSlots[3]);
+          clockCheckBtn.disabled = !(h >= 0 && h <= 23 && m >= 0 && m <= 59);
+        } else {
+          clockCheckBtn.disabled = true;
+        }
+      }
+
+      function getPointerAngle(event) {
+        const rect = clockSvg.getBoundingClientRect();
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        let angle = Math.atan2(dx, -dy) * (180 / Math.PI);
+        if (angle < 0) angle += 360;
+        return angle;
+      }
+
+      function updateTimeFromPointer(event) {
+        if (!activeDragHand || isTransitioning) return;
+        const angle = getPointerAngle(event);
+
+        if (activeDragHand === 'minute') {
+          const nextMinutes = Math.round(angle / 6) % 60;
+          let nextHours = currentHours;
+          const delta = nextMinutes - currentMinutes;
+          if (delta < -30) nextHours += 1;
+          else if (delta > 30) nextHours -= 1;
+          showClockTime(nextHours, nextMinutes);
+          return;
+        }
+
+        const base12 = currentHours >= 12 ? 12 : 0;
+        const minuteOffsetDeg = (currentMinutes / 60) * 30;
+        const nextHour12 = (Math.round((angle - minuteOffsetDeg) / 30) % 12 + 12) % 12;
+        showClockTime(base12 + nextHour12, currentMinutes);
+      }
+
+      function generateClockChoices(target, pool, neededFakes) {
+        const cfg = LEVEL_CONFIG[selectedLevel];
+        const minGap = cfg.minGap;
+        let windowMinutes = cfg.windowMinutes;
+        const usedLabels = new Set([target.dutch]);
+        let lowerPool = [];
+        let upperPool = [];
+
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          lowerPool = [];
+          upperPool = [];
+          const seenAttempt = new Set([target.dutch]);
+
+          pool.forEach((item) => {
+            if (seenAttempt.has(item.dutch)) return;
+            const diff = Math.abs(item.totalMinutes - target.totalMinutes);
+            if (diff < minGap || diff > windowMinutes) return;
+            seenAttempt.add(item.dutch);
+            if (item.totalMinutes < target.totalMinutes) lowerPool.push(item);
+            else upperPool.push(item);
+          });
+
+          if (lowerPool.length + upperPool.length >= neededFakes) break;
+          windowMinutes *= 2;
+        }
+
+        if (lowerPool.length + upperPool.length < neededFakes) {
+          pool.forEach((item) => {
+            if (usedLabels.has(item.dutch)) return;
+            if (lowerPool.includes(item) || upperPool.includes(item)) return;
+            if (item.totalMinutes < target.totalMinutes) lowerPool.push(item);
+            else upperPool.push(item);
+          });
+        }
+
+        const minBelow = Math.max(0, neededFakes - upperPool.length);
+        const maxBelow = Math.min(neededFakes, lowerPool.length);
+        const countBelow = maxBelow >= minBelow
+          ? minBelow + Math.floor(Math.random() * (maxBelow - minBelow + 1))
+          : 0;
+        const countAbove = neededFakes - countBelow;
+
+        const chosen = [];
+        shuffle(lowerPool).slice(0, countBelow).forEach((item) => {
+          if (!usedLabels.has(item.dutch)) {
+            usedLabels.add(item.dutch);
+            chosen.push(item);
+          }
+        });
+        shuffle(upperPool).slice(0, countAbove).forEach((item) => {
+          if (!usedLabels.has(item.dutch)) {
+            usedLabels.add(item.dutch);
+            chosen.push(item);
+          }
+        });
+
+        if (chosen.length < neededFakes) {
+          for (const item of shuffle(pool)) {
+            if (chosen.length >= neededFakes) break;
+            if (!usedLabels.has(item.dutch)) {
+              usedLabels.add(item.dutch);
+              chosen.push(item);
+            }
+          }
+        }
+
+        return shuffle([target, ...chosen]);
+      }
+
+      const CLOCK_TYPE_LABELS = {
+        analog: 'Analoge klok',
+        digital12: 'Digitale klok (12 uur)',
+        digital24: 'Digitale klok (24 uur)'
+      };
+
+      function getDayPartLabel(hours) {
+        if (hours < 6) return "'s nachts";
+        if (hours < 12) return "'s ochtends";
+        if (hours < 18) return "'s middags";
+        return "'s avonds";
+      }
+
+      function formatQuestionTargetText(question) {
+        if (clockType === 'digital24') {
+          return `${question.dutch} ${getDayPartLabel(question.hours)}`;
+        }
+        return question.dutch;
+      }
+
+      function updateSessionLabel() {
+        const typeLabel = CLOCK_TYPE_LABELS[clockType] || 'Analoge klok';
+        const levelLabel = LEVEL_CONFIG[selectedLevel].label;
+        const modeLabel = playMode === 'set' ? 'Zet de klok' : `Kijk de klok (${selectedChoiceCount} keuzes)`;
+        sessionLabel.textContent = `${typeLabel} • ${levelLabel} • ${modeLabel}`;
+      }
+
+      function renderProgressDots() {
+        answerProgress.forEach((dot, index) => {
+          dot.className = '';
+          dot.textContent = '○';
+          dot.setAttribute('aria-label', `Ronde ${index + 1}`);
+        });
+      }
+
+      function handleRoundResult(isCorrect, wrongFeedback) {
+        const dot = answerProgress[currentRound];
+        if (isCorrect) {
+          score += 1;
+          dot.className = 'correct';
+          dot.replaceChildren(createEmojiImg('Data/Emoji-Data/Normaal/Plat/smiling_face_with_smiling_eyes_flat.svg'));
+          dot.setAttribute('aria-label', `Ronde ${currentRound + 1}: goed`);
+          feedback.textContent = 'Goed!';
+          feedback.className = 'game-feedback correct';
+        } else {
+          dot.className = 'incorrect';
+          dot.replaceChildren(createEmojiImg('Data/Emoji-Data/Normaal/Plat/crying_face_flat.svg'));
+          dot.setAttribute('aria-label', `Ronde ${currentRound + 1}: fout`);
+          feedback.textContent = wrongFeedback;
+          feedback.className = 'game-feedback incorrect';
+        }
+
+        isTransitioning = true;
+        clockSvg.classList.add('is-readonly');
+        clockCheckBtn.disabled = true;
+        clockKeypad.querySelectorAll('button').forEach((btn) => { btn.disabled = true; });
+        const delay = isCorrect ? 1400 : 2400;
+        roundTimeoutId = setTimeout(() => {
+          currentRound += 1;
+          if (currentRound < TOTAL_ROUNDS) {
+            showRound();
+          } else {
+            showResult();
+          }
+        }, delay);
+      }
+
+      function showRound() {
+        isTransitioning = false;
+        currentQuestion = roundQuestions[currentRound];
+        feedback.textContent = '';
+        feedback.className = 'game-feedback';
+
+        const isSetMode = playMode === 'set';
+        const isDigital = clockType !== 'analog';
+        answerOptions.hidden = isSetMode;
+        clockInputControls.hidden = !isSetMode;
+        clockKeypad.hidden = !(isSetMode && isDigital);
+
+        if (isSetMode) {
+          clockPrompt.textContent = `Zet de klok op: ${formatQuestionTargetText(currentQuestion)}`;
+          if (isDigital) {
+            clockKeypad.querySelectorAll('button').forEach((btn) => { btn.disabled = false; });
+            minTypedDigits = currentQuestion.hours < 10 ? 1 : 0;
+            resetTypedSlots();
+            updateDigitalInputDisplay();
+            showClockTime(0, 0);
+          } else {
+            clockCheckBtn.disabled = false;
+            if (selectedLevel === 'hour') {
+              const startHour = (currentQuestion.hours % 12) === 3 ? 9 : 3;
+              showClockTime(startHour, 0);
+            } else {
+              const isStartTarget = (currentQuestion.hours % 12) === 0 && currentQuestion.minutes === 15;
+              showClockTime(12, isStartTarget ? 45 : 15);
+            }
+          }
+        } else {
+          clockPrompt.textContent = 'Hoe laat is het?';
+          showClockTime(currentQuestion.hours, currentQuestion.minutes);
+          const neededFakes = selectedChoiceCount - 1;
+          const choices = generateClockChoices(currentQuestion, activePool, neededFakes);
+          answerOptions.replaceChildren();
+
+          choices.forEach((choice) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = choice.dutch;
+            btn.addEventListener('click', () => {
+              if (isTransitioning) return;
+              const isCorrect = choice.dutch === currentQuestion.dutch;
+              answerOptions.querySelectorAll('button').forEach((b) => {
+                b.disabled = true;
+                if (b.textContent === currentQuestion.dutch) b.classList.add('correct');
+              });
+              if (!isCorrect) btn.classList.add('incorrect');
+              handleRoundResult(isCorrect, `Helaas, dat is ${currentQuestion.dutch}.`);
+            });
+            answerOptions.append(btn);
+          });
+        }
+      }
+
+      function showResult() {
+        clockStage.hidden = true;
+        clockPrompt.hidden = true;
+        answerOptions.hidden = true;
+        clockInputControls.hidden = true;
+        feedback.hidden = true;
+        result.hidden = false;
+
+        const perfectScore = score === TOTAL_ROUNDS;
+        const ratio = score / TOTAL_ROUNDS;
+        const rewardSrc = perfectScore
+          ? 'Data/Emoji-Data/Normaal/Plat/trophy_flat.svg'
+          : ratio >= 0.8
+            ? 'Data/Emoji-Data/Normaal/Plat/1st_place_medal_flat.svg'
+            : ratio >= 0.5
+              ? 'Data/Emoji-Data/Normaal/Plat/2nd_place_medal_flat.svg'
+              : ratio >= 0.25
+                ? 'Data/Emoji-Data/Normaal/Plat/3rd_place_medal_flat.svg'
+                : '';
+
+        if (rewardSrc) {
+          trophy.replaceChildren(createEmojiImg(rewardSrc));
+          trophy.hidden = false;
+        } else {
+          trophy.hidden = true;
+        }
+
+        resultTitle.textContent = perfectScore ? 'Gefeliciteerd!' : 'Goed gedaan!';
+        scoreText.textContent = `Je hebt ${score} van de ${TOTAL_ROUNDS} goed!`;
+      }
+
+      function startGame() {
+        clearTimeout(roundTimeoutId);
+        currentRound = 0;
+        score = 0;
+        isTransitioning = false;
+
+        const baseBank = PARSED_BANKS[selectedLevel];
+        activePool = clockType === 'digital24'
+          ? baseBank
+          : baseBank.filter((item) => item.hours >= 1 && item.hours <= 12);
+
+        const seenRoundLabels = new Set();
+        roundQuestions = [];
+        for (const item of shuffle(activePool)) {
+          if (seenRoundLabels.has(item.dutch)) continue;
+          seenRoundLabels.add(item.dutch);
+          roundQuestions.push(item);
+          if (roundQuestions.length >= TOTAL_ROUNDS) break;
+        }
+
+        modeSelection.hidden = true;
+        gameSession.hidden = false;
+        clockStage.hidden = false;
+        clockPrompt.hidden = false;
+        feedback.hidden = false;
+        result.hidden = true;
+        updateSessionLabel();
+        renderProgressDots();
+        showRound();
+      }
+
+      function submitInputAnswer() {
+        if (isTransitioning || !currentQuestion) return;
+        if (clockType !== 'analog') {
+          if (typedSlots.some((val) => val === '')) return;
+          const typedH = Number(typedSlots[0] + typedSlots[1]);
+          const typedM = Number(typedSlots[2] + typedSlots[3]);
+          if (typedH > 23 || typedM > 59) return;
+          const isCorrect = clockType === 'digital24'
+            ? (typedH === currentQuestion.hours && typedM === currentQuestion.minutes)
+            : ((typedH % 12) === (currentQuestion.hours % 12) && typedH <= 12 && typedM === currentQuestion.minutes);
+          if (!isCorrect) {
+            const correctDigits = pad2(currentQuestion.hours) + pad2(currentQuestion.minutes);
+            digitalDigitBtns.forEach((btn, idx) => {
+              btn.textContent = correctDigits[idx];
+              btn.disabled = true;
+            });
+          } else {
+            digitalDigitBtns.forEach((btn) => { btn.disabled = true; });
+          }
+          handleRoundResult(isCorrect, `Helaas! Zo staat ${formatQuestionTargetText(currentQuestion)} (${currentQuestion.digital}).`);
+        } else {
+          const isCorrect = (currentHours % 12) === (currentQuestion.hours % 12) && currentMinutes === currentQuestion.minutes;
+          if (!isCorrect) {
+            showClockTime(currentQuestion.hours, currentQuestion.minutes);
+          }
+          handleRoundResult(isCorrect, `Helaas! Zo staat ${currentQuestion.dutch}.`);
+        }
+      }
+
+      playModeOptions.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-play-mode]');
+        if (!btn) return;
+        playMode = btn.dataset.playMode;
+        const isSet = playMode === 'set';
+        answerModeGroup.classList.toggle('is-disabled', isSet);
+        answerModeOptions.querySelectorAll('button[data-answer-mode]').forEach((option) => {
+          option.disabled = isSet;
+        });
+        playModeOptions.querySelectorAll('button[data-play-mode]').forEach((option) => {
+          const isSelected = option === btn;
+          option.classList.toggle('selected', isSelected);
+          option.setAttribute('aria-pressed', String(isSelected));
+        });
+      });
+
+      answerModeOptions.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-answer-mode]');
+        if (!btn) return;
+        selectedChoiceCount = Number(btn.dataset.answerMode);
+        answerModeOptions.querySelectorAll('button[data-answer-mode]').forEach((option) => {
+          const isSelected = option === btn;
+          option.classList.toggle('selected', isSelected);
+          option.setAttribute('aria-pressed', String(isSelected));
+        });
+      });
+
+      clockTypeOptions.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-clock-type]');
+        if (!btn) return;
+        clockType = btn.dataset.clockType;
+        clockTypeOptions.querySelectorAll('button[data-clock-type]').forEach((option) => {
+          const isSelected = option === btn;
+          option.classList.toggle('selected', isSelected);
+          option.setAttribute('aria-pressed', String(isSelected));
+        });
+      });
+
+      clockLevelOptions.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-level]');
+        if (!btn) return;
+        selectedLevel = btn.dataset.level;
+        startGame();
+      });
+
+      digitalClock.addEventListener('click', (event) => {
+        if (isTransitioning || playMode !== 'set' || clockType === 'analog') return;
+        const digitBtn = event.target.closest('.digital-digit');
+        if (!digitBtn || digitBtn.disabled) return;
+        const idx = Number(digitBtn.dataset.slot);
+        if (idx < minTypedDigits || typedSlots[idx] === '') return;
+        typedSlots[idx] = '';
+        updateDigitalInputDisplay();
+      });
+
+      clockKeypad.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-key]');
+        if (!btn || isTransitioning) return;
+        const key = btn.dataset.key;
+        if (key === 'clear') {
+          resetTypedSlots();
+          updateDigitalInputDisplay();
+        } else if (key === 'backspace') {
+          removeLastTypedDigit();
+        } else {
+          addTypedDigit(key);
+        }
+      });
+
+      clockCheckBtn.addEventListener('click', submitInputAnswer);
+
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || gameSession.hidden || playMode !== 'set' || isTransitioning) return;
+        if (event.key === 'Enter' && event.target.closest('button')) return;
+        if (clockType !== 'analog') {
+          if (/^[0-9]$/.test(event.key)) {
+            addTypedDigit(event.key);
+          } else if (event.key === 'Backspace') {
+            removeLastTypedDigit();
+          } else if (event.key === 'Enter') {
+            submitInputAnswer();
+          }
+        } else if (event.key === 'Enter') {
+          submitInputAnswer();
+        }
+      });
+
+      restartButton.addEventListener('click', startGame);
+
+      function goToSetup() {
+        clearTimeout(roundTimeoutId);
+        gameSession.hidden = true;
+        modeSelection.hidden = false;
+      }
+
+      chooseLevelButton.addEventListener('click', goToSetup);
+
+      clockSvg.addEventListener('pointerdown', (event) => {
+        if (clockSvg.classList.contains('is-readonly')) return;
+        const hit = event.target.closest('.clock-hand-hit');
+        if (!hit) return;
+        if (selectedLevel === 'hour' && hit.dataset.hand === 'minute') return;
+        activeDragHand = hit.dataset.hand;
+        clockSvg.classList.add('is-dragging');
+        clockSvg.setPointerCapture(event.pointerId);
+        updateTimeFromPointer(event);
+      });
+
+      clockSvg.addEventListener('pointermove', (event) => {
+        if (!activeDragHand) return;
+        updateTimeFromPointer(event);
+      });
+
+      function stopClockDrag(event) {
+        if (!activeDragHand) return;
+        activeDragHand = null;
+        clockSvg.classList.remove('is-dragging');
+        if (clockSvg.hasPointerCapture(event.pointerId)) {
+          clockSvg.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      clockSvg.addEventListener('pointerup', stopClockDrag);
+      clockSvg.addEventListener('pointercancel', stopClockDrag);
+
+      renderClockTicks();
+      renderClockNumbers('all');
+      renderClockHands();
+      showClockTime(10, 10);
+
+      if (typeof createGridNav === 'function') {
+        const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+        [modeSelection, gameSession].forEach((section) => {
+          createGridNav({
+            container: section,
+            selector: 'button, a.back-link',
+            spatial: true,
+            isActive: () => !section.hidden,
+            isNavigable: isVisible
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

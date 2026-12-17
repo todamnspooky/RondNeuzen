@@ -95,7 +95,7 @@
         return;
       }
 
-      const setupBack = document.querySelector('#choose-table, #choose-category, #change-setup');
+      const setupBack = document.querySelector('#choose-table, #choose-category, #change-setup, #choose-level');
       if (setupBack) {
         e.preventDefault();
         setupBack.click();
@@ -225,4 +225,59 @@
     });
     syncStreak();
   });
+})();
+
+(function initForgivingPointerClicks() {
+  let pressed = null;
+  const pendingClicks = new Set();
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const target = e.target && e.target.closest ? e.target.closest('button:not(:disabled), a[href]') : null;
+    if (!target) {
+      pressed = null;
+      return;
+    }
+    pressed = {
+      target,
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startX: e.clientX,
+      startY: e.clientY
+    };
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    pendingClicks.forEach((entry) => {
+      if (e.target === entry.target || entry.target.contains(e.target)) {
+        entry.clicked = true;
+      }
+    });
+  }, true);
+
+  document.addEventListener('pointerup', (e) => {
+    if (!pressed || e.pointerId !== pressed.pointerId) return;
+    const current = pressed;
+    pressed = null;
+
+    if (current.pointerType !== 'mouse') {
+      const dist = Math.hypot(e.clientX - current.startX, e.clientY - current.startY);
+      if (dist > 48) return;
+    }
+
+    const entry = { target: current.target, clicked: false };
+    pendingClicks.add(entry);
+    setTimeout(() => {
+      pendingClicks.delete(entry);
+      if (!entry.clicked && entry.target && entry.target.isConnected && !entry.target.disabled) {
+        entry.target.click();
+      }
+    }, 0);
+  }, true);
+
+  document.addEventListener('pointercancel', (e) => {
+    if (pressed && e.pointerId === pressed.pointerId) {
+      pressed = null;
+    }
+  }, true);
 })();

@@ -280,8 +280,8 @@
       const shuffled12 = shuffle(raw12);
       keyboardLetters = shuffled12.map((char, index) => ({ id: index, char, used: false }));
 
-      renderSlots();
-      renderKeyboard();
+      renderSlots(true);
+      renderKeyboard(true);
       updateCheckButton();
 
       feedback.textContent = '';
@@ -291,15 +291,19 @@
     // -------------------------------------------------------------------------
     // Render Woordvakjes
     // -------------------------------------------------------------------------
-    function renderSlots() {
+    function renderSlots(animateEnter = false) {
       wordSlots.replaceChildren();
 
       slotStates.forEach((slot, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `letter-slot ${slot.locked ? 'locked' : ''} ${slot.current ? 'filled' : ''}`;
+        btn.className = `letter-slot ${slot.locked ? 'locked' : ''} ${slot.current ? 'filled' : ''}${animateEnter ? ' round-enter' : ''}`;
         btn.textContent = slot.current || '';
         btn.setAttribute('aria-label', slot.current ? `Letter ${slot.current}` : `Leeg vakje ${index + 1}`);
+
+        if (animateEnter) {
+          btn.addEventListener('animationend', () => btn.classList.remove('round-enter'), { once: true });
+        }
 
         if (!slot.locked && slot.current) {
           // Klik op ingevulde letter: zweeft terug naar toetsenbord!
@@ -313,22 +317,31 @@
     // -------------------------------------------------------------------------
     // Render 6x2 Toetsenbord
     // -------------------------------------------------------------------------
-    function renderKeyboard() {
-      letterKeyboard.replaceChildren();
+    function renderKeyboard(animateEnter = false) {
+      const reuse = letterKeyboard.children.length === keyboardLetters.length;
+      if (!reuse) {
+        letterKeyboard.replaceChildren();
+      }
 
-      keyboardLetters.forEach((key) => {
-        const btn = document.createElement('button');
+      keyboardLetters.forEach((key, index) => {
+        const btn = reuse ? letterKeyboard.children[index] : document.createElement('button');
         btn.type = 'button';
         btn.className = 'letter-key';
+        btn.disabled = false;
         btn.textContent = key.char;
         btn.setAttribute('aria-disabled', key.used ? 'true' : 'false');
         btn.setAttribute('aria-label', `Letter ${key.char}`);
+        btn.onclick = key.used ? null : () => addLetterToNextSlot(key, btn);
 
-        if (!key.used) {
-          btn.addEventListener('click', () => addLetterToNextSlot(key, btn));
+        if (!reuse) {
+          letterKeyboard.append(btn);
         }
 
-        letterKeyboard.append(btn);
+        if (animateEnter) {
+          void btn.offsetWidth;
+          btn.classList.add('round-enter');
+          btn.addEventListener('animationend', () => btn.classList.remove('round-enter'), { once: true });
+        }
       });
     }
 

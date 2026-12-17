@@ -1,0 +1,370 @@
+/* ==========================================================================
+   KLOKKIJKEN - Paginaspecifieke stijl
+   ========================================================================== */
+
+.clock-game .game-session {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.clock-game .game-session[hidden] {
+  display: none;
+}
+
+.clock-play-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.clock-type-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.clock-choice-options {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.setup-group.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.setup-group.is-disabled .lives-options button.selected {
+  transform: none;
+}
+
+.clock-play-options button,
+.clock-type-options button {
+  min-height: 54px;
+  padding: 14px 16px;
+  color: var(--deep-blue);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(248, 252, 253, 0.9);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.clock-play-options button.selected,
+.clock-type-options button.selected {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.clock-play-options button:active,
+.clock-type-options button:active {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.clock-level-wide {
+  grid-column: 1 / -1;
+}
+
+.clock-game:has(.game-session:not([hidden])) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.clock-stage {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 180px;
+  margin: 12px auto 18px;
+  container-type: size;
+}
+
+.clock-svg {
+  display: block;
+  width: min(100cqw, 100cqh, 460px);
+  height: min(100cqw, 100cqh, 460px);
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+
+.clock-svg.is-readonly .clock-hand-hit {
+  pointer-events: none;
+  cursor: default;
+}
+
+.clock-svg.is-hour-only .clock-hand-hit[data-hand="minute"] {
+  pointer-events: none;
+  cursor: default;
+}
+
+.clock-svg.is-dragging {
+  cursor: grabbing;
+}
+
+.clock-face {
+  fill: var(--soft-white);
+  stroke: var(--deep-blue);
+  stroke-width: 6;
+}
+
+.clock-inner-rim {
+  fill: none;
+  stroke: rgba(22, 67, 84, 0.14);
+  stroke-width: 2;
+}
+
+.clock-tick-hour {
+  stroke: var(--deep-blue);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.clock-tick-minute {
+  stroke: rgba(22, 67, 84, 0.45);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.clock-number {
+  fill: var(--deep-blue);
+  font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+
+.clock-hand-hour {
+  stroke: var(--deep-blue);
+  stroke-width: 8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.clock-hand-minute {
+  stroke: var(--secondary-text);
+  stroke-width: 5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.clock-hand-hit {
+  stroke: transparent;
+  stroke-width: 24;
+  stroke-linecap: round;
+  cursor: grab;
+}
+
+.clock-svg.is-dragging .clock-hand-hit {
+  cursor: grabbing;
+}
+
+.clock-center-outer {
+  fill: var(--deep-blue);
+  pointer-events: none;
+}
+
+.clock-center-inner {
+  fill: var(--soft-white);
+  pointer-events: none;
+}
+
+.digital-clock {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  color: var(--deep-blue);
+  background: var(--soft-white);
+  border: 6px solid var(--deep-blue);
+  border-radius: 26px;
+  box-shadow: 0 10px 26px rgba(22, 67, 84, 0.14);
+}
+
+.digital-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 26px;
+  background: var(--pastel-blue);
+  border: 2px solid rgba(22, 67, 84, 0.25);
+  border-radius: 16px;
+}
+
+.digital-part {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55em;
+  padding: 10px 14px;
+  font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
+  font-size: clamp(2.8rem, 10vw, 4.6rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: var(--soft-white);
+  border: 2px solid rgba(22, 67, 84, 0.22);
+  border-radius: 12px;
+}
+
+.digital-digit {
+  padding: 0 2px;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.digital-digit:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .digital-digit:not(:disabled):hover {
+    background: var(--pastel-blue);
+  }
+}
+
+.digital-colon {
+  font-family: 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
+  font-size: clamp(2.6rem, 9vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  padding-bottom: 6px;
+  color: var(--deep-blue);
+}
+
+.clock-svg[hidden],
+.digital-clock[hidden] {
+  display: none;
+}
+
+.clock-prompt {
+  margin: 0 0 8px;
+  font-size: clamp(1.35rem, 3.8vw, 1.9rem);
+  font-weight: 800;
+  color: var(--deep-blue);
+}
+
+.clock-answer-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.clock-answer-options button {
+  min-height: 52px;
+  padding: 12px 10px;
+  color: var(--soft-white);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--deep-blue);
+  border: 0;
+  border-radius: 8px;
+  transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.clock-answer-options button:active {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.clock-answer-options button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.clock-answer-options button.correct {
+  color: var(--soft-white);
+  background: var(--success-color);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.clock-answer-options button.incorrect {
+  color: var(--soft-white);
+  background: var(--error-color);
+  opacity: 1;
+  animation: shake 240ms ease-in-out;
+}
+
+.clock-input-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto;
+}
+
+.clock-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  gap: 8px;
+  justify-content: center;
+}
+
+.clock-key {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0;
+  color: var(--deep-blue);
+  font-family: 'OpenDyslexic', 'Arimo', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Symbols', Arial, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(248, 252, 253, 0.9);
+  border: 2px solid var(--deep-blue);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(22, 67, 84, 0.08);
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+@media (hover: hover) {
+  .clock-key:not(:disabled):hover {
+    background: var(--pastel-blue);
+    transform: translateY(-2px);
+  }
+}
+
+.clock-key:not(:disabled):active {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+  transform: scale(0.95);
+}
+
+.clock-key:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.clock-key-action {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 560px) {
+  .clock-type-options,
+  .clock-answer-options {
+    grid-template-columns: 1fr;
+  }
+}

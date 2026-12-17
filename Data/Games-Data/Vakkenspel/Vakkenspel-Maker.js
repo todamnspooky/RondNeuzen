@@ -446,7 +446,7 @@ function renderMaker() {
         cell.classList.add('cell-enemy');
         content.innerHTML = getSpriteImgMarkup(theme.enemySprite, 54);
       } else if (ch === 'C') {
-        content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 48);
+        content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje'), 50);
       } else if (getKeyColorIndex(ch) !== -1) {
         content.innerHTML = getKeySvgMarkup(getKeyColorIndex(ch));
       } else if (curFilled) {

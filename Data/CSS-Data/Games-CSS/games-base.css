@@ -26,6 +26,7 @@
 
 .setup-group {
   margin-bottom: 28px;
+  transition: opacity 180ms ease;
 }
 
 .setup-label {
@@ -51,7 +52,7 @@
   background: var(--deep-blue);
   border: 0;
   border-radius: 8px;
-  transition: background 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .table-options button:first-child {
@@ -125,7 +126,7 @@
   background: rgba(248, 252, 253, 0.9);
   border: 2px solid var(--deep-blue);
   border-radius: 8px;
-  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .lives-options button.selected {
@@ -201,7 +202,7 @@
   border: 0;
   border-radius: 8px;
   box-shadow: 0 6px 16px rgba(22, 67, 84, 0.08);
-  transition: background 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .grid-options button:active {
@@ -223,7 +224,7 @@
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(22, 67, 84, 0.2);
   place-items: center;
-  transition: background 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
 }
 
 .check-button:disabled {

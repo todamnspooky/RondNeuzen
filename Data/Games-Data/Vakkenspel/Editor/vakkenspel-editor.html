@@ -367,26 +367,34 @@
     .ed-cell.cell-start { background: rgba(207, 234, 243, 0.65); }
     .ed-cell.cell-goal { background: var(--success-light); }
     .ed-cell.cell-goal .ed-cell-content {
+      width: 86%;
+      height: 86%;
       background: radial-gradient(circle, rgba(var(--goal-halo-rgb, 169, 224, 195), 0.96) 58%, rgba(var(--goal-halo-rgb, 169, 224, 195), 0) 74%);
       border-radius: 50%;
     }
     .ed-cell.cell-goal .ed-cell-content img {
+      width: 62% !important;
+      height: 62% !important;
       filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
     }
     .ed-cell.cell-enemy { background: var(--error-light); }
     .ed-cell.cell-enemy .ed-cell-content {
+      width: 86%;
+      height: 86%;
       background: radial-gradient(circle, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0.96) 58%, rgba(var(--enemy-halo-rgb, 238, 158, 158), 0) 74%);
       border-radius: 50%;
     }
     .ed-cell.cell-enemy .ed-cell-content img {
+      width: 62% !important;
+      height: 62% !important;
       filter: drop-shadow(0 2px 4px rgba(22, 67, 84, 0.2));
     }
 
     .ed-cell-content {
       display: grid;
       place-items: center;
-      width: 72%;
-      height: 72%;
+      width: 100%;
+      height: 100%;
       font-size: clamp(1.1rem, 2.8vw, 2.2rem);
       pointer-events: none;
     }
@@ -1120,7 +1128,7 @@
 
     function getKeySvgMarkup(colorIdx) {
       const idx = Math.max(0, Math.min(KEY_CHARS.length - 1, Number(colorIdx) || 0));
-      return getSpriteImgMarkup(getEmojiSrc('sleutel', '../../../../'), 52, KEY_FILTERS[idx]);
+      return getSpriteImgMarkup(getEmojiSrc('sleutel', '../../../../'), 55, KEY_FILTERS[idx]);
     }
 
     function getLockSvgMarkup(colorIdx, isOpen = false) {
@@ -1983,7 +1991,7 @@
             cell.classList.add('cell-enemy');
             content.innerHTML = getSpriteImgMarkup(animalMeta.enemySprite, 54);
           } else if (ch === 'C') {
-            content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje', '../../../../'), 48);
+            content.innerHTML = getSpriteImgMarkup(getEmojiSrc('muntje', '../../../../'), 50);
           } else if (getKeyColorIndex(ch) !== -1) {
             const kIdx = getKeyColorIndex(ch);
             content.innerHTML = getKeySvgMarkup(kIdx);
