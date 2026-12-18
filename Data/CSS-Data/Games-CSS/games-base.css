@@ -442,7 +442,7 @@
   content: '\2726';
   position: absolute;
   font-size: 1.35rem;
-  color: #f0b429;
+  color: var(--sparkle-gold);
   pointer-events: none;
   opacity: 0;
   animation: rnSparkle 1.4s ease-out 260ms infinite;

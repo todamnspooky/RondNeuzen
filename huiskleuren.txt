@@ -31,6 +31,11 @@ Accent (Zalmroze)
   RGB: 242, 182, 160
   Gebruik: Highlights, speciale accenten
 
+Sparkle Gold (Goud)
+  HEX: #F0B429
+  RGB: 240, 180, 41
+  Gebruik: Decoratieve sparkles en viering-accenten (trofee)
+
 
 SECUNDAIRE KLEUREN (Tekst)
 ===========================
@@ -72,6 +77,7 @@ QUICK REFERENCE (Kopiëren)
 #245E70  Deep Blue Hover
 #F8FCFD  Soft White
 #F2B6A0  Accent
+#F0B429  Sparkle Gold
 #356878  Secondary Text
 #176B45  Success (text)
 #CCEFDC  Success (background)
