@@ -363,6 +363,12 @@
 }
 
 @media (max-width: 560px) {
+  .clock-game:has(.game-session:not([hidden])) {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
   .clock-type-options,
   .clock-answer-options {
     grid-template-columns: 1fr;

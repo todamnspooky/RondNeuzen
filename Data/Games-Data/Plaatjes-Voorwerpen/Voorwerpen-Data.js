@@ -11,14 +11,14 @@ const voorwerpenBank = Object.freeze([
     ])
   }),
   Object.freeze({
-    id: 'bel',
-    label: 'Bel',
+    id: 'klokkenbel',
+    label: 'Klokkenbel',
     images: Object.freeze([
-      'Data/Games-Data/Plaatjes-Voorwerpen/Bel/Bel-1.webp',
-      'Data/Games-Data/Plaatjes-Voorwerpen/Bel/Bel-2.webp',
-      'Data/Games-Data/Plaatjes-Voorwerpen/Bel/Bel-3.webp',
-      'Data/Games-Data/Plaatjes-Voorwerpen/Bel/Bel-4.webp',
-      'Data/Games-Data/Plaatjes-Voorwerpen/Bel/Bel-5.webp'
+      'Data/Games-Data/Plaatjes-Voorwerpen/Klokkenbel/Klokkenbel-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Klokkenbel/Klokkenbel-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Klokkenbel/Klokkenbel-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Klokkenbel/Klokkenbel-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Klokkenbel/Klokkenbel-5.webp'
     ])
   }),
   Object.freeze({
@@ -107,6 +107,116 @@ const voorwerpenBank = Object.freeze([
       'Data/Games-Data/Plaatjes-Voorwerpen/Vork/Vork-3.webp',
       'Data/Games-Data/Plaatjes-Voorwerpen/Vork/Vork-4.webp',
       'Data/Games-Data/Plaatjes-Voorwerpen/Vork/Vork-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'appel',
+    label: 'Appel',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Appel/Appel-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Appel/Appel-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Appel/Appel-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Appel/Appel-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Appel/Appel-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'ijsje',
+    label: 'IJsje',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/IJsje/IJsje-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/IJsje/IJsje-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/IJsje/IJsje-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/IJsje/IJsje-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/IJsje/IJsje-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'kaars',
+    label: 'Kaars',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kaars/Kaars-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kaars/Kaars-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kaars/Kaars-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kaars/Kaars-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kaars/Kaars-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'kleren',
+    label: 'Kleren',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kleren/Kleren-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kleren/Kleren-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kleren/Kleren-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kleren/Kleren-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Kleren/Kleren-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'patatjes',
+    label: 'Patatjes',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Patatjes/Patatjes-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Patatjes/Patatjes-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Patatjes/Patatjes-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Patatjes/Patatjes-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Patatjes/Patatjes-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'peer',
+    label: 'Peer',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Peer/Peer-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Peer/Peer-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Peer/Peer-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Peer/Peer-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Peer/Peer-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'roos',
+    label: 'Roos',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Roos/Roos-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Roos/Roos-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Roos/Roos-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Roos/Roos-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Roos/Roos-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'sinaasappel',
+    label: 'Sinaasappel',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Sinaasappel/Sinaasappel-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Sinaasappel/Sinaasappel-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Sinaasappel/Sinaasappel-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Sinaasappel/Sinaasappel-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Sinaasappel/Sinaasappel-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'tas',
+    label: 'Tas',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Tas/Tas-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Tas/Tas-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Tas/Tas-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Tas/Tas-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Tas/Tas-5.webp'
+    ])
+  }),
+  Object.freeze({
+    id: 'vaas',
+    label: 'Vaas',
+    images: Object.freeze([
+      'Data/Games-Data/Plaatjes-Voorwerpen/Vaas/Vaas-1.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Vaas/Vaas-2.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Vaas/Vaas-3.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Vaas/Vaas-4.webp',
+      'Data/Games-Data/Plaatjes-Voorwerpen/Vaas/Vaas-5.webp'
     ])
   })
 ]);

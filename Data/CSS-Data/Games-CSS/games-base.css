@@ -572,6 +572,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .answer-progress li.streak-fire,
   .game-result[data-tier],
   .game-result[data-tier] .trophy,
   .game-result[data-tier] .trophy::before,

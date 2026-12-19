@@ -830,7 +830,7 @@
       clockCheckBtn.addEventListener('click', submitInputAnswer);
 
       document.addEventListener('keydown', (event) => {
-        if (event.defaultPrevented || gameSession.hidden || playMode !== 'set' || isTransitioning) return;
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || gameSession.hidden || playMode !== 'set' || isTransitioning) return;
         if (event.key === 'Enter' && event.target.closest('button')) return;
         if (clockType !== 'analog') {
           if (/^[0-9]$/.test(event.key)) {

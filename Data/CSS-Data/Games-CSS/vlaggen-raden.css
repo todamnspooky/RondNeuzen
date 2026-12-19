@@ -150,6 +150,10 @@
 }
 
 .cheatsheet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   margin: 0 0 10px;
 }
 
@@ -707,6 +711,12 @@
     width: 28px;
     height: 38px;
     font-size: 1rem;
+  }
+
+  .flag-game:has(.game-session:not([hidden])) {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .game-feedback {

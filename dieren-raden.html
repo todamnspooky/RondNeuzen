@@ -337,7 +337,9 @@
           letterKeyboard.append(btn);
         }
 
-        if (animateEnter) {
+        const reduceMotion = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (animateEnter && !reduceMotion) {
           void btn.offsetWidth;
           btn.classList.add('round-enter');
           btn.addEventListener('animationend', () => btn.classList.remove('round-enter'), { once: true });

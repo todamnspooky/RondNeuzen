@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geldspel | Rondneuzen</title>
+  <meta name="description" content="Oefen met euro's, gepast betalen, wisselgeld geven en korting uitrekenen in het Geldspel op Rondneuzen.">
+  <link rel="icon" href="Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
+  <link rel="manifest" href="Data/Favicon/site.webmanifest">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/geldspel.css">
+</head>
+<body>
+  <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
+  <a href="spelletjes.html" class="games-link" aria-label="Naar spelletjes"><img src="Data/Logo/Controller.webp" alt=""></a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle">
+  <label for="menu-toggle" class="menu-button" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <nav class="menu" aria-label="Hoofdnavigatie">
+    <a href="index.html">Home</a>
+    <a href="over-mij.html">Over mij</a>
+  </nav>
+
+  <main class="game-shell geldspel-game">
+    <!-- Keuzescherm: Wat wil je doen, extra optie, prijzen & niveau -->
+    <section class="game-setup geldspel-setup" id="mode-selection">
+      <p class="eyebrow">Oefen met geld</p>
+      <h1>Geldspel</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies wat je wilt doen</p>
+        <div class="geldspel-play-options" id="play-mode-options" aria-label="Kies wat je wilt doen">
+          <button type="button" class="selected" data-play-mode="pay" aria-pressed="true">Gepast betalen</button>
+          <button type="button" data-play-mode="change" aria-pressed="false">Wisselgeld geven</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Extra optie</p>
+        <div class="geldspel-extra-options" id="extra-mode-options" aria-label="Kies een extra optie">
+          <button type="button" class="selected" data-extra="normal" aria-pressed="true">
+            <span id="normal-extra-title">Vrij betalen</span>
+            <span class="geldspel-level-sub">Elk goed bedrag</span>
+          </button>
+          <button type="button" data-extra="min" aria-pressed="false">
+            <span>Minst aantal</span>
+            <span class="geldspel-level-sub">Zo min mogelijk munten</span>
+          </button>
+          <button type="button" data-extra="discount" aria-pressed="false">
+            <span>Met korting</span>
+            <span class="geldspel-level-sub">Zelf uitrekenen</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Welke prijzen?</p>
+        <div class="geldspel-extra-options" id="price-filter-options" aria-label="Kies welke prijzen meedoen">
+          <button type="button" class="selected" data-price-filter="under5" aria-pressed="true">Tot €5</button>
+          <button type="button" data-price-filter="over5" aria-pressed="false">Boven €5</button>
+          <button type="button" data-price-filter="all" aria-pressed="false">Alles</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Kies je niveau</p>
+        <div class="geldspel-level-options" id="level-options" aria-label="Kies je niveau">
+          <button type="button" data-level="easy">
+            <span>Makkelijk</span>
+            <span class="geldspel-level-sub">Hele &amp; halve euro's</span>
+          </button>
+          <button type="button" data-level="medium">
+            <span>Gemiddeld</span>
+            <span class="geldspel-level-sub">10 en 50 cent</span>
+          </button>
+          <button type="button" data-level="hard">
+            <span>Moeilijk</span>
+            <span class="geldspel-level-sub">Per 5 cent</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="geldspel-view-notes-btn" id="open-notes-btn">
+        <img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/euro_banknote_flat.svg" alt="" aria-hidden="true" draggable="false">
+        <span>Biljetten bekijken</span>
+      </button>
+      <a href="spelletjes.html" class="back-link">Terug</a>
+    </section>
+
+    <!-- Biljetten bekijken (3D-flip spotlight viewer) -->
+    <section class="game-setup geldspel-notes-view" id="banknotes-view" hidden>
+      <p class="eyebrow">Nieuw ontwerp (~2030) • Ontwerp H</p>
+      <h1>Rivieren en vogels</h1>
+      <div class="geldspel-notes-tabs" id="notes-tabs" role="tablist" aria-label="Kies een biljet"></div>
+      <p class="geldspel-notes-hint">Klik op het biljet om het om te draaien</p>
+      <article class="geldspel-note-spotlight" id="note-spotlight">
+        <button type="button" class="geldspel-flip-btn" id="spotlight-flip-btn" aria-pressed="false">
+          <span class="geldspel-flip-inner">
+            <span class="geldspel-flip-face geldspel-flip-front">
+              <img id="spotlight-front-img" src="" alt="" draggable="false">
+            </span>
+            <span class="geldspel-flip-face geldspel-flip-back">
+              <img id="spotlight-back-img" src="" alt="" draggable="false">
+            </span>
+          </span>
+        </button>
+        <div class="geldspel-note-meta">
+          <div class="geldspel-note-head">
+            <span class="geldspel-note-value" id="spotlight-value"></span>
+            <span class="geldspel-note-side" id="spotlight-side">Voorkant</span>
+          </div>
+          <p class="geldspel-note-title" id="spotlight-title"></p>
+          <p class="geldspel-note-fact" id="spotlight-fact"></p>
+        </div>
+      </article>
+      <button type="button" class="back-link" id="back-from-notes">Terug</button>
+    </section>
+
+    <!-- Speelveld -->
+    <section class="game-session" id="game-session" hidden>
+      <p class="geldspel-session-info" id="session-info"></p>
+      <div class="geldspel-stage" id="geldspel-stage">
+        <!-- Linksboven: Portemonnee (even hoog als de foto) -->
+        <div class="geldspel-wallet" id="wallet" aria-label="Portemonnee met munten en biljetten">
+          <div class="geldspel-coins-grid" id="wallet-coins" aria-label="Munten"></div>
+          <div class="geldspel-notes-col" id="wallet-notes" aria-label="Biljetten"></div>
+        </div>
+
+        <!-- Rechtsboven: Grote foto met prijs en (bij wisselgeld) klantbetaling erin -->
+        <div class="geldspel-product-card">
+          <img id="item-photo" src="" alt="Winkelartikel">
+          <div class="geldspel-photo-overlays">
+            <div class="geldspel-price-overlay">
+              <p class="geldspel-item-name" id="item-label"></p>
+              <div class="geldspel-price-stack">
+                <div class="geldspel-discount-row" id="discount-row" hidden>
+                  <span class="geldspel-discount-badge" id="discount-badge"></span>
+                </div>
+                <p class="geldspel-price-tag" id="item-price"></p>
+              </div>
+            </div>
+            <div class="geldspel-customer-overlay" id="customer-overlay" hidden>
+              <p class="geldspel-customer-label">Klant geeft</p>
+              <div class="geldspel-customer-pieces" id="customer-pieces"></div>
+              <p class="geldspel-customer-total" id="customer-total" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onderin over beide kolommen: Betaaltafel met inleverknop rechts -->
+        <div class="geldspel-table-wrap">
+          <div class="geldspel-table" id="payment-table" aria-label="Betaaltafel met neergelegd geld">
+            <p class="geldspel-table-empty" id="table-empty-msg">Klik op geld om op de tafel te leggen</p>
+          </div>
+          <button type="button" class="check-button geldspel-submit-btn" id="check-btn" aria-label="Controleer betaling" disabled>➔</button>
+        </div>
+
+        <div class="geldspel-controls">
+          <p class="geldspel-paid-total" id="paid-total">Op tafel: € 0,00</p>
+        </div>
+      </div>
+
+      <ol class="answer-progress" id="answer-progress" aria-label="Voortgang van de antwoorden">
+        <li aria-label="Ronde 1">○</li>
+        <li aria-label="Ronde 2">○</li>
+        <li aria-label="Ronde 3">○</li>
+        <li aria-label="Ronde 4">○</li>
+        <li aria-label="Ronde 5">○</li>
+        <li aria-label="Ronde 6">○</li>
+        <li aria-label="Ronde 7">○</li>
+        <li aria-label="Ronde 8">○</li>
+        <li aria-label="Ronde 9">○</li>
+        <li aria-label="Ronde 10">○</li>
+      </ol>
+
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+      <button type="button" class="back-link" id="back-to-setup">Terug</button>
+
+      <!-- Eindscherm -->
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
+        <div class="trophy" id="trophy" aria-hidden="true" hidden><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/trophy_flat.svg" alt="" aria-hidden="true" draggable="false"></div>
+        <h2 id="result-title">Goed gedaan!</h2>
+        <p id="score-text"></p>
+        <div class="game-actions">
+          <button type="button" id="restart-game" aria-describedby="result-title score-text">Nog een keer!</button>
+          <button type="button" id="change-setup">Opnieuw kiezen!</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="Data/Games-Data/Plaatjes-Voorwerpen/Voorwerpen-Data.js"></script>
+  <script src="Data/Games-Data/Plaatjes-Voorwerpen/Voorwerpen-Prijzen.js"></script>
+  <script src="Data/Games-Data/Geldspel/Geld-Data.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
+  <script>
+    const TOTAL_ROUNDS = 10;
+    const orderedGeldBank = Object.freeze(
+      [...geldBank].sort((a, b) => b.valueCents - a.valueCents)
+    );
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const modeSelection = document.getElementById('mode-selection');
+    const openNotesBtn = document.getElementById('open-notes-btn');
+    const banknotesView = document.getElementById('banknotes-view');
+    const notesTabs = document.getElementById('notes-tabs');
+    const spotlightFlipBtn = document.getElementById('spotlight-flip-btn');
+    const spotlightFrontImg = document.getElementById('spotlight-front-img');
+    const spotlightBackImg = document.getElementById('spotlight-back-img');
+    const spotlightValue = document.getElementById('spotlight-value');
+    const spotlightSide = document.getElementById('spotlight-side');
+    const spotlightTitle = document.getElementById('spotlight-title');
+    const spotlightFact = document.getElementById('spotlight-fact');
+    const backFromNotesBtn = document.getElementById('back-from-notes');
+    const playModeOptions = document.getElementById('play-mode-options');
+    const extraModeOptions = document.getElementById('extra-mode-options');
+    const normalExtraTitle = document.getElementById('normal-extra-title');
+    const priceFilterOptions = document.getElementById('price-filter-options');
+    const levelOptions = document.getElementById('level-options');
+    const sessionInfo = document.getElementById('session-info');
+    const discountRow = document.getElementById('discount-row');
+    const discountBadgeEl = document.getElementById('discount-badge');
+    const customerOverlay = document.getElementById('customer-overlay');
+    const customerPiecesEl = document.getElementById('customer-pieces');
+    const customerTotalEl = document.getElementById('customer-total');
+    const gameSession = document.getElementById('game-session');
+    const geldspelStage = document.getElementById('geldspel-stage');
+    const paymentTable = document.getElementById('payment-table');
+    const tableEmptyMsg = document.getElementById('table-empty-msg');
+    const wallet = document.getElementById('wallet');
+    const paidTotalEl = document.getElementById('paid-total');
+    const itemPhoto = document.getElementById('item-photo');
+    const itemLabel = document.getElementById('item-label');
+    const itemPrice = document.getElementById('item-price');
+    const checkBtn = document.getElementById('check-btn');
+    const answerProgress = document.getElementById('answer-progress');
+    const feedback = document.getElementById('game-feedback');
+    const backToSetupBtn = document.getElementById('back-to-setup');
+    const gameResult = document.getElementById('game-result');
+    const trophy = document.getElementById('trophy');
+    const resultTitle = document.getElementById('result-title');
+    const scoreText = document.getElementById('score-text');
+    const restartBtn = document.getElementById('restart-game');
+    const changeSetupBtn = document.getElementById('change-setup');
+
+    let playMode = 'pay';
+    let extraMode = 'normal';
+    let priceFilter = 'under5';
+    let selectedDifficulty = 'easy';
+    let roundItems = [];
+    let currentRound = 0;
+    let score = 0;
+    let targetCents = 0;
+    let expectedCents = 0;
+    let customerPaidCents = 0;
+    let tableCoins = [];
+    let isTransitioning = false;
+    let roundTimeoutId = null;
+
+    function createEmojiImg(src) {
+      const img = document.createElement('img');
+      img.className = 'rn-emoji';
+      img.src = src;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      return img;
+    }
+
+    function breakIntoPieces(cents) {
+      const result = [];
+      let remaining = cents;
+      for (const item of orderedGeldBank) {
+        while (remaining >= item.valueCents) {
+          result.push(item);
+          remaining -= item.valueCents;
+        }
+      }
+      return result;
+    }
+
+    function countMinPieces(cents) {
+      return breakIntoPieces(cents).length;
+    }
+
+    function pickCustomerPaid(priceCents) {
+      const candidates = new Set();
+
+      // 1. Eerstvolgende ronde biljet boven de prijs
+      const bills = [500, 1000, 2000, 5000, 10000, 20000];
+      const nextBill = bills.find((b) => b > priceCents);
+      if (nextBill) candidates.add(nextBill);
+
+      // 2. Realistische ronde bedragen erboven (vijftal, tiental, twintigtal, vijftigtal)
+      const roundUp = (step) => (Math.floor(priceCents / step) + 1) * step;
+      if (priceCents < 500) {
+        const nextEuro = roundUp(100);
+        if (nextEuro <= 500) candidates.add(nextEuro);
+        candidates.add(500);
+      } else {
+        candidates.add(roundUp(500));
+        candidates.add(roundUp(1000));
+        candidates.add(roundUp(2000));
+        candidates.add(roundUp(5000));
+      }
+
+      // Alleen bedragen die met max 4 stuks te betalen zijn
+      const options = [...candidates]
+        .filter((total) => total > priceCents && total <= priceCents + 10000)
+        .map((total) => ({ totalCents: total, pieces: breakIntoPieces(total) }))
+        .filter((opt) => opt.pieces.length <= 4);
+
+      if (options.length === 0) {
+        const fallback = roundUp(10000);
+        return { totalCents: fallback, pieces: breakIntoPieces(fallback) };
+      }
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function pickDiscountedPrice(range, difficulty, filter) {
+      const { minCents, maxCents, stepCents } = getFilteredRangeCents(range, filter);
+      if (difficulty === 'easy') {
+        const baseCents = pickPriceCents(range, filter);
+        if (baseCents >= 400) {
+          const maxOff = Math.max(100, Math.floor(baseCents / 200) * 100);
+          const off = (1 + Math.floor(Math.random() * Math.min(5, Math.floor(maxOff / 100)))) * 100;
+          return { baseCents, finalCents: Math.max(100, baseCents - off), badge: `-${formatCents(off)}` };
+        }
+        const evenEuro = baseCents >= 100 ? Math.round(baseCents / 100) * 100 : 100;
+        return { baseCents: evenEuro, finalCents: evenEuro / 2, badge: '-50%' };
+      }
+
+      const pcts = difficulty === 'medium' ? [10, 20, 25, 50] : [15, 30, 35, 75];
+      const outStep = difficulty === 'medium' ? 10 : 5;
+      const validPairs = [];
+
+      // Alleen combinaties van (baseCents, pct) binnen de range die EXACT uitkomen
+      for (let c = minCents; c <= maxCents; c += stepCents) {
+        for (const pct of pcts) {
+          if ((c * pct) % (outStep * 100) === 0) {
+            const finalCents = c - (c * pct) / 100;
+            if (finalCents >= outStep) {
+              validPairs.push({ baseCents: c, finalCents, badge: `-${pct}%` });
+            }
+          }
+        }
+      }
+
+      if (validPairs.length > 0) {
+        return validPairs[Math.floor(Math.random() * validPairs.length)];
+      }
+
+      const fallbackBase = Math.max(2 * outStep, Math.round(minCents / (2 * outStep)) * (2 * outStep));
+      return { baseCents: fallbackBase, finalCents: fallbackBase / 2, badge: '-50%' };
+    }
+
+    function clearPendingTimer() {
+      if (roundTimeoutId !== null) {
+        clearTimeout(roundTimeoutId);
+        roundTimeoutId = null;
+      }
+    }
+
+    function getFilteredRangeCents(range, filter) {
+      const stepCents = Math.max(1, Math.round(range.step * 100));
+      let minCents = Math.round(range.min * 100);
+      let maxCents = Math.round(range.max * 100);
+      if (filter === 'under5') {
+        maxCents = Math.min(maxCents, 500);
+      } else if (filter === 'over5') {
+        minCents = Math.max(minCents, 500 + stepCents);
+      }
+      return { minCents, maxCents, stepCents };
+    }
+
+    function pickPriceCents(range, filter = 'all') {
+      const { minCents, maxCents, stepCents } = getFilteredRangeCents(range, filter);
+      if (maxCents < minCents) return minCents;
+      const steps = Math.floor((maxCents - minCents) / stepCents);
+      return minCents + Math.floor(Math.random() * (steps + 1)) * stepCents;
+    }
+
+    function formatCents(cents) {
+      return '€ ' + (cents / 100).toFixed(2).replace('.', ',');
+    }
+
+    function updateCheckButtonState() {
+      checkBtn.disabled = isTransitioning || tableCoins.length === 0;
+    }
+
+    function prefersReducedMotion() {
+      return typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function animateMoneyFly(money, startRect, endRect, targetEl, direction) {
+      if (!targetEl || prefersReducedMotion() || typeof document.body.animate !== 'function') {
+        return;
+      }
+
+      if (direction === 'forward') {
+        targetEl.classList.add('incoming');
+      }
+
+      const flyEl = document.createElement('img');
+      flyEl.src = money.image;
+      flyEl.alt = '';
+      flyEl.setAttribute('aria-hidden', 'true');
+      flyEl.className = money.type === 'munt' ? 'flying-money is-coin' : 'flying-money is-note';
+      flyEl.style.left = `${startRect.left}px`;
+      flyEl.style.top = `${startRect.top}px`;
+      flyEl.style.width = `${startRect.width}px`;
+      flyEl.style.height = `${startRect.height}px`;
+      document.body.appendChild(flyEl);
+
+      const startCenterX = startRect.left + startRect.width / 2;
+      const startCenterY = startRect.top + startRect.height / 2;
+      const endCenterX = endRect.left + endRect.width / 2;
+      const endCenterY = endRect.top + endRect.height / 2;
+
+      const deltaX = endCenterX - startCenterX;
+      const deltaY = endCenterY - startCenterY;
+      const scaleX = endRect.width / (startRect.width || 1);
+      const scaleY = endRect.height / (startRect.height || 1);
+      const arcY = direction === 'forward' ? -18 : -14;
+
+      const animation = flyEl.animate([
+        {
+          transform: 'translate(0px, 0px) scale(1)',
+          filter: 'drop-shadow(0 4px 8px rgba(22, 67, 84, 0.16))'
+        },
+        {
+          offset: 0.45,
+          transform: `translate(${deltaX * 0.45}px, ${deltaY * 0.45 + arcY}px) scale(1.06)`,
+          filter: 'drop-shadow(0 10px 18px rgba(22, 67, 84, 0.24))'
+        },
+        {
+          transform: `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`,
+          filter: 'drop-shadow(0 4px 8px rgba(22, 67, 84, 0.12))'
+        }
+      ], {
+        duration: 220,
+        easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+      });
+
+      const onComplete = () => {
+        flyEl.remove();
+        targetEl.classList.remove('incoming');
+        if (!prefersReducedMotion()) {
+          targetEl.classList.remove('pop');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('pop');
+          setTimeout(() => targetEl.classList.remove('pop'), 200);
+        }
+      };
+
+      animation.onfinish = onComplete;
+      animation.oncancel = onComplete;
+    }
+
+    function buildWallet() {
+      const coinsWrap = document.getElementById('wallet-coins');
+      const notesWrap = document.getElementById('wallet-notes');
+      coinsWrap.replaceChildren();
+      notesWrap.replaceChildren();
+
+      const createWalletBtn = (money) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = money.type === 'munt' ? 'geldspel-money-btn is-coin-btn' : 'geldspel-money-btn';
+        btn.dataset.moneyId = money.id;
+        btn.setAttribute('aria-label', `Leg ${money.label} op tafel`);
+        const img = document.createElement('img');
+        img.src = money.image;
+        img.alt = money.label;
+        img.className = money.type === 'munt' ? 'is-coin' : 'is-note';
+        img.draggable = false;
+        btn.append(img);
+        btn.addEventListener('click', () => {
+          if (isTransitioning) return;
+          const startImg = btn.querySelector('img');
+          const startRect = startImg.getBoundingClientRect();
+          tableCoins.push(money);
+          renderTable();
+          const targetBtn = paymentTable.lastElementChild;
+          const targetImg = targetBtn && targetBtn.querySelector('img');
+          if (targetBtn && targetImg) {
+            const endRect = targetImg.getBoundingClientRect();
+            animateMoneyFly(money, startRect, endRect, targetBtn, 'forward');
+          }
+        });
+        return btn;
+      };
+
+      // Munten links van hoog naar laag (laagste onderaan)
+      [...muntenBank].reverse().forEach((money) => {
+        coinsWrap.append(createWalletBtn(money));
+      });
+
+      // Bankbiljetten rechts van hoog naar laag (laagste onderaan)
+      [...biljettenBank].reverse().forEach((money) => {
+        notesWrap.append(createWalletBtn(money));
+      });
+    }
+
+    function renderTable() {
+      paymentTable.replaceChildren();
+      if (tableCoins.length === 0) {
+        paymentTable.append(tableEmptyMsg);
+      } else {
+        tableCoins.forEach((money, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = money.type === 'munt' ? 'geldspel-money-btn is-coin-btn' : 'geldspel-money-btn';
+          btn.setAttribute('aria-label', `Haal ${money.label} van tafel`);
+          const img = document.createElement('img');
+          img.src = money.image;
+          img.alt = money.label;
+          img.className = money.type === 'munt' ? 'is-coin' : 'is-note';
+          img.draggable = false;
+          btn.append(img);
+          btn.addEventListener('click', () => {
+            if (isTransitioning) return;
+            const startImg = btn.querySelector('img');
+            const startRect = startImg.getBoundingClientRect();
+            const walletBtn = wallet.querySelector(`button[data-money-id="${money.id}"]`);
+            const walletImg = walletBtn && walletBtn.querySelector('img');
+            const wasKeyboardFocused = document.activeElement === btn;
+            tableCoins.splice(index, 1);
+            renderTable();
+            if (walletBtn && walletImg) {
+              const endRect = walletImg.getBoundingClientRect();
+              animateMoneyFly(money, startRect, endRect, walletBtn, 'back');
+            }
+            if (wasKeyboardFocused) {
+              const remaining = paymentTable.querySelectorAll('button');
+              const nextFocus = remaining.length > 0
+                ? remaining[Math.min(index, remaining.length - 1)]
+                : walletBtn;
+              if (nextFocus && typeof nextFocus.focus === 'function') {
+                nextFocus.focus({ preventScroll: true });
+              }
+            }
+          });
+          paymentTable.append(btn);
+        });
+      }
+      const totalCents = tableCoins.reduce((sum, m) => sum + m.valueCents, 0);
+      paidTotalEl.textContent = `Op tafel: ${formatCents(totalCents)}`;
+      updateCheckButtonState();
+    }
+
+    function resetProgress() {
+      Array.from(answerProgress.children).forEach((li, index) => {
+        li.className = '';
+        li.textContent = '○';
+        li.setAttribute('aria-label', `Ronde ${index + 1}`);
+      });
+    }
+
+    function showRound() {
+      isTransitioning = false;
+      tableCoins = [];
+      renderTable();
+
+      const item = roundItems[currentRound];
+      const photoPath = shuffle(item.images)[0];
+      const prijsInfo = voorwerpenPrijzenById[item.id];
+
+      if (extraMode === 'discount') {
+        const discounted = pickDiscountedPrice(
+          prijsInfo.priceRanges[selectedDifficulty],
+          selectedDifficulty,
+          priceFilter
+        );
+        targetCents = discounted.finalCents;
+        discountRow.hidden = false;
+        discountBadgeEl.textContent = `${discounted.badge} korting`;
+        itemPrice.textContent = formatCents(discounted.baseCents);
+      } else {
+        const baseCents = pickPriceCents(prijsInfo.priceRanges[selectedDifficulty], priceFilter);
+        targetCents = baseCents;
+        discountRow.hidden = true;
+        discountBadgeEl.textContent = '';
+        itemPrice.textContent = formatCents(targetCents);
+      }
+
+      const extraText = extraMode === 'min'
+        ? ' • Minst aantal munten'
+        : (extraMode === 'discount' ? ' • Met korting' : '');
+
+      if (playMode === 'change') {
+        const payment = pickCustomerPaid(targetCents);
+        customerPaidCents = payment.totalCents;
+        expectedCents = customerPaidCents - targetCents;
+
+        customerPiecesEl.replaceChildren();
+        payment.pieces.forEach((money) => {
+          const img = document.createElement('img');
+          img.src = money.image;
+          img.alt = money.label;
+          img.className = money.type === 'munt' ? 'is-coin' : 'is-note';
+          img.draggable = false;
+          customerPiecesEl.append(img);
+        });
+
+        // Totaalbedrag alleen op Makkelijk tonen; op Gemiddeld/Moeilijk zelf optellen
+        if (selectedDifficulty === 'easy') {
+          customerTotalEl.textContent = formatCents(customerPaidCents);
+          customerTotalEl.hidden = false;
+        } else {
+          customerTotalEl.textContent = '';
+          customerTotalEl.hidden = true;
+        }
+        customerOverlay.hidden = false;
+        sessionInfo.textContent = `Wisselgeld geven${extraText}`;
+      } else {
+        customerPaidCents = 0;
+        expectedCents = targetCents;
+        customerOverlay.hidden = true;
+        customerPiecesEl.replaceChildren();
+        customerTotalEl.hidden = true;
+        sessionInfo.textContent = `Gepast betalen${extraText}`;
+      }
+
+      itemPhoto.src = photoPath;
+      itemPhoto.alt = item.label;
+      itemLabel.textContent = item.label;
+      feedback.textContent = '';
+      feedback.className = 'game-feedback';
+      updateCheckButtonState();
+    }
+
+    function startGame(difficulty) {
+      clearPendingTimer();
+      selectedDifficulty = difficulty;
+      const pool = voorwerpenBank.filter((item) => {
+        const { minCents, maxCents } = getFilteredRangeCents(
+          voorwerpenPrijzenById[item.id].priceRanges[selectedDifficulty],
+          priceFilter
+        );
+        return maxCents >= minCents;
+      });
+      roundItems = shuffle(pool).slice(0, TOTAL_ROUNDS);
+      currentRound = 0;
+      score = 0;
+      resetProgress();
+
+      modeSelection.hidden = true;
+      gameSession.hidden = false;
+      geldspelStage.hidden = false;
+      feedback.hidden = false;
+      backToSetupBtn.hidden = false;
+      gameResult.hidden = true;
+
+      showRound();
+    }
+
+    function finishGame() {
+      isTransitioning = false;
+      geldspelStage.hidden = true;
+      feedback.hidden = true;
+      backToSetupBtn.hidden = true;
+
+      if (typeof applyGameResult === 'function') {
+        applyGameResult({
+          resultEl: gameResult,
+          trophyEl: trophy,
+          titleEl: resultTitle,
+          score,
+          total: TOTAL_ROUNDS
+        });
+      }
+      scoreText.textContent = `Je hebt ${score} van de ${TOTAL_ROUNDS} goed.`;
+      gameResult.hidden = false;
+      if (typeof restartBtn.focus === 'function') {
+        restartBtn.focus({ preventScroll: true });
+      }
+    }
+
+    checkBtn.addEventListener('click', () => {
+      if (isTransitioning || tableCoins.length === 0) return;
+
+      const paidCents = tableCoins.reduce((sum, m) => sum + m.valueCents, 0);
+      const minPieces = countMinPieces(expectedCents);
+
+      if (paidCents === expectedCents && extraMode === 'min' && tableCoins.length > minPieces) {
+        feedback.className = 'game-feedback incorrect';
+        feedback.textContent = `Het bedrag klopt, maar het kan met minder munten of briefjes! (Kan in ${minPieces} stuk${minPieces === 1 ? '' : 's'}).`;
+        return;
+      }
+
+      isTransitioning = true;
+      updateCheckButtonState();
+      const isCorrect = paidCents === expectedCents;
+      const li = answerProgress.children[currentRound];
+
+      if (isCorrect) {
+        score += 1;
+        li.replaceChildren(createEmojiImg('Data/Emoji-Data/Normaal/Plat/smiling_face_with_smiling_eyes_flat.svg'));
+        li.className = 'correct';
+        li.setAttribute('aria-label', `Ronde ${currentRound + 1}: goed`);
+        feedback.className = 'game-feedback correct';
+        feedback.textContent = playMode === 'change' ? 'Precies het juiste wisselgeld!' : 'Precies goed betaald!';
+      } else {
+        li.replaceChildren(createEmojiImg('Data/Emoji-Data/Normaal/Plat/crying_face_flat.svg'));
+        li.className = 'incorrect';
+        li.setAttribute('aria-label', `Ronde ${currentRound + 1}: fout`);
+        feedback.className = 'game-feedback incorrect';
+        if (playMode === 'pay') {
+          const diff = Math.abs(paidCents - expectedCents);
+          feedback.textContent = paidCents > expectedCents
+            ? `Je legde ${formatCents(paidCents)} neer, dat is ${formatCents(diff)} te veel (precies ${formatCents(expectedCents)}).`
+            : `Je legde ${formatCents(paidCents)} neer, je komt ${formatCents(diff)} tekort (precies ${formatCents(expectedCents)}).`;
+        } else {
+          feedback.textContent = `Helaas! Je gaf ${formatCents(paidCents)} terug in plaats van ${formatCents(expectedCents)}.`;
+        }
+      }
+
+      roundTimeoutId = setTimeout(() => {
+        currentRound += 1;
+        if (currentRound < TOTAL_ROUNDS) {
+          showRound();
+        } else {
+          finishGame();
+        }
+      }, 1500);
+    });
+
+    const BANKNOTE_FACTS = Object.freeze({
+      'biljet-005': Object.freeze({
+        frontTitle: 'Rotskruiper',
+        frontFact: 'Een zeldzame bergvogel die door zijn rode en grijze vleugels ook wel de "vlinder onder de vogels" wordt genoemd.',
+        backTitle: 'Europees Parlement (Straatsburg / Brussel)',
+        backFact: 'Stemt samen met de EU-landen over Europese wetten en controleert waar het geld naartoe gaat.'
+      }),
+      'biljet-010': Object.freeze({
+        frontTitle: 'IJsvogel',
+        frontFact: 'Felblauw en oranje; duikt in een fractie van een seconde kaarsrecht het water in om kleine visjes te vangen.',
+        backTitle: 'Europese Commissie (Brussel)',
+        backFact: 'Het dagelijks bestuur van de EU dat nieuwe Europese wetten voorstelt.'
+      }),
+      'biljet-020': Object.freeze({
+        frontTitle: 'Bijeneter',
+        frontFact: 'Vangt vliegende insecten zoals bijen en wespen in de lucht en broedt in steile rivieroevers.',
+        backTitle: 'Europese Centrale Bank (Frankfurt)',
+        backFact: 'Beheert de euro en zorgt dat prijzen stabiel blijven.'
+      }),
+      'biljet-050': Object.freeze({
+        frontTitle: 'Ooievaar',
+        frontFact: 'Bekend om zijn lange rode poten en het klepperen met zijn snavel; hij bouwt grote nesten hoog boven de grond en vliegt ’s winters helemaal naar Afrika.',
+        backTitle: 'Hof van Justitie van de EU (Luxemburg)',
+        backFact: 'Zorgt ervoor dat Europese wetten in elk EU-land op dezelfde manier worden uitgelegd.'
+      }),
+      'biljet-100': Object.freeze({
+        frontTitle: 'Kluut',
+        frontFact: 'Heeft een opvallende, omhooggebogen snavel waarmee hij als een zeis door ondiep water en modder zeeft.',
+        backTitle: 'Europese Raad & Raad van de EU (Brussel)',
+        backFact: 'Delen het Europagebouw in Brussel en bepalen samen met de EU-landen de grote koers en wetten.'
+      }),
+      'biljet-200': Object.freeze({
+        frontTitle: 'Jan-van-gent',
+        frontFact: 'Grote zeevogel (spanwijdte bijna 2 meter) die vanaf grote hoogte met tot wel 100 km/u het water in duikt.',
+        backTitle: 'Europese Rekenkamer (Luxemburg)',
+        backFact: 'Controleert onafhankelijk of het geld van de EU eerlijk en netjes wordt uitgegeven.'
+      })
+    });
+
+    let activeNoteId = 'biljet-005';
+    let isNoteFlipped = false;
+
+    function updateSpotlightMeta() {
+      const note = geldById[activeNoteId];
+      const info = BANKNOTE_FACTS[activeNoteId];
+      if (!note || !info) return;
+      spotlightValue.textContent = `€ ${note.valueEuro}`;
+      spotlightSide.textContent = isNoteFlipped ? 'Achterkant' : 'Voorkant';
+      spotlightTitle.textContent = isNoteFlipped ? info.backTitle : info.frontTitle;
+      spotlightFact.textContent = isNoteFlipped ? info.backFact : info.frontFact;
+      spotlightFlipBtn.classList.toggle('is-flipped', isNoteFlipped);
+      spotlightFlipBtn.setAttribute('aria-pressed', String(isNoteFlipped));
+      spotlightFlipBtn.setAttribute(
+        'aria-label',
+        `${note.label} omdraaien: nu ${isNoteFlipped ? `achterkant (${info.backTitle})` : `voorkant (${info.frontTitle})`}`
+      );
+    }
+
+    function selectSpotlightNote(noteId) {
+      const note = geldById[noteId];
+      const info = BANKNOTE_FACTS[noteId];
+      if (!note || !info) return;
+      activeNoteId = noteId;
+      isNoteFlipped = false;
+      spotlightFrontImg.src = note.image;
+      spotlightFrontImg.alt = `${note.label} voorkant: ${info.frontTitle}`;
+      spotlightBackImg.src = note.achterkant;
+      spotlightBackImg.alt = `${note.label} achterkant: ${info.backTitle}`;
+      notesTabs.querySelectorAll('button').forEach((btn) => {
+        const isSel = btn.dataset.noteId === noteId;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-selected', String(isSel));
+      });
+      updateSpotlightMeta();
+    }
+
+    const preloadedNoteImgs = [];
+
+    function preloadBanknotes() {
+      if (preloadedNoteImgs.length > 0) return;
+      biljettenBank.forEach((note) => {
+        [note.image, note.achterkant].forEach((src) => {
+          if (!src) return;
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = src;
+          if (typeof img.decode === 'function') {
+            img.decode().catch(() => {});
+          }
+          preloadedNoteImgs.push(img);
+        });
+      });
+    }
+
+    function buildNotesGallery() {
+      notesTabs.replaceChildren();
+      biljettenBank.forEach((note) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.dataset.noteId = note.id;
+        tab.textContent = `€ ${note.valueEuro}`;
+        tab.setAttribute('aria-selected', 'false');
+        tab.addEventListener('click', () => selectSpotlightNote(note.id));
+        notesTabs.append(tab);
+      });
+      spotlightFlipBtn.addEventListener('click', () => {
+        isNoteFlipped = !isNoteFlipped;
+        updateSpotlightMeta();
+      });
+      preloadBanknotes();
+      selectSpotlightNote(activeNoteId);
+    }
+
+    function openNotesView() {
+      modeSelection.hidden = true;
+      banknotesView.hidden = false;
+      selectSpotlightNote(activeNoteId);
+      if (typeof spotlightFlipBtn.focus === 'function') {
+        spotlightFlipBtn.focus({ preventScroll: true });
+      }
+    }
+
+    function closeNotesView() {
+      banknotesView.hidden = true;
+      modeSelection.hidden = false;
+      if (typeof openNotesBtn.focus === 'function') {
+        openNotesBtn.focus({ preventScroll: true });
+      }
+    }
+
+    function showModeSelection() {
+      clearPendingTimer();
+      isTransitioning = false;
+      discountRow.hidden = true;
+      discountBadgeEl.textContent = '';
+      customerOverlay.hidden = true;
+      banknotesView.hidden = true;
+      gameSession.hidden = true;
+      modeSelection.hidden = false;
+    }
+
+    function setSelectedButton(group, clickedBtn) {
+      group.querySelectorAll('button').forEach((btn) => {
+        const isSel = btn === clickedBtn;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-pressed', String(isSel));
+      });
+    }
+
+    playModeOptions.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-play-mode]');
+      if (!btn) return;
+      playMode = btn.dataset.playMode;
+      setSelectedButton(playModeOptions, btn);
+      normalExtraTitle.textContent = playMode === 'change' ? 'Vrij teruggeven' : 'Vrij betalen';
+    });
+
+    extraModeOptions.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-extra]');
+      if (!btn) return;
+      extraMode = btn.dataset.extra;
+      setSelectedButton(extraModeOptions, btn);
+    });
+
+    priceFilterOptions.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-price-filter]');
+      if (!btn) return;
+      priceFilter = btn.dataset.priceFilter;
+      setSelectedButton(priceFilterOptions, btn);
+    });
+
+    levelOptions.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-level]');
+      if (!btn) return;
+      startGame(btn.dataset.level);
+    });
+
+    openNotesBtn.addEventListener('click', openNotesView);
+    backFromNotesBtn.addEventListener('click', closeNotesView);
+    backToSetupBtn.addEventListener('click', showModeSelection);
+    restartBtn.addEventListener('click', () => startGame(selectedDifficulty));
+    changeSetupBtn.addEventListener('click', showModeSelection);
+
+    buildWallet();
+    buildNotesGallery();
+
+    // Strakke pijltjesnavigatie voor het hele speelveld (munten, biljetten, betaaltafel & inleverknop)
+    gameSession.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key;
+      if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'ArrowDown' && key !== 'ArrowUp') return;
+      if (gameSession.hidden || !gameResult.hidden) return;
+      const active = document.activeElement;
+      if (!active || !gameSession.contains(active)) return;
+
+      const coinsWrap = document.getElementById('wallet-coins');
+      const notesWrap = document.getElementById('wallet-notes');
+      const coinBtns = [...coinsWrap.querySelectorAll('button')];
+      const noteBtns = [...notesWrap.querySelectorAll('button')];
+      const tableBtns = [...paymentTable.querySelectorAll('button')];
+
+      const isSideBySide = notesWrap.getBoundingClientRect().left >= coinsWrap.getBoundingClientRect().right - 2;
+      const activeRect = active.getBoundingClientRect();
+      const activeCx = activeRect.left + activeRect.width / 2;
+      const activeCy = activeRect.top + activeRect.height / 2;
+
+      const focusTarget = (el) => {
+        if (!el || el.disabled) return false;
+        event.preventDefault();
+        event.stopPropagation();
+        el.focus({ preventScroll: true });
+        return true;
+      };
+
+      const pickNearestX = (btns) => {
+        let best = null;
+        let bestDist = Infinity;
+        btns.forEach((b) => {
+          const r = b.getBoundingClientRect();
+          const d = Math.abs((r.left + r.width / 2) - activeCx);
+          if (d < bestDist) { bestDist = d; best = b; }
+        });
+        return best;
+      };
+
+      const pickNearestY = (btns) => {
+        let best = null;
+        let bestDist = Infinity;
+        btns.forEach((b) => {
+          const r = b.getBoundingClientRect();
+          const d = Math.abs((r.top + r.height / 2) - activeCy);
+          if (d < bestDist) { bestDist = d; best = b; }
+        });
+        return best;
+      };
+
+      const getCols = (wrap) => {
+        const tpl = getComputedStyle(wrap).gridTemplateColumns;
+        return tpl && tpl !== 'none' ? tpl.trim().split(/\s+/).length : 1;
+      };
+
+      const stopEdge = () => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+
+      const moveInGrid = (btns, cols, onEdge) => {
+        const idx = btns.indexOf(active);
+        const row = Math.floor(idx / cols);
+        const col = idx % cols;
+        const rows = Math.ceil(btns.length / cols);
+
+        if (key === 'ArrowUp') return row > 0 ? focusTarget(btns[(row - 1) * cols + col]) : onEdge('up');
+        if (key === 'ArrowDown') {
+          return row < rows - 1 && (row + 1) * cols + col < btns.length
+            ? focusTarget(btns[(row + 1) * cols + col])
+            : onEdge('down');
+        }
+        if (key === 'ArrowLeft') return col > 0 ? focusTarget(btns[idx - 1]) : onEdge('left');
+        return col < cols - 1 && idx + 1 < btns.length ? focusTarget(btns[idx + 1]) : onEdge('right');
+      };
+
+      const fireTopEdge = () => {
+        stopEdge();
+        document.dispatchEvent(new CustomEvent('rn:grid-top-edge'));
+      };
+
+      const belowWalletTarget = () => {
+        if (tableBtns.length) return pickNearestX(tableBtns);
+        return checkBtn.disabled ? backToSetupBtn : checkBtn;
+      };
+
+      // 1. Navigatie binnen de munten (#wallet-coins)
+      if (coinsWrap.contains(active)) {
+        return moveInGrid(coinBtns, getCols(coinsWrap), (edge) => {
+          if (edge === 'up') return fireTopEdge();
+          if (edge === 'down') {
+            if (!isSideBySide) return focusTarget(pickNearestX(noteBtns.slice(0, getCols(notesWrap))));
+            return focusTarget(belowWalletTarget());
+          }
+          if (edge === 'right' && isSideBySide) return focusTarget(pickNearestY(noteBtns));
+          return stopEdge();
+        });
+      }
+
+      // 2. Navigatie binnen de biljetten (#wallet-notes)
+      if (notesWrap.contains(active)) {
+        return moveInGrid(noteBtns, getCols(notesWrap), (edge) => {
+          if (edge === 'up') {
+            if (!isSideBySide) {
+              const coinCols = getCols(coinsWrap);
+              const lastCoinRowStart = Math.floor((coinBtns.length - 1) / coinCols) * coinCols;
+              return focusTarget(pickNearestX(coinBtns.slice(lastCoinRowStart)));
+            }
+            return fireTopEdge();
+          }
+          if (edge === 'down') return focusTarget(belowWalletTarget());
+          if (edge === 'left' && isSideBySide) {
+            const coinCols = getCols(coinsWrap);
+            const rightColCoins = coinBtns.filter((_, i) => i % coinCols === coinCols - 1);
+            return focusTarget(pickNearestY(rightColCoins));
+          }
+          return stopEdge();
+        });
+      }
+
+      // 3. Navigatie op de betaaltafel (#payment-table)
+      if (paymentTable.contains(active)) {
+        const idx = tableBtns.indexOf(active);
+        const sameRowRight = tableBtns.filter((b) => {
+          if (b === active) return false;
+          const r = b.getBoundingClientRect();
+          return r.left > activeRect.left + 4 && Math.abs((r.top + r.height / 2) - activeCy) < activeRect.height * 0.7;
+        });
+        const sameRowLeft = tableBtns.filter((b) => {
+          if (b === active) return false;
+          const r = b.getBoundingClientRect();
+          return r.right < activeRect.right - 4 && Math.abs((r.top + r.height / 2) - activeCy) < activeRect.height * 0.7;
+        });
+        const aboveTable = tableBtns.filter((b) => b.getBoundingClientRect().bottom <= activeRect.top + 8);
+        const belowTable = tableBtns.filter((b) => b.getBoundingClientRect().top >= activeRect.bottom - 8);
+
+        if (key === 'ArrowRight') {
+          if (sameRowRight.length) return focusTarget(tableBtns[idx + 1]);
+          return checkBtn.disabled ? stopEdge() : focusTarget(checkBtn);
+        }
+        if (key === 'ArrowLeft') {
+          if (sameRowLeft.length) return focusTarget(tableBtns[idx - 1]);
+          return stopEdge();
+        }
+        if (key === 'ArrowUp') {
+          if (aboveTable.length) return focusTarget(pickNearestX(aboveTable));
+          const bottomWalletBtns = isSideBySide
+            ? [...coinBtns.slice(-getCols(coinsWrap)), noteBtns[noteBtns.length - 1]]
+            : noteBtns.slice(-getCols(notesWrap));
+          return focusTarget(pickNearestX(bottomWalletBtns));
+        }
+        if (key === 'ArrowDown') {
+          if (belowTable.length) return focusTarget(pickNearestX(belowTable));
+          return focusTarget(backToSetupBtn);
+        }
+      }
+
+      // 4. Navigatie vanaf de inleverknop (#check-btn)
+      if (active === checkBtn) {
+        if (key === 'ArrowLeft') {
+          if (tableBtns.length) return focusTarget(tableBtns[tableBtns.length - 1]);
+          return focusTarget(noteBtns[noteBtns.length - 1]);
+        }
+        if (key === 'ArrowUp') {
+          return focusTarget(noteBtns[noteBtns.length - 1]);
+        }
+        if (key === 'ArrowDown') {
+          return focusTarget(backToSetupBtn);
+        }
+      }
+
+      // 5. Navigatie vanaf de Terug-knop (#back-to-setup)
+      if (active === backToSetupBtn && key === 'ArrowUp') {
+        if (tableBtns.length) {
+          const maxBottom = Math.max(...tableBtns.map((b) => b.getBoundingClientRect().bottom));
+          const bottomRow = tableBtns.filter((b) => b.getBoundingClientRect().bottom >= maxBottom - 16);
+          return focusTarget(pickNearestX(bottomRow));
+        }
+        if (!checkBtn.disabled) return focusTarget(checkBtn);
+        const bottomWalletBtns = isSideBySide
+          ? [...coinBtns.slice(-getCols(coinsWrap)), noteBtns[noteBtns.length - 1]]
+          : noteBtns.slice(-getCols(notesWrap));
+        return focusTarget(pickNearestX(bottomWalletBtns));
+      }
+    }, true);
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null;
+      createGridNav({
+        container: modeSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !modeSelection.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: banknotesView,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !banknotesView.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: gameSession,
+        selector: '#payment-table button, #wallet button, #check-btn, #back-to-setup',
+        spatial: true,
+        isActive: () => !gameSession.hidden && gameResult.hidden,
+        isNavigable: (el) => !el.hidden && el.offsetParent !== null && (el.id !== 'check-btn' || !el.disabled),
+        isSelectable: (el) => !el.disabled && el.getAttribute('aria-disabled') !== 'true'
+      });
+      createGridNav({
+        container: gameResult,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !gameResult.hidden,
+        isNavigable: isVisible
+      });
+    }
+  </script>
+</body>
+</html>
