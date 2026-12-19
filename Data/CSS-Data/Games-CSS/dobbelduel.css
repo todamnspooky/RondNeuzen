@@ -180,6 +180,10 @@
   grid-template-columns: 36px minmax(0, 1fr);
 }
 
+.dobbel-player-col.is-right .dobbel-total-score {
+  order: -1;
+}
+
 .dobbel-player-col.is-right .dobbel-lane-score {
   order: -1;
 }
@@ -408,7 +412,7 @@
   justify-content: center;
   width: auto;
   max-width: none;
-  padding: clamp(20px, 4vh, 44px) 24px clamp(16px, 3vh, 28px);
+  padding: clamp(10px, 2vh, 28px) 24px;
   background: var(--pastel-blue);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -420,12 +424,20 @@
   margin: auto;
 }
 
+.dobbel-rules-view .eyebrow {
+  margin-bottom: 4px;
+}
+
+.dobbel-rules-view h1 {
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  margin-bottom: clamp(8px, 1.8vh, 16px);
+}
+
 .dobbel-rules-card {
   display: grid;
-  gap: 0.9rem;
+  gap: clamp(0.45rem, 1vh, 0.7rem);
   width: 100%;
-  padding: 1.15rem 1.25rem;
-  margin-bottom: 0.75rem;
+  padding: clamp(0.7rem, 1.5vh, 1rem) 1.15rem;
   background: var(--soft-white);
   border: 3px solid var(--deep-blue);
   border-radius: 18px;
@@ -437,9 +449,10 @@
   margin: 0;
   padding-left: 1.2rem;
   display: grid;
-  gap: 0.45rem;
+  gap: clamp(0.2rem, 0.6vh, 0.35rem);
   color: var(--deep-blue);
-  line-height: 1.45;
+  font-size: clamp(0.9rem, 1.9vh, 0.98rem);
+  line-height: 1.32;
 }
 
 .dobbel-score-table {
@@ -451,15 +464,15 @@
 }
 
 .dobbel-score-table th {
-  padding: 0.4rem 0.5rem;
+  padding: clamp(0.18rem, 0.4vh, 0.3rem) 0.45rem;
   font-size: 0.85rem;
   color: var(--secondary-text);
   border-bottom: 2px solid rgba(22, 67, 84, 0.18);
 }
 
 .dobbel-score-table td {
-  padding: 0.35rem 0.5rem;
-  font-size: 1.1rem;
+  padding: clamp(0.14rem, 0.35vh, 0.25rem) 0.45rem;
+  font-size: clamp(0.95rem, 2vh, 1.05rem);
   border-bottom: 1px solid rgba(22, 67, 84, 0.1);
 }
 
@@ -468,9 +481,13 @@
 }
 
 .dobbel-table-die {
-  width: 34px;
-  height: 34px;
+  width: clamp(24px, 4vh, 30px);
+  height: clamp(24px, 4vh, 30px);
   margin: 0 auto;
+}
+
+.dobbel-rules-view .back-link {
+  margin-top: clamp(8px, 1.4vh, 14px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -611,6 +628,10 @@
 
   .dobbel-player-col.is-left .dobbel-lane-row {
     grid-template-rows: auto 1fr;
+  }
+
+  .dobbel-player-col.is-right .dobbel-total-score {
+    order: 0;
   }
 
   .dobbel-player-col.is-right .dobbel-lane-score {

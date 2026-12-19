@@ -834,23 +834,33 @@
       scoreP1.textContent = String(p1Score);
       scoreP2.textContent = String(p2Score);
 
-      const p1Label = playerCount === 1 ? 'Jij' : getPlainName(0);
       let tier = 'none';
-      if (p1Score > p2Score) {
-        resultTitle.textContent = `${p1Label} wint!`;
-        tier = p1Score >= 80 ? 'perfect' : 'gold';
-      } else if (p2Score > p1Score) {
-        resultTitle.textContent = `${getPlainName(1)} wint!`;
-        if (playerCount === 2) {
+      if (playerCount === 2) {
+        if (p1Score > p2Score) {
+          resultTitle.replaceChildren(createEmojiImg(playerAvatars[0].file), ' wint!');
+          scoreText.textContent = `Met ${p1Score} : ${p2Score}`;
+          tier = p1Score >= 80 ? 'perfect' : 'gold';
+        } else if (p2Score > p1Score) {
+          resultTitle.replaceChildren(createEmojiImg(playerAvatars[1].file), ' wint!');
+          scoreText.textContent = `Met ${p2Score} : ${p1Score}`;
           tier = p2Score >= 80 ? 'perfect' : 'gold';
         } else {
-          tier = 'loss';
+          resultTitle.textContent = 'Gelijkspel!';
+          scoreText.textContent = `Met ${p1Score} : ${p2Score}`;
         }
       } else {
-        resultTitle.textContent = 'Gelijkspel!';
+        if (p1Score > p2Score) {
+          resultTitle.textContent = 'Jij wint!';
+          tier = p1Score >= 80 ? 'perfect' : 'gold';
+        } else if (p2Score > p1Score) {
+          resultTitle.textContent = `${getPlainName(1)} wint!`;
+          tier = 'loss';
+        } else {
+          resultTitle.textContent = 'Gelijkspel!';
+        }
+        scoreText.textContent = `Jij: ${p1Score} punten — ${getPlainName(1)}: ${p2Score} punten.`;
       }
       gameResult.dataset.tier = tier;
-      scoreText.textContent = `${p1Label}: ${p1Score} punten — ${getPlainName(1)}: ${p2Score} punten.`;
       dobbelStage.hidden = true;
       feedback.hidden = true;
       backToSetupBtn.hidden = true;
