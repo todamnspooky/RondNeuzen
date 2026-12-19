@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Dobbel-Engine CSS — Gedeelde stijlen voor SVG-dobbelstenen, 3D-kubus en
+   vliegende dobbelstenen (hoort bij Dobbel-Engine.js).
+   ========================================================================== */
+
+/* Vector-dobbelsteen (SVG) */
+.dobbel-die {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dobbel-die-body {
+  fill: var(--soft-white);
+  stroke: var(--deep-blue);
+  stroke-width: 7;
+  transition: fill 220ms ease, stroke 220ms ease;
+}
+
+.dobbel-die-pip {
+  fill: var(--deep-blue);
+  transition: fill 220ms ease;
+}
+
+/* 3D CSS-kubus dobbelsteen */
+.dobbel-cube-mover {
+  transition: transform 1150ms cubic-bezier(0.25, 0.85, 0.35, 1);
+  will-change: transform;
+}
+
+.dobbel-cube-scene {
+  --cube-size: 72px;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  perspective: 420px;
+  transition: opacity 180ms ease;
+}
+
+.dobbel-cube-scene.is-spent {
+  opacity: 0.22;
+}
+
+.dobbel-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1150ms cubic-bezier(0.25, 0.85, 0.35, 1);
+}
+
+.dobbel-cube-face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 0;
+  background: var(--soft-white);
+  box-shadow: inset 0 0 0 3px var(--deep-blue), inset 0 0 12px rgba(22, 67, 84, 0.12);
+}
+
+.dobbel-cube-face .dobbel-die-body {
+  display: none;
+}
+
+.dobbel-cube-face.face-1 { transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2)); }
+.dobbel-cube-face.face-6 { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+.dobbel-cube-face.face-3 { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.dobbel-cube-face.face-4 { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+.dobbel-cube-face.face-2 { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); }
+.dobbel-cube-face.face-5 { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+
+/* Vliegende / schuivende dobbelsteen */
+.dobbel-flying-die {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--soft-white);
+  border: 0;
+  box-shadow: inset 0 0 0 3px var(--deep-blue), 0 10px 26px rgba(22, 67, 84, 0.22);
+  border-radius: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  will-change: transform, border-radius, box-shadow;
+}
+
+.dobbel-flying-die .dobbel-die-body {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dobbel-cube,
+  .dobbel-cube-mover {
+    transition: none;
+  }
+}

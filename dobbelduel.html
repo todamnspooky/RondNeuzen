@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dobbelduel | Rondneuzen</title>
+  <meta name="description" content="Speel Dobbelduel tegen de computer of met 2 spelers op één scherm. Bouw slimme combinaties en sla de dobbelstenen van je tegenstander weg!">
+  <link rel="icon" href="Data/Favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="Data/Favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="Data/Favicon/apple-touch-icon.png">
+  <link rel="manifest" href="Data/Favicon/site.webmanifest">
+  <link rel="stylesheet" href="Data/CSS-Data/base.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/games-base.css">
+  <link rel="stylesheet" href="Data/Games-Data/Dobbelspel/Dobbel-Engine.css">
+  <link rel="stylesheet" href="Data/CSS-Data/Games-CSS/dobbelduel.css">
+</head>
+<body>
+  <img class="site-logo" src="Data/Logo/RondNeuzen.jpg" alt="Rondneuzen logo">
+  <a href="spelletjes.html" class="games-link" aria-label="Naar spelletjes"><img src="Data/Logo/Controller.webp" alt=""></a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle">
+  <label for="menu-toggle" class="menu-button" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <nav class="menu" aria-label="Hoofdnavigatie">
+    <a href="index.html">Home</a>
+    <a href="over-mij.html">Over mij</a>
+  </nav>
+
+  <main class="game-shell dobbel-game">
+    <!-- Keuzescherm -->
+    <section class="game-setup" id="mode-selection">
+      <p class="eyebrow">Dobbelen &amp; slim plaatsen</p>
+      <h1>Dobbelduel</h1>
+
+      <div class="setup-group">
+        <p class="setup-label">Aantal spelers</p>
+        <div class="dobbel-mode-options" id="player-count-options" aria-label="Aantal spelers">
+          <button type="button" class="selected" data-players="1" aria-pressed="true">1 speler (tegen computer)</button>
+          <button type="button" data-players="2" aria-pressed="false">2 spelers</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <p class="setup-label">Rij-som tonen (telhulp)</p>
+        <div class="dobbel-helper-options" id="helper-options" aria-label="Rij-som tonen">
+          <button type="button" class="selected" data-helper="on" aria-pressed="true">Aan</button>
+          <button type="button" data-helper="off" aria-pressed="false">Uit</button>
+        </div>
+      </div>
+
+      <div class="dobbel-mode-panels">
+        <div class="setup-group" id="difficulty-group">
+          <p class="setup-label">Kies het niveau van de computer</p>
+          <div class="dobbel-level-options" id="level-options" aria-label="Kies het niveau">
+            <button type="button" data-level="beginner">
+              <span>Beginner</span>
+              <span class="dobbel-sub">Kijkt alleen naar zichzelf</span>
+            </button>
+            <button type="button" data-level="easy">
+              <span>Makkelijk</span>
+              <span class="dobbel-sub">Speelt rustig</span>
+            </button>
+            <button type="button" data-level="medium">
+              <span>Gemiddeld</span>
+              <span class="dobbel-sub">Bouwt combo's</span>
+            </button>
+            <button type="button" data-level="hard">
+              <span>Moeilijk</span>
+              <span class="dobbel-sub">Rekent scherp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-group is-inactive" id="two-player-start-group" aria-hidden="true" inert>
+          <div class="dobbel-avatar-pickers">
+            <div class="avatar-picker">
+              <p class="setup-label">Speler 1</p>
+              <div class="avatar-options" data-player-picker="1" aria-label="Kies dier voor Speler 1">
+                <button type="button" class="selected" data-avatar="rabbit_face_flat.svg" data-label="Konijn" aria-label="Konijn" aria-pressed="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/rabbit_face_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" data-avatar="cat_face_flat.svg" data-label="Poes" aria-label="Poes" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/cat_face_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" data-avatar="frog_flat.svg" data-label="Kikker" aria-label="Kikker" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/frog_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" data-avatar="fox_flat.svg" data-label="Vos" aria-label="Vos" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/fox_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+              </div>
+            </div>
+            <div class="avatar-picker">
+              <p class="setup-label">Speler 2</p>
+              <div class="avatar-options" data-player-picker="2" aria-label="Kies dier voor Speler 2">
+                <button type="button" data-avatar="rabbit_face_flat.svg" data-label="Konijn" aria-label="Konijn" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/rabbit_face_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" data-avatar="cat_face_flat.svg" data-label="Poes" aria-label="Poes" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/cat_face_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" data-avatar="frog_flat.svg" data-label="Kikker" aria-label="Kikker" aria-pressed="false"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/frog_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+                <button type="button" class="selected" data-avatar="fox_flat.svg" data-label="Vos" aria-label="Vos" aria-pressed="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/fox_flat.svg" alt="" aria-hidden="true" draggable="false"></button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="dobbel-start-btn" id="start-2p-btn">Start spel!</button>
+        </div>
+      </div>
+
+      <button type="button" class="dobbel-rules-btn" id="open-rules-btn">
+        <img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/game_die_flat.svg" alt="" aria-hidden="true" draggable="false">
+        <span>Spelregels &amp; puntentabel</span>
+      </button>
+      <a href="spelletjes.html" class="back-link">Terug</a>
+    </section>
+
+    <!-- Spelregels & Puntentabel (volledige overlay-laag bovenop het spel) -->
+    <section class="game-setup dobbel-rules-view" id="rules-view" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+      <div class="dobbel-rules-inner">
+        <p class="eyebrow">Zo speel je het</p>
+        <h1 id="rules-title">Spelregels</h1>
+        <div class="dobbel-rules-card">
+          <ul class="dobbel-rules-list">
+            <li>Elke beurt gooi je <strong>1 dobbelsteen</strong> en kies je één van je <strong>3 rijen</strong>.</li>
+            <li><strong>Wegslaan:</strong> leg je een steen in een rij, dan verdwijnen alle stenen met <em>hetzelfde getal</em> uit de tegenoverliggende rij van je tegenstander!</li>
+            <li><strong>Combo's:</strong> 2 dezelfde stenen in één rij tellen <strong>×2</strong>, en 3 dezelfde tellen <strong>×3</strong> (goud!).</li>
+            <li>Zodra iemand alle 9 vakjes vol heeft, stopt het spel. De hoogste score wint!</li>
+          </ul>
+          <table class="dobbel-score-table" aria-label="Puntentabel per dobbelsteen">
+            <thead>
+              <tr>
+                <th>Steen</th>
+                <th>1×</th>
+                <th>2×</th>
+                <th>3×</th>
+              </tr>
+            </thead>
+            <tbody id="rules-score-tbody"></tbody>
+          </table>
+        </div>
+        <button type="button" class="back-link" id="back-from-rules">Terug</button>
+      </div>
+    </section>
+
+    <!-- Speelveld: Dobbelvak bovenaan | Links Speler 1 & Rechts Speler 2 aan elkaar -->
+    <section class="game-session" id="game-session" hidden>
+      <div class="dobbel-stage" id="dobbel-stage">
+        <!-- Bovenaan: breed dobbelvak waarin de 3D-steen rolt -->
+        <aside class="dobbel-roll-tray" id="dobbel-roll-tray" aria-live="polite">
+          <p class="dobbel-turn-label" id="turn-label">Beurt: Speler</p>
+          <div class="dobbel-cube-track">
+            <div class="dobbel-cube-mover" id="die-mover">
+              <div class="dobbel-cube-scene" aria-hidden="true">
+                <div class="dobbel-cube" id="die-cube">
+                  <div class="dobbel-cube-face face-1" data-face="1"></div>
+                  <div class="dobbel-cube-face face-2" data-face="2"></div>
+                  <div class="dobbel-cube-face face-3" data-face="3"></div>
+                  <div class="dobbel-cube-face face-4" data-face="4"></div>
+                  <div class="dobbel-cube-face face-5" data-face="5"></div>
+                  <div class="dobbel-cube-face face-6" data-face="6"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Links: Speler 1 -->
+        <div class="dobbel-player-col is-left">
+          <div class="dobbel-player-header" id="header-p1">
+            <span id="name-p1">Speler</span>
+            <span class="dobbel-total-score" id="score-p1">0</span>
+          </div>
+          <div class="dobbel-board" id="board-p1" aria-label="Bord van speler 1"></div>
+        </div>
+
+        <!-- Rechts: Speler 2 / Computer -->
+        <div class="dobbel-player-col is-right">
+          <div class="dobbel-player-header" id="header-p2">
+            <span id="name-p2">Computer</span>
+            <span class="dobbel-total-score" id="score-p2">0</span>
+          </div>
+          <div class="dobbel-board" id="board-p2" aria-label="Bord van speler 2"></div>
+        </div>
+
+        <button type="button" class="dobbel-help-icon-btn" id="in-game-rules-btn" aria-label="Spelregels en puntentabel">?</button>
+      </div>
+
+      <p class="game-feedback" id="game-feedback" aria-live="polite"></p>
+      <div class="dobbel-bottom-bar">
+        <button type="button" class="back-link" id="back-to-setup">Terug</button>
+      </div>
+
+      <!-- Eindscherm -->
+      <section class="game-result" id="game-result" aria-live="polite" hidden>
+        <div class="trophy" id="trophy" aria-hidden="true"><img class="rn-emoji" src="Data/Emoji-Data/Normaal/Plat/trophy_flat.svg" alt="" aria-hidden="true" draggable="false"></div>
+        <h2 id="result-title">Gewonnen!</h2>
+        <p id="score-text"></p>
+        <div class="game-actions">
+          <button type="button" id="restart-game">Nog een keer!</button>
+          <button type="button" id="change-setup">Opnieuw kiezen!</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="Data/Games-Data/Dobbelspel/Dobbel-Engine.js"></script>
+  <script src="Data/Besturings-Data/shared-nav.js"></script>
+  <script src="Data/Besturings-Data/grid-nav.js"></script>
+  <script src="Data/Besturings-Data/gamepad.js"></script>
+  <script>
+    const {
+      prefersReducedMotion,
+      rollDie,
+      createDieSvg,
+      createCubeController,
+      createFlyingDie,
+      moveFlyingDie,
+      animateFlip
+    } = window.DobbelEngine;
+
+    const verticalMedia = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 600px)')
+      : null;
+
+    function isVerticalLayout() {
+      return Boolean(verticalMedia && verticalMedia.matches);
+    }
+
+    /* ========================================================================
+       Spelregels (Knucklebones-specifieke rekenlogica)
+       ======================================================================== */
+    function calcLaneScore(lane) {
+      const counts = {};
+      lane.forEach((v) => { counts[v] = (counts[v] || 0) + 1; });
+      let total = 0;
+      lane.forEach((v) => {
+        total += v * counts[v];
+      });
+      return { total, counts };
+    }
+
+    function calcBoardScore(board) {
+      return board.reduce((sum, lane) => sum + calcLaneScore(lane).total, 0);
+    }
+
+    function isBoardFull(board) {
+      return board.every((lane) => lane.length >= 3);
+    }
+
+    /* ========================================================================
+       DOM-referenties & state
+       ======================================================================== */
+    const modeSelection = document.getElementById('mode-selection');
+    const playerCountOptions = document.getElementById('player-count-options');
+    const helperOptions = document.getElementById('helper-options');
+    const difficultyGroup = document.getElementById('difficulty-group');
+    const levelOptions = document.getElementById('level-options');
+    const twoPlayerStartGroup = document.getElementById('two-player-start-group');
+    const start2pBtn = document.getElementById('start-2p-btn');
+    const openRulesBtn = document.getElementById('open-rules-btn');
+    const rulesView = document.getElementById('rules-view');
+    const rulesScoreTbody = document.getElementById('rules-score-tbody');
+    const backFromRulesBtn = document.getElementById('back-from-rules');
+    const inGameRulesBtn = document.getElementById('in-game-rules-btn');
+
+    const gameSession = document.getElementById('game-session');
+    const dobbelStage = document.getElementById('dobbel-stage');
+    const headerP1 = document.getElementById('header-p1');
+    const headerP2 = document.getElementById('header-p2');
+    const nameP1 = document.getElementById('name-p1');
+    const nameP2 = document.getElementById('name-p2');
+    const scoreP1 = document.getElementById('score-p1');
+    const scoreP2 = document.getElementById('score-p2');
+    const boardElP1 = document.getElementById('board-p1');
+    const boardElP2 = document.getElementById('board-p2');
+    const turnLabel = document.getElementById('turn-label');
+    const feedback = document.getElementById('game-feedback');
+    const backToSetupBtn = document.getElementById('back-to-setup');
+    const gameResult = document.getElementById('game-result');
+    const resultTitle = document.getElementById('result-title');
+    const scoreText = document.getElementById('score-text');
+    const restartBtn = document.getElementById('restart-game');
+    const changeSetupBtn = document.getElementById('change-setup');
+
+    const dieCube = document.getElementById('die-cube');
+    const cubeCtrl = createCubeController({
+      trayEl: document.getElementById('dobbel-roll-tray'),
+      moverEl: document.getElementById('die-mover'),
+      cubeEl: dieCube,
+      sceneEl: dieCube.closest('.dobbel-cube-scene')
+    });
+
+    let playerCount = 1;
+    let showLiveSum = true;
+    let aiLevel = 'medium';
+    let playerAvatars = [
+      { file: 'rabbit_face_flat.svg', label: 'Konijn' },
+      { file: 'fox_flat.svg', label: 'Vos' }
+    ];
+    let boards = [[[], [], []], [[], [], []]];
+    let currentPlayer = 0;
+    let currentRoll = 1;
+    let lastPlaced = null;
+    let incomingSlot = null;
+    let streakWaveState = null;
+    let fadingSlots = null;
+    let activeFlyingHandle = null;
+    let isLocked = false;
+    let aiTimeoutId = null;
+    let feedbackFadeTimeoutId = null;
+    let waveTimeoutIds = [];
+    let rulesTriggerEl = null;
+
+    function clearPendingTimers() {
+      if (aiTimeoutId !== null) {
+        clearTimeout(aiTimeoutId);
+        aiTimeoutId = null;
+      }
+      if (feedbackFadeTimeoutId !== null) {
+        clearTimeout(feedbackFadeTimeoutId);
+        feedbackFadeTimeoutId = null;
+      }
+      if (waveTimeoutIds.length > 0) {
+        waveTimeoutIds.forEach((id) => clearTimeout(id));
+        waveTimeoutIds = [];
+      }
+      if (activeFlyingHandle) {
+        activeFlyingHandle.cancel();
+        activeFlyingHandle = null;
+      }
+      cubeCtrl.setSpent(false);
+    }
+
+    function showFeedback(text, type = 'correct') {
+      if (feedbackFadeTimeoutId !== null) {
+        clearTimeout(feedbackFadeTimeoutId);
+        feedbackFadeTimeoutId = null;
+      }
+      feedback.className = type ? `game-feedback ${type}` : 'game-feedback';
+      feedback.textContent = text;
+      void feedback.offsetWidth;
+      feedback.classList.add('is-visible');
+    }
+
+    function clearFeedback(immediate = false) {
+      if (feedbackFadeTimeoutId !== null) {
+        clearTimeout(feedbackFadeTimeoutId);
+        feedbackFadeTimeoutId = null;
+      }
+      if (immediate || prefersReducedMotion() || !feedback.textContent) {
+        feedback.className = 'game-feedback';
+        feedback.textContent = '';
+        return;
+      }
+      feedback.classList.remove('is-visible');
+      feedbackFadeTimeoutId = setTimeout(() => {
+        feedbackFadeTimeoutId = null;
+        feedback.className = 'game-feedback';
+        feedback.textContent = '';
+      }, 230);
+    }
+
+    function createEmojiImg(file) {
+      const img = document.createElement('img');
+      img.className = 'rn-emoji';
+      img.src = `Data/Emoji-Data/Normaal/Plat/${file}`;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.draggable = false;
+      return img;
+    }
+
+    function buildRulesTable() {
+      rulesScoreTbody.replaceChildren();
+      for (let v = 1; v <= 6; v += 1) {
+        const tr = document.createElement('tr');
+        const tdDie = document.createElement('td');
+        const wrap = document.createElement('div');
+        wrap.className = 'dobbel-table-die';
+        wrap.append(createDieSvg(v));
+        tdDie.append(wrap);
+
+        const td1 = document.createElement('td');
+        td1.textContent = String(v);
+        const td2 = document.createElement('td');
+        td2.textContent = String(v * 4);
+        const td3 = document.createElement('td');
+        td3.textContent = String(v * 9);
+
+        tr.append(tdDie, td1, td2, td3);
+        rulesScoreTbody.append(tr);
+      }
+    }
+
+    /* ========================================================================
+       AI — Expectimax + score-ruis + selectieve tunnelvisie
+       ======================================================================== */
+    const AI_PROFILES = Object.freeze({
+      beginner: { depth: 1, noise: 14, tunnelChance: 1.0 },
+      easy:     { depth: 1, noise: 10, tunnelChance: 0.35 },
+      medium:   { depth: 2, noise: 4,  tunnelChance: 0.10 },
+      hard:     { depth: 3, noise: 0,  tunnelChance: 0 }
+    });
+
+    function simulateMove(myBoard, oppBoard, laneIdx, roll) {
+      const nextMy = myBoard.map((lane, i) => (i === laneIdx ? [...lane, roll] : lane));
+      const nextOpp = oppBoard.map((lane, i) => (i === laneIdx ? lane.filter((v) => v !== roll) : lane));
+      return { nextMy, nextOpp };
+    }
+
+    function evaluateBoards(botBoard, playerBoard, tunnelVision) {
+      const botScore = calcBoardScore(botBoard);
+      if (tunnelVision) return botScore;
+
+      const diff = botScore - calcBoardScore(playerBoard);
+      if (isBoardFull(botBoard) || isBoardFull(playerBoard)) {
+        if (diff > 0) return diff + 200;
+        if (diff < 0) return diff - 200;
+        return 0;
+      }
+      return diff;
+    }
+
+    // Expectimax-boom: MAX (bot) <-> CHANCE (worp 1..6) <-> MIN (speler)
+    function expectimax(botBoard, playerBoard, depth, isBotTurn, tunnelVision) {
+      if (depth <= 0 || isBoardFull(botBoard) || isBoardFull(playerBoard)) {
+        return evaluateBoards(botBoard, playerBoard, tunnelVision);
+      }
+
+      const activeBoard = isBotTurn ? botBoard : playerBoard;
+      const valid = [];
+      for (let r = 0; r < 3; r += 1) {
+        if (activeBoard[r].length < 3) valid.push(r);
+      }
+      if (valid.length === 0) {
+        return evaluateBoards(botBoard, playerBoard, tunnelVision);
+      }
+
+      let expected = 0;
+      for (let roll = 1; roll <= 6; roll += 1) {
+        let best = isBotTurn ? -Infinity : Infinity;
+        for (let i = 0; i < valid.length; i += 1) {
+          const r = valid[i];
+          let val;
+          if (isBotTurn) {
+            const { nextMy, nextOpp } = simulateMove(botBoard, playerBoard, r, roll);
+            val = expectimax(nextMy, nextOpp, depth - 1, false, tunnelVision);
+            if (val > best) best = val;
+          } else {
+            const { nextMy, nextOpp } = simulateMove(playerBoard, botBoard, r, roll);
+            val = expectimax(nextOpp, nextMy, depth - 1, true, tunnelVision);
+            if (val < best) best = val;
+          }
+        }
+        expected += best;
+      }
+      return expected / 6;
+    }
+
+    function chooseAiDecision(level = aiLevel, botBoard = boards[1], playerBoard = boards[0], roll = currentRoll) {
+      const valid = [0, 1, 2].filter((r) => botBoard[r].length < 3);
+      if (valid.length === 1) {
+        return { chosenLane: valid[0], consideredLanes: [valid[0]] };
+      }
+
+      const profile = AI_PROFILES[level] || AI_PROFILES.medium;
+      const tunnelVision = profile.tunnelChance > 0 && Math.random() < profile.tunnelChance;
+      const remainingDepth = Math.max(0, profile.depth - 1);
+
+      const scored = valid.map((lane) => {
+        const { nextMy, nextOpp } = simulateMove(botBoard, playerBoard, lane, roll);
+        const baseScore = expectimax(nextMy, nextOpp, remainingDepth, false, tunnelVision);
+        const noise = profile.noise > 0 ? (Math.random() * 2 - 1) * profile.noise : 0;
+        return { lane, baseScore, finalScore: baseScore + noise };
+      });
+
+      scored.sort((a, b) => b.finalScore - a.finalScore);
+      const best = scored[0];
+
+      // Rijen die qua echte score dicht bij elkaar lagen -> daar mag de bot zichtbaar tussen twijfelen
+      const closeLanes = scored
+        .filter((s) => Math.abs(s.baseScore - best.baseScore) <= 8)
+        .map((s) => s.lane);
+      const consideredLanes = closeLanes.length >= 2
+        ? closeLanes
+        : scored.slice(0, Math.min(2, scored.length)).map((s) => s.lane);
+
+      return { chosenLane: best.lane, consideredLanes };
+    }
+
+    /* ========================================================================
+       Weergave (borden & kopjes)
+       ======================================================================== */
+    function getBoardEl(playerIdx) {
+      return playerIdx === 0 ? boardElP1 : boardElP2;
+    }
+
+    function getPlainName(idx) {
+      return playerCount === 2 ? `Speler ${idx + 1}` : (idx === 0 ? 'Speler' : 'Computer');
+    }
+
+    function setHeaderName(el, idx) {
+      el.replaceChildren();
+      el.className = 'dobbel-player-name-wrap';
+      if (playerCount === 2) {
+        el.append(createEmojiImg(playerAvatars[idx].file), document.createTextNode(`Speler ${idx + 1}`));
+      } else {
+        el.textContent = idx === 0 ? 'Speler' : 'Computer';
+      }
+    }
+
+    function renderBoard(playerIdx, boardEl) {
+      const board = boards[playerIdx];
+      const isHumanTurn = currentPlayer === playerIdx && !(playerCount === 1 && playerIdx === 1) && !isLocked;
+
+      boardEl.replaceChildren();
+
+      for (let laneIdx = 0; laneIdx < 3; laneIdx += 1) {
+        const lane = board[laneIdx];
+        const info = calcLaneScore(lane);
+        const canPlace = isHumanTurn && lane.length < 3;
+
+        const rowWrap = document.createElement('div');
+        rowWrap.className = 'dobbel-lane-row';
+
+        const laneBtn = document.createElement('button');
+        laneBtn.type = 'button';
+        laneBtn.className = 'dobbel-lane-btn';
+        if (canPlace) laneBtn.classList.add('is-playable');
+        laneBtn.disabled = !canPlace;
+        laneBtn.setAttribute('aria-label', `Rij ${laneIdx + 1} van ${getPlainName(playerIdx)}`);
+
+        // Horizontaal: links vult richting midden (2,1,0), rechts vanaf midden (0,1,2)
+        // Verticaal (mobiel): boven (P2) vult omlaag naar midden (2,1,0), onder (P1) omhoog naar midden (0,1,2)
+        const vertical = isVerticalLayout();
+        const slotOrder = vertical
+          ? (playerIdx === 1 ? [2, 1, 0] : [0, 1, 2])
+          : (playerIdx === 0 ? [2, 1, 0] : [0, 1, 2]);
+        slotOrder.forEach((s) => {
+          const slot = document.createElement('div');
+          slot.className = 'dobbel-slot';
+          const val = lane[s];
+          if (val) {
+            const rawCount = info.counts[val] || 1;
+            const waitingForLand = incomingSlot && incomingSlot.player === playerIdx && incomingSlot.lane === laneIdx && val === lane[incomingSlot.slot];
+            const waitingForWave = streakWaveState && streakWaveState.player === playerIdx && streakWaveState.lane === laneIdx && val === streakWaveState.value;
+            const displayCount = (waitingForLand || waitingForWave) ? Math.max(1, rawCount - 1) : rawCount;
+            if (displayCount === 2) slot.classList.add('is-double');
+            if (displayCount === 3) slot.classList.add('is-triple');
+            slot.dataset.slotIndex = String(s);
+            const isIncoming = incomingSlot && incomingSlot.player === playerIdx && incomingSlot.lane === laneIdx && incomingSlot.slot === s;
+            if (lastPlaced && lastPlaced.player === playerIdx && lastPlaced.lane === laneIdx && lastPlaced.slot === s && !isIncoming && !waitingForWave && !prefersReducedMotion()) {
+              slot.classList.add('is-pop');
+            }
+            if (isIncoming) {
+              slot.classList.add('is-incoming');
+            }
+            if (fadingSlots && fadingSlots.player === playerIdx && fadingSlots.lane === laneIdx && fadingSlots.slots.includes(s) && !prefersReducedMotion()) {
+              slot.classList.add('is-fading-out');
+            }
+            slot.append(createDieSvg(val));
+          }
+          laneBtn.append(slot);
+        });
+
+        if (canPlace) {
+          laneBtn.addEventListener('click', () => playMove(laneIdx));
+        }
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'dobbel-lane-score';
+        scoreEl.textContent = showLiveSum ? String(info.total) : '';
+        scoreEl.setAttribute('aria-hidden', String(!showLiveSum));
+
+        rowWrap.append(laneBtn, scoreEl);
+        boardEl.append(rowWrap);
+      }
+    }
+
+    function renderAll() {
+      headerP1.classList.toggle('is-active', currentPlayer === 0);
+      headerP2.classList.toggle('is-active', currentPlayer === 1);
+      scoreP1.textContent = showLiveSum ? String(calcBoardScore(boards[0])) : '';
+      scoreP2.textContent = showLiveSum ? String(calcBoardScore(boards[1])) : '';
+
+      turnLabel.replaceChildren();
+      if (playerCount === 2) {
+        turnLabel.append(
+          document.createTextNode('Beurt: '),
+          createEmojiImg(playerAvatars[currentPlayer].file),
+          document.createTextNode(` ${getPlainName(currentPlayer)}`)
+        );
+      } else {
+        turnLabel.textContent = `Beurt: ${getPlainName(currentPlayer)}`;
+      }
+
+      renderBoard(0, boardElP1);
+      renderBoard(1, boardElP2);
+    }
+
+    /* ========================================================================
+       Spelspecifieke animatie-stappen (gekoppeld aan DobbelEngine)
+       ======================================================================== */
+    function getLaneEntryPos(actorIdx, laneIdx) {
+      const laneBtn = getBoardEl(actorIdx).querySelectorAll('.dobbel-lane-btn')[laneIdx];
+      const firstSlot = laneBtn ? laneBtn.querySelector('.dobbel-slot') : null;
+      if (!laneBtn || !firstSlot) return null;
+      const laneRect = laneBtn.getBoundingClientRect();
+      const slotRect = firstSlot.getBoundingClientRect();
+      const size = slotRect.width || 68;
+      const sideGap = 12;
+
+      if (isVerticalLayout()) {
+        const entryY = actorIdx === 1
+          ? Math.max(8, laneRect.top - size - sideGap)
+          : Math.min(window.innerHeight - size - 8, laneRect.bottom + sideGap);
+        return { size, entryX: slotRect.left, entryY };
+      }
+
+      const entryX = actorIdx === 0
+        ? Math.max(8, laneRect.left - size - sideGap)
+        : Math.min(window.innerWidth - size - 8, laneRect.right + sideGap);
+      return { size, entryX, entryY: slotRect.top };
+    }
+
+    function flyToLaneEntry(actorIdx, laneIdx, value, onReady) {
+      const entry = getLaneEntryPos(actorIdx, laneIdx);
+      const startRect = cubeCtrl.getSceneRect();
+      if (!entry || !startRect) {
+        onReady(null);
+        return;
+      }
+      cubeCtrl.setSpent(true);
+      activeFlyingHandle = createFlyingDie({
+        startRect,
+        entryX: entry.entryX,
+        entryY: entry.entryY,
+        size: entry.size,
+        value,
+        arcBiasX: isVerticalLayout() ? 0 : (actorIdx === 0 ? -28 : 28),
+        duration: 1240,
+        onReady
+      });
+    }
+
+    function slideIntoSlot(handle, actorIdx, laneIdx, slotIdx, fromX, fromY, onDone) {
+      const laneBtn = getBoardEl(actorIdx).querySelectorAll('.dobbel-lane-btn')[laneIdx];
+      const vertical = isVerticalLayout();
+      const visualSlotIdx = vertical
+        ? (actorIdx === 1 ? 2 - slotIdx : slotIdx)
+        : (actorIdx === 0 ? 2 - slotIdx : slotIdx);
+      const targetSlot = laneBtn ? laneBtn.querySelectorAll('.dobbel-slot')[visualSlotIdx] : null;
+      if (!targetSlot) {
+        if (activeFlyingHandle === handle) {
+          handle.cancel();
+          activeFlyingHandle = null;
+        }
+        onDone();
+        return;
+      }
+
+      const targetRect = targetSlot.getBoundingClientRect();
+      moveFlyingDie({
+        handle,
+        fromX,
+        fromY,
+        toX: targetRect.left,
+        toY: targetRect.top,
+        duration: 420,
+        removeOnFinish: true,
+        onDone: () => {
+          if (activeFlyingHandle === handle) activeFlyingHandle = null;
+          onDone();
+        }
+      });
+    }
+
+    function animateBotThinking(decision) {
+      const chosenLane = typeof decision === 'number' ? decision : decision.chosenLane;
+      const pool = (decision && Array.isArray(decision.consideredLanes) && decision.consideredLanes.length > 0)
+        ? decision.consideredLanes
+        : [0, 1, 2].filter((r) => boards[1][r].length < 3);
+
+      if (prefersReducedMotion()) {
+        playMove(chosenLane);
+        return;
+      }
+
+      const path = [];
+      if (pool.length === 1) {
+        path.push(chosenLane);
+      } else {
+        const hops = 2 + Math.floor(Math.random() * 2);
+        let prev = -1;
+        for (let i = 0; i < hops; i += 1) {
+          const choices = pool.filter((r) => r !== prev);
+          const pick = choices[Math.floor(Math.random() * choices.length)];
+          path.push(pick);
+          prev = pick;
+        }
+        if (path[path.length - 1] !== chosenLane) path.push(chosenLane);
+      }
+
+      flyToLaneEntry(1, path[0], currentRoll, (handle) => {
+        if (!handle) {
+          playMove(chosenLane);
+          return;
+        }
+        let currentX = handle.entryX;
+        let currentY = handle.entryY;
+        let step = 1;
+
+        const nextHop = () => {
+          if (handle.isCancelled()) return;
+          if (step >= path.length) {
+            aiTimeoutId = setTimeout(() => {
+              if (handle.isCancelled()) return;
+              playMove(chosenLane, { handle, fromX: currentX, fromY: currentY });
+            }, 260 + Math.floor(Math.random() * 200));
+            return;
+          }
+
+          const targetLane = path[step];
+          step += 1;
+          const nextEntry = getLaneEntryPos(1, targetLane);
+          if (!nextEntry) {
+            playMove(chosenLane, { handle, fromX: currentX, fromY: currentY });
+            return;
+          }
+
+          moveFlyingDie({
+            handle,
+            fromX: currentX,
+            fromY: currentY,
+            toX: nextEntry.entryX,
+            toY: nextEntry.entryY,
+            duration: 380 + Math.floor(Math.random() * 120),
+            easing: 'cubic-bezier(0.35, 0, 0.25, 1)',
+            onDone: () => {
+              currentX = nextEntry.entryX;
+              currentY = nextEntry.entryY;
+              aiTimeoutId = setTimeout(nextHop, 180 + Math.floor(Math.random() * 160));
+            }
+          });
+        };
+
+        aiTimeoutId = setTimeout(nextHop, 260 + Math.floor(Math.random() * 180));
+      });
+    }
+
+    function animateStreakWave({ actorIdx, laneIdx, value, matchingSlots, newStreakCount, onDone }) {
+      if (newStreakCount < 2 || prefersReducedMotion()) {
+        onDone();
+        return;
+      }
+
+      isLocked = true;
+      streakWaveState = { player: actorIdx, lane: laneIdx, value };
+      renderAll();
+
+      const laneBtn = getBoardEl(actorIdx).querySelectorAll('.dobbel-lane-btn')[laneIdx];
+      const slotEls = laneBtn
+        ? [...laneBtn.querySelectorAll('.dobbel-slot')].filter((el) =>
+          matchingSlots.includes(Number(el.dataset.slotIndex))
+        )
+        : [];
+
+      const targetClass = newStreakCount === 3 ? 'is-triple' : 'is-double';
+      slotEls.forEach((el, idx) => {
+        const id = setTimeout(() => {
+          el.classList.remove('is-double', 'is-triple');
+          el.classList.add(targetClass, 'is-streak-wave');
+        }, idx * 90);
+        waveTimeoutIds.push(id);
+      });
+
+      aiTimeoutId = setTimeout(() => {
+        streakWaveState = null;
+        lastPlaced = null;
+        onDone();
+      }, slotEls.length * 90 + 320);
+    }
+
+    function animateKnockoutAndShift({ oppIdx, laneIdx, value, matchingSlots, onDone }) {
+      if (matchingSlots.length === 0 || prefersReducedMotion()) {
+        boards[oppIdx][laneIdx] = boards[oppIdx][laneIdx].filter((v) => v !== value);
+        onDone();
+        return;
+      }
+
+      isLocked = true;
+      fadingSlots = { player: oppIdx, lane: laneIdx, slots: matchingSlots };
+      renderAll();
+
+      aiTimeoutId = setTimeout(() => {
+        const oppBoardEl = getBoardEl(oppIdx);
+        const oppLaneBtnBefore = oppBoardEl.querySelectorAll('.dobbel-lane-btn')[laneIdx];
+        const survivors = [];
+        let newIdx = 0;
+
+        const vertical = isVerticalLayout();
+        boards[oppIdx][laneIdx].forEach((v, oldIdx) => {
+          if (v === value) return;
+          if (oppLaneBtnBefore && oldIdx !== newIdx) {
+            const el = oppLaneBtnBefore.querySelector(`.dobbel-slot[data-slot-index="${oldIdx}"]`);
+            if (el) {
+              const rect = el.getBoundingClientRect();
+              survivors.push({ newIdx, oldPos: vertical ? rect.top : rect.left });
+            }
+          }
+          newIdx += 1;
+        });
+
+        fadingSlots = null;
+        lastPlaced = null;
+        boards[oppIdx][laneIdx] = boards[oppIdx][laneIdx].filter((v) => v !== value);
+
+        if (survivors.length > 0) {
+          renderAll();
+          const oppLaneBtnAfter = oppBoardEl.querySelectorAll('.dobbel-lane-btn')[laneIdx];
+          const flipItems = survivors.map(({ newIdx: targetIdx, oldPos }) => ({
+            el: oppLaneBtnAfter ? oppLaneBtnAfter.querySelector(`.dobbel-slot[data-slot-index="${targetIdx}"]`) : null,
+            oldPos
+          }));
+          if (animateFlip(flipItems, { axis: vertical ? 'y' : 'x' }) > 0) {
+            aiTimeoutId = setTimeout(onDone, 380);
+            return;
+          }
+        }
+
+        onDone();
+      }, 320);
+    }
+
+    /* ========================================================================
+       Spelverloop (beurt, zet, eindscherm)
+       ======================================================================== */
+    function finishGame() {
+      isLocked = true;
+      const p1Score = calcBoardScore(boards[0]);
+      const p2Score = calcBoardScore(boards[1]);
+      scoreP1.textContent = String(p1Score);
+      scoreP2.textContent = String(p2Score);
+
+      const p1Label = playerCount === 1 ? 'Jij' : getPlainName(0);
+      let tier = 'none';
+      if (p1Score > p2Score) {
+        resultTitle.textContent = `${p1Label} wint!`;
+        tier = p1Score >= 80 ? 'perfect' : 'gold';
+      } else if (p2Score > p1Score) {
+        resultTitle.textContent = `${getPlainName(1)} wint!`;
+        if (playerCount === 2) {
+          tier = p2Score >= 80 ? 'perfect' : 'gold';
+        } else {
+          tier = 'loss';
+        }
+      } else {
+        resultTitle.textContent = 'Gelijkspel!';
+      }
+      gameResult.dataset.tier = tier;
+      scoreText.textContent = `${p1Label}: ${p1Score} punten — ${getPlainName(1)}: ${p2Score} punten.`;
+      dobbelStage.hidden = true;
+      feedback.hidden = true;
+      backToSetupBtn.hidden = true;
+      inGameRulesBtn.hidden = true;
+      gameResult.hidden = false;
+    }
+
+    function beginTurn() {
+      currentRoll = rollDie(6);
+      const isBotTurn = playerCount === 1 && currentPlayer === 1;
+      const waitForRoll = !isBotTurn && !prefersReducedMotion();
+      isLocked = isBotTurn || waitForRoll;
+      renderAll();
+      const rollDuration = cubeCtrl.spinTo(currentRoll, { direction: currentPlayer === 0 ? 1 : -1 }) || 0;
+
+      if (isBotTurn) {
+        const pauseBeforeThink = prefersReducedMotion() ? 600 : rollDuration + 350 + Math.floor(Math.random() * 350);
+        aiTimeoutId = setTimeout(() => {
+          animateBotThinking(chooseAiDecision());
+        }, pauseBeforeThink);
+      } else if (waitForRoll) {
+        aiTimeoutId = setTimeout(() => {
+          isLocked = false;
+          lastPlaced = null;
+          renderAll();
+        }, rollDuration);
+      }
+    }
+
+    function finishMove(actorIdx, oppIdx, removed) {
+      fadingSlots = null;
+      if (isBoardFull(boards[actorIdx])) {
+        isLocked = true;
+        renderAll();
+        aiTimeoutId = setTimeout(finishGame, 650);
+        return;
+      }
+
+      currentPlayer = oppIdx;
+      const isNextBot = playerCount === 1 && currentPlayer === 1;
+      if (isNextBot && !prefersReducedMotion()) {
+        isLocked = true;
+        renderAll();
+        lastPlaced = null;
+        aiTimeoutId = setTimeout(beginTurn, removed > 0 ? 220 : 450);
+      } else {
+        beginTurn();
+      }
+    }
+
+    function playMove(laneIdx, existingState = null) {
+      if (boards[currentPlayer][laneIdx].length >= 3) return;
+      const actorIdx = currentPlayer;
+      const oppIdx = 1 - actorIdx;
+      const value = currentRoll;
+
+      boards[actorIdx][laneIdx].push(value);
+      const placedSlot = boards[actorIdx][laneIdx].length - 1;
+      lastPlaced = { player: actorIdx, lane: laneIdx, slot: placedSlot };
+
+      const oppMatches = [];
+      boards[oppIdx][laneIdx].forEach((v, idx) => { if (v === value) oppMatches.push(idx); });
+      const actorMatches = [];
+      boards[actorIdx][laneIdx].forEach((v, idx) => { if (v === value) actorMatches.push(idx); });
+      const removed = oppMatches.length;
+
+      const afterArrival = () => {
+        incomingSlot = null;
+        animateStreakWave({
+          actorIdx,
+          laneIdx,
+          value,
+          matchingSlots: actorMatches,
+          newStreakCount: actorMatches.length,
+          onDone: () => {
+            if (removed > 0) {
+              showFeedback(`${removed}× een ${value} weggeslagen!`, 'correct');
+            } else {
+              clearFeedback();
+            }
+            animateKnockoutAndShift({
+              oppIdx,
+              laneIdx,
+              value,
+              matchingSlots: oppMatches,
+              onDone: () => finishMove(actorIdx, oppIdx, removed)
+            });
+          }
+        });
+      };
+
+      if (!prefersReducedMotion()) {
+        isLocked = true;
+        incomingSlot = { player: actorIdx, lane: laneIdx, slot: placedSlot };
+        renderAll();
+        if (existingState && existingState.handle) {
+          slideIntoSlot(existingState.handle, actorIdx, laneIdx, placedSlot, existingState.fromX, existingState.fromY, afterArrival);
+        } else {
+          flyToLaneEntry(actorIdx, laneIdx, value, (handle) => {
+            if (!handle) {
+              afterArrival();
+              return;
+            }
+            slideIntoSlot(handle, actorIdx, laneIdx, placedSlot, handle.entryX, handle.entryY, afterArrival);
+          });
+        }
+        return;
+      }
+
+      afterArrival();
+    }
+
+    function setBackgroundScreensInert(isInert) {
+      modeSelection.inert = isInert;
+      gameSession.inert = isInert;
+      if (isInert) {
+        modeSelection.setAttribute('aria-hidden', 'true');
+        gameSession.setAttribute('aria-hidden', 'true');
+      } else {
+        modeSelection.removeAttribute('aria-hidden');
+        gameSession.removeAttribute('aria-hidden');
+      }
+    }
+
+    function startGame() {
+      clearPendingTimers();
+      setBackgroundScreensInert(false);
+      boards = [[[], [], []], [[], [], []]];
+      currentPlayer = 0;
+      lastPlaced = null;
+      incomingSlot = null;
+      streakWaveState = null;
+      fadingSlots = null;
+      setHeaderName(nameP1, 0);
+      setHeaderName(nameP2, 1);
+      clearFeedback(true);
+
+      modeSelection.hidden = true;
+      rulesView.hidden = true;
+      gameSession.hidden = false;
+      dobbelStage.hidden = false;
+      feedback.hidden = false;
+      backToSetupBtn.hidden = false;
+      inGameRulesBtn.hidden = false;
+      delete gameResult.dataset.tier;
+      gameResult.hidden = true;
+
+      beginTurn();
+    }
+
+    function showModeSelection() {
+      clearPendingTimers();
+      setBackgroundScreensInert(false);
+      clearFeedback(true);
+      incomingSlot = null;
+      streakWaveState = null;
+      fadingSlots = null;
+      isLocked = false;
+      rulesView.hidden = true;
+      gameSession.hidden = true;
+      modeSelection.hidden = false;
+    }
+
+    function openRules(fromScreen) {
+      rulesTriggerEl = fromScreen === 'game' ? inGameRulesBtn : openRulesBtn;
+      setBackgroundScreensInert(true);
+      rulesView.hidden = false;
+      rulesView.scrollTop = 0;
+      if (typeof backFromRulesBtn.focus === 'function') {
+        backFromRulesBtn.focus({ preventScroll: true });
+      }
+    }
+
+    function closeRules() {
+      rulesView.hidden = true;
+      setBackgroundScreensInert(false);
+      if (rulesTriggerEl && !rulesTriggerEl.hidden && rulesTriggerEl.offsetParent !== null && typeof rulesTriggerEl.focus === 'function') {
+        rulesTriggerEl.focus({ preventScroll: true });
+      }
+      rulesTriggerEl = null;
+    }
+
+    /* ========================================================================
+       Setup & events
+       ======================================================================== */
+    function setSelected(group, clickedBtn) {
+      group.querySelectorAll('button').forEach((btn) => {
+        const isSel = btn === clickedBtn;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-pressed', String(isSel));
+      });
+    }
+
+    function syncAvatarPickers() {
+      [0, 1].forEach((pIdx) => {
+        const picker = document.querySelector(`.avatar-options[data-player-picker="${pIdx + 1}"]`);
+        const otherFile = playerAvatars[1 - pIdx].file;
+        picker.querySelectorAll('button').forEach((btn) => {
+          const isSelected = btn.dataset.avatar === playerAvatars[pIdx].file;
+          const isTaken = btn.dataset.avatar === otherFile;
+          btn.classList.toggle('selected', isSelected);
+          btn.disabled = isTaken;
+          btn.setAttribute('aria-pressed', String(isSelected));
+        });
+      });
+    }
+
+    document.querySelectorAll('.avatar-options').forEach((picker) => {
+      picker.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-avatar]');
+        if (!btn || btn.disabled) return;
+        const pIdx = Number(picker.dataset.playerPicker) - 1;
+        playerAvatars[pIdx] = { file: btn.dataset.avatar, label: btn.dataset.label };
+        syncAvatarPickers();
+      });
+    });
+
+    playerCountOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-players]');
+      if (!btn) return;
+      playerCount = Number(btn.dataset.players);
+      setSelected(playerCountOptions, btn);
+      const is2p = playerCount === 2;
+      difficultyGroup.classList.toggle('is-inactive', is2p);
+      difficultyGroup.setAttribute('aria-hidden', String(is2p));
+      difficultyGroup.inert = is2p;
+      twoPlayerStartGroup.classList.toggle('is-inactive', !is2p);
+      twoPlayerStartGroup.setAttribute('aria-hidden', String(!is2p));
+      twoPlayerStartGroup.inert = !is2p;
+    });
+
+    helperOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-helper]');
+      if (!btn) return;
+      showLiveSum = btn.dataset.helper === 'on';
+      setSelected(helperOptions, btn);
+    });
+
+    levelOptions.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-level]');
+      if (!btn) return;
+      aiLevel = btn.dataset.level;
+      startGame();
+    });
+
+    start2pBtn.addEventListener('click', startGame);
+    openRulesBtn.addEventListener('click', () => openRules('setup'));
+    inGameRulesBtn.addEventListener('click', () => openRules('game'));
+    backFromRulesBtn.addEventListener('click', closeRules);
+    backToSetupBtn.addEventListener('click', showModeSelection);
+    restartBtn.addEventListener('click', startGame);
+    changeSetupBtn.addEventListener('click', showModeSelection);
+
+    cubeCtrl.buildFaces();
+    buildRulesTable();
+    syncAvatarPickers();
+
+    if (verticalMedia && typeof verticalMedia.addEventListener === 'function') {
+      verticalMedia.addEventListener('change', () => {
+        if (!gameSession.hidden && gameResult.hidden) renderAll();
+      });
+    }
+
+    if (typeof createGridNav === 'function') {
+      const isVisible = (el) => !el.hidden && !el.disabled && el.offsetParent !== null && !el.closest('.is-inactive') && !el.closest('[inert]');
+      createGridNav({
+        container: modeSelection,
+        selector: 'button, a.back-link',
+        spatial: true,
+        isActive: () => !modeSelection.hidden && rulesView.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: rulesView,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !rulesView.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: gameSession,
+        selector: '.dobbel-lane-btn:not(:disabled), #in-game-rules-btn, #back-to-setup',
+        spatial: true,
+        isActive: () => !gameSession.hidden && gameResult.hidden && rulesView.hidden,
+        isNavigable: isVisible
+      });
+      createGridNav({
+        container: gameResult,
+        selector: 'button',
+        spatial: true,
+        isActive: () => !gameSession.hidden && !gameResult.hidden && rulesView.hidden,
+        isNavigable: isVisible
+      });
+    }
+  </script>
+</body>
+</html>

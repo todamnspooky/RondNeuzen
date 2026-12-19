@@ -1,0 +1,661 @@
+/* ==========================================================================
+   DOBBELDUEL - Paginaspecifieke stijl
+   ========================================================================== */
+
+.dobbel-mode-options,
+.dobbel-helper-options,
+.dobbel-level-options {
+  display: grid;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.dobbel-mode-options,
+.dobbel-helper-options,
+.dobbel-level-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dobbel-mode-options button,
+.dobbel-helper-options button,
+.dobbel-level-options button,
+.dobbel-start-btn,
+.dobbel-rules-btn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 54px;
+  padding: 0.65rem 0.9rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--deep-blue);
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 150ms ease, opacity 180ms ease;
+}
+
+.dobbel-rules-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 0.5rem;
+}
+
+.dobbel-start-btn {
+  width: 100%;
+  margin-top: 1rem;
+  color: var(--soft-white);
+  background: var(--deep-blue);
+}
+
+.dobbel-mode-options button.selected,
+.dobbel-helper-options button.selected,
+.dobbel-level-options button {
+  color: var(--soft-white);
+  background: var(--deep-blue);
+}
+
+.dobbel-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+@media (hover: hover) {
+  html:not(.rn-touch) .dobbel-mode-options button:not(.selected):hover,
+  html:not(.rn-touch) .dobbel-helper-options button:not(.selected):hover {
+    background: var(--pastel-blue);
+  }
+
+  html:not(.rn-touch) .dobbel-mode-options button.selected:hover,
+  html:not(.rn-touch) .dobbel-helper-options button.selected:hover,
+  html:not(.rn-touch) .dobbel-level-options button:hover,
+  html:not(.rn-touch) .dobbel-start-btn:hover,
+  html:not(.rn-touch) .dobbel-rules-btn:hover {
+    color: var(--soft-white);
+    background: var(--deep-blue-hover);
+    transform: translateY(-2px);
+  }
+}
+
+.dobbel-mode-panels {
+  display: grid;
+  width: 100%;
+}
+
+.dobbel-mode-panels > .setup-group {
+  grid-area: 1 / 1;
+  align-self: center;
+  transition: opacity 180ms ease;
+}
+
+.dobbel-mode-panels > .setup-group.is-inactive {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dobbel-avatar-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.dobbel-player-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* ==========================================================================
+   Speelveld: Dobbelvak bovenaan | Speler 1 & Speler 2 aan elkaar
+   ========================================================================== */
+
+.dobbel-game .game-session {
+  width: min(100%, 960px);
+  margin: 0 auto;
+}
+
+.dobbel-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.15rem 1rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dobbel-player-col {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dobbel-player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 1rem;
+  background: var(--soft-white);
+  border: 2px solid var(--deep-blue);
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--deep-blue);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dobbel-player-header.is-active {
+  background: var(--accent);
+  box-shadow: 0 4px 14px rgba(22, 67, 84, 0.18);
+}
+
+.dobbel-total-score {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* Bord met 3 horizontale rijen (spiegelen elkaar links <-> rechts) */
+.dobbel-board {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.dobbel-lane-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dobbel-player-col.is-right .dobbel-lane-row {
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+.dobbel-player-col.is-right .dobbel-lane-score {
+  order: -1;
+}
+
+.dobbel-lane-btn {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  background: rgba(248, 252, 253, 0.65);
+  border: 2px solid rgba(22, 67, 84, 0.25);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 150ms ease, opacity 180ms ease;
+}
+
+.dobbel-lane-btn:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.dobbel-lane-btn.is-playable {
+  border-color: var(--deep-blue);
+  background: var(--soft-white);
+}
+
+@media (hover: hover) {
+  html:not(.rn-touch) .dobbel-lane-btn.is-playable:not(:disabled):hover {
+    background: var(--pastel-blue);
+    transform: translateY(-2px);
+  }
+}
+
+.dobbel-lane-score {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--deep-blue);
+  text-align: center;
+  min-height: 1.2em;
+  user-select: none;
+}
+
+.dobbel-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  background: rgba(22, 67, 84, 0.06);
+  border-radius: 14px;
+}
+
+/* Paar (x2): zachte transparante tint van --sparkle-gold + gouden rand */
+.dobbel-slot.is-double .dobbel-die-body {
+  fill: rgba(240, 180, 41, 0.22);
+  stroke: var(--sparkle-gold);
+  stroke-width: 8;
+}
+
+/* Triple (x3): echt goud binnenin + rustige diagonale glans binnen de afgeronde steen */
+.dobbel-slot.is-triple {
+  overflow: hidden;
+  border-radius: 18%;
+}
+
+.dobbel-slot.is-triple .dobbel-die-body {
+  fill: var(--sparkle-gold);
+  stroke: var(--deep-blue);
+  stroke-width: 7;
+}
+
+.dobbel-slot.is-triple::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.58) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: dobbel-shine 4.2s ease-in-out 280ms infinite;
+  pointer-events: none;
+}
+
+@keyframes dobbel-shine {
+  0% { transform: translateX(-120%); }
+  45%, 100% { transform: translateX(120%); }
+}
+
+.dobbel-slot.is-streak-wave .dobbel-die {
+  animation: dobbel-streak-wave 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dobbel-streak-wave {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.dobbel-slot.is-pop {
+  animation: dobbel-pop 220ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes dobbel-pop {
+  0% { transform: scale(0.7); }
+  65% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.dobbel-slot.is-fading-out .dobbel-die {
+  animation: dobbel-fade-out 300ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.dobbel-slot.is-incoming .dobbel-die {
+  visibility: hidden;
+}
+
+@keyframes dobbel-fade-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+
+/* ==========================================================================
+   Dobbelvak bovenaan (brede baan met 3D CSS-kubus)
+   ========================================================================== */
+
+.dobbel-roll-tray {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.7rem 1rem 0.9rem;
+  background: var(--soft-white);
+  border: 3px solid var(--deep-blue);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(22, 67, 84, 0.12);
+  overflow: hidden;
+}
+
+.dobbel-turn-label {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--secondary-text);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.dobbel-cube-track {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 82px;
+}
+
+.dobbel-game .game-feedback {
+  opacity: 0;
+  transition: opacity 220ms ease, color 180ms ease;
+}
+
+.dobbel-game .game-feedback.is-visible {
+  opacity: 1;
+}
+
+.dobbel-bottom-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.dobbel-bottom-bar .back-link {
+  margin-top: 0;
+}
+
+.dobbel-help-icon-btn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--deep-blue);
+  background: var(--pastel-blue);
+  border: 2px solid var(--deep-blue);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 150ms ease, opacity 180ms ease;
+}
+
+@media (hover: hover) {
+  html:not(.rn-touch) .dobbel-help-icon-btn:hover {
+    color: var(--soft-white);
+    background: var(--deep-blue);
+    transform: translateY(-2px);
+  }
+}
+
+/* ==========================================================================
+   Spelregels-scherm (volledige overlay-laag bovenop het spel en vliegende steen)
+   ========================================================================== */
+
+.dobbel-rules-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  padding: clamp(20px, 4vh, 44px) 24px clamp(16px, 3vh, 28px);
+  background: var(--pastel-blue);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+}
+
+.dobbel-rules-inner {
+  width: min(100%, 620px);
+  margin: auto;
+}
+
+.dobbel-rules-card {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 0.75rem;
+  background: var(--soft-white);
+  border: 3px solid var(--deep-blue);
+  border-radius: 18px;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(22, 67, 84, 0.12);
+}
+
+.dobbel-rules-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+  color: var(--deep-blue);
+  line-height: 1.45;
+}
+
+.dobbel-score-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  color: var(--deep-blue);
+  font-weight: 700;
+}
+
+.dobbel-score-table th {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.85rem;
+  color: var(--secondary-text);
+  border-bottom: 2px solid rgba(22, 67, 84, 0.18);
+}
+
+.dobbel-score-table td {
+  padding: 0.35rem 0.5rem;
+  font-size: 1.1rem;
+  border-bottom: 1px solid rgba(22, 67, 84, 0.1);
+}
+
+.dobbel-score-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dobbel-table-die {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dobbel-slot.is-pop,
+  .dobbel-slot.is-streak-wave .dobbel-die,
+  .dobbel-slot.is-fading-out .dobbel-die,
+  .dobbel-slot.is-triple::after {
+    animation: none;
+  }
+
+  .dobbel-game .game-feedback {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) and (min-width: 601px) {
+  .dobbel-game {
+    padding-top: 126px;
+  }
+}
+
+@media (max-height: 740px) {
+  .dobbel-cube-track {
+    min-height: 68px;
+  }
+
+  .dobbel-cube-scene {
+    --cube-size: 60px;
+  }
+}
+
+/* Op smalle telefoons (<= 600px): 90 graden omklappen naar compact boven-onder bord */
+@media (max-width: 600px) {
+  .dobbel-game {
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
+
+  .dobbel-game .game-setup {
+    padding-top: 120px;
+  }
+
+  .dobbel-game .dobbel-rules-view {
+    padding: 20px 16px;
+  }
+
+  .dobbel-avatar-pickers,
+  .dobbel-mode-options,
+  .dobbel-helper-options,
+  .dobbel-level-options {
+    grid-template-columns: 1fr;
+  }
+
+  .dobbel-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.35rem;
+    max-width: 300px;
+  }
+
+  .dobbel-roll-tray {
+    order: 0;
+    width: min(100%, calc(100vw - 168px), 248px);
+    min-width: 180px;
+    padding: 0.3rem 0.6rem 0.45rem;
+    gap: 0.2rem;
+    border-radius: 16px;
+  }
+
+  .dobbel-turn-label {
+    font-size: 0.82rem;
+  }
+
+  .dobbel-cube-track {
+    min-height: 48px;
+  }
+
+  .dobbel-cube-scene {
+    --cube-size: 44px;
+  }
+
+  /* Boven: Computer / Speler 2; Midden rechts: ?-knop (0px extra hoogte); Onder: Speler / Speler 1 */
+  .dobbel-player-col {
+    width: 100%;
+    gap: 0.3rem;
+  }
+
+  .dobbel-player-col.is-right {
+    order: 1;
+  }
+
+  .dobbel-help-icon-btn {
+    order: 2;
+    justify-self: end;
+    width: 34px;
+    height: 34px;
+    margin: -18px -2px -18px 0;
+    z-index: 2;
+  }
+
+  .dobbel-player-col.is-left {
+    order: 3;
+  }
+
+  .dobbel-player-col.is-left .dobbel-player-header {
+    order: 2;
+  }
+
+  .dobbel-player-header {
+    width: 100%;
+    max-width: 248px;
+    margin: 0 auto;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.9rem;
+    border-radius: 10px;
+  }
+
+  .dobbel-total-score {
+    font-size: 1.05rem;
+  }
+
+  /* 3 verticale kolommen recht tegenover elkaar */
+  .dobbel-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 0.35rem;
+    width: 100%;
+    max-width: 232px;
+    margin: 0 auto;
+  }
+
+  .dobbel-lane-row,
+  .dobbel-player-col.is-right .dobbel-lane-row {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0.15rem;
+  }
+
+  .dobbel-player-col.is-left .dobbel-lane-row {
+    grid-template-rows: auto 1fr;
+  }
+
+  .dobbel-player-col.is-right .dobbel-lane-score {
+    order: 1;
+  }
+
+  .dobbel-player-col.is-left .dobbel-lane-score {
+    order: -1;
+  }
+
+  .dobbel-lane-btn {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 12px;
+  }
+
+  .dobbel-lane-score {
+    font-size: 0.92rem;
+    line-height: 1.15;
+  }
+
+  .dobbel-slot {
+    border-radius: 10px;
+  }
+
+  .dobbel-game .game-feedback {
+    margin: 0.3rem 0 0.1rem;
+    min-height: 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .dobbel-bottom-bar {
+    margin-top: 0.15rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .dobbel-game {
+    padding-top: 84px;
+  }
+
+  .dobbel-roll-tray {
+    width: 100%;
+    max-width: 232px;
+  }
+}
