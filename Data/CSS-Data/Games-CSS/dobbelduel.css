@@ -202,7 +202,8 @@
   transition: background-color 180ms ease, border-color 180ms ease, transform 150ms ease, opacity 180ms ease;
 }
 
-.dobbel-lane-btn:disabled {
+.dobbel-lane-btn:disabled,
+.dobbel-lane-btn[aria-disabled="true"] {
   cursor: default;
   opacity: 0.9;
 }
@@ -296,6 +297,26 @@
   0% { transform: scale(0.7); }
   65% { transform: scale(1.08); }
   100% { transform: scale(1); }
+}
+
+.dobbel-total-score.is-score-fade-out,
+.dobbel-lane-score.is-score-fade-out {
+  animation: dobbel-score-fade-out 160ms ease-in forwards;
+}
+
+.dobbel-total-score.is-score-fade-in,
+.dobbel-lane-score.is-score-fade-in {
+  animation: dobbel-score-fade-in 220ms ease-out forwards;
+}
+
+@keyframes dobbel-score-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes dobbel-score-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .dobbel-slot.is-fading-out .dobbel-die {
@@ -494,7 +515,11 @@
   .dobbel-slot.is-pop,
   .dobbel-slot.is-streak-wave .dobbel-die,
   .dobbel-slot.is-fading-out .dobbel-die,
-  .dobbel-slot.is-triple::after {
+  .dobbel-slot.is-triple::after,
+  .dobbel-total-score.is-score-fade-out,
+  .dobbel-total-score.is-score-fade-in,
+  .dobbel-lane-score.is-score-fade-out,
+  .dobbel-lane-score.is-score-fade-in {
     animation: none;
   }
 

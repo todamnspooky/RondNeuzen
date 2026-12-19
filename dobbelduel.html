@@ -289,7 +289,57 @@
       { file: 'rabbit_face_flat.svg', label: 'Konijn' },
       { file: 'fox_flat.svg', label: 'Vos' }
     ];
+    const SCORE_OUT_MS = 160;
+    const SCORE_IN_MS = 220;
     let boards = [[[], [], []], [[], [], []]];
+    let scoreStates = [
+      { total: { val: 0, anim: null }, lanes: [0, 1, 2].map(() => ({ val: 0, anim: null })) },
+      { total: { val: 0, anim: null }, lanes: [0, 1, 2].map(() => ({ val: 0, anim: null })) }
+    ];
+    let scoreFadeTimerIds = [];
+
+    function resetDisplayedScores() {
+      scoreFadeTimerIds.forEach((id) => clearTimeout(id));
+      scoreFadeTimerIds = [];
+      scoreStates = [0, 1].map(() => ({ total: { val: 0, anim: null }, lanes: [0, 1, 2].map(() => ({ val: 0, anim: null })) }));
+    }
+
+    function applyScoreState(el, st, nextVal) {
+      if (!showLiveSum) { el.textContent = ''; el.className = el.className.replace(/ is-score-fade-\w+/g, ''); return; }
+      if (!incomingSlot && nextVal !== st.val) {
+        st.anim = prefersReducedMotion() ? null : { prev: st.val, next: nextVal, start: performance.now() };
+        st.val = nextVal;
+        if (st.anim) {
+          scoreFadeTimerIds.push(setTimeout(syncScoreNodes, SCORE_OUT_MS + 10));
+          scoreFadeTimerIds.push(setTimeout(() => { st.anim = null; syncScoreNodes(); }, SCORE_OUT_MS + SCORE_IN_MS + 20));
+        }
+      }
+      el.classList.remove('is-score-fade-out', 'is-score-fade-in');
+      el.style.animationDelay = '';
+      if (!st.anim) { el.textContent = String(st.val); return; }
+      const t = performance.now() - st.anim.start;
+      if (t < SCORE_OUT_MS) {
+        el.textContent = String(st.anim.prev);
+        el.classList.add('is-score-fade-out');
+        el.style.animationDelay = `-${Math.round(t)}ms`;
+      } else if (t < SCORE_OUT_MS + SCORE_IN_MS) {
+        el.textContent = String(st.anim.next);
+        el.classList.add('is-score-fade-in');
+        el.style.animationDelay = `-${Math.round(t - SCORE_OUT_MS)}ms`;
+      } else {
+        st.anim = null;
+        el.textContent = String(st.val);
+      }
+    }
+
+    function syncScoreNodes() {
+      [0, 1].forEach((p) => {
+        applyScoreState(p === 0 ? scoreP1 : scoreP2, scoreStates[p].total, calcBoardScore(boards[p]));
+        getBoardEl(p).querySelectorAll('.dobbel-lane-score').forEach((el, l) => {
+          applyScoreState(el, scoreStates[p].lanes[l], calcLaneScore(boards[p][l]).total);
+        });
+      });
+    }
     let currentPlayer = 0;
     let currentRoll = 1;
     let lastPlaced = null;
@@ -308,6 +358,8 @@
         clearTimeout(aiTimeoutId);
         aiTimeoutId = null;
       }
+      scoreFadeTimerIds.forEach((id) => clearTimeout(id));
+      scoreFadeTimerIds = [];
       if (feedbackFadeTimeoutId !== null) {
         clearTimeout(feedbackFadeTimeoutId);
         feedbackFadeTimeoutId = null;
@@ -504,6 +556,7 @@
     function renderBoard(playerIdx, boardEl) {
       const board = boards[playerIdx];
       const isHumanTurn = currentPlayer === playerIdx && !(playerCount === 1 && playerIdx === 1) && !isLocked;
+      const isNavigableBoard = playerCount === 1 ? playerIdx === 0 : currentPlayer === playerIdx;
 
       boardEl.replaceChildren();
 
@@ -511,6 +564,7 @@
         const lane = board[laneIdx];
         const info = calcLaneScore(lane);
         const canPlace = isHumanTurn && lane.length < 3;
+        const keepFocusable = isNavigableBoard && lane.length < 3;
 
         const rowWrap = document.createElement('div');
         rowWrap.className = 'dobbel-lane-row';
@@ -518,8 +572,14 @@
         const laneBtn = document.createElement('button');
         laneBtn.type = 'button';
         laneBtn.className = 'dobbel-lane-btn';
-        if (canPlace) laneBtn.classList.add('is-playable');
-        laneBtn.disabled = !canPlace;
+        laneBtn.dataset.playerIndex = String(playerIdx);
+        laneBtn.dataset.laneIndex = String(laneIdx);
+        if (canPlace) {
+          laneBtn.classList.add('is-playable');
+        } else if (keepFocusable) {
+          laneBtn.setAttribute('aria-disabled', 'true');
+        }
+        laneBtn.disabled = !keepFocusable;
         laneBtn.setAttribute('aria-label', `Rij ${laneIdx + 1} van ${getPlainName(playerIdx)}`);
 
         // Horizontaal: links vult richting midden (2,1,0), rechts vanaf midden (0,1,2)
@@ -561,8 +621,8 @@
 
         const scoreEl = document.createElement('span');
         scoreEl.className = 'dobbel-lane-score';
-        scoreEl.textContent = showLiveSum ? String(info.total) : '';
         scoreEl.setAttribute('aria-hidden', String(!showLiveSum));
+        applyScoreState(scoreEl, scoreStates[playerIdx].lanes[laneIdx], info.total);
 
         rowWrap.append(laneBtn, scoreEl);
         boardEl.append(rowWrap);
@@ -570,10 +630,15 @@
     }
 
     function renderAll() {
+      const activeEl = document.activeElement;
+      const prevLaneFocus = activeEl && activeEl.classList && activeEl.classList.contains('dobbel-lane-btn')
+        ? { player: Number(activeEl.dataset.playerIndex), lane: Number(activeEl.dataset.laneIndex) }
+        : null;
+
       headerP1.classList.toggle('is-active', currentPlayer === 0);
       headerP2.classList.toggle('is-active', currentPlayer === 1);
-      scoreP1.textContent = showLiveSum ? String(calcBoardScore(boards[0])) : '';
-      scoreP2.textContent = showLiveSum ? String(calcBoardScore(boards[1])) : '';
+      applyScoreState(scoreP1, scoreStates[0].total, calcBoardScore(boards[0]));
+      applyScoreState(scoreP2, scoreStates[1].total, calcBoardScore(boards[1]));
 
       turnLabel.replaceChildren();
       if (playerCount === 2) {
@@ -588,6 +653,13 @@
 
       renderBoard(0, boardElP1);
       renderBoard(1, boardElP2);
+
+      if (prevLaneFocus) {
+        const targetBoard = getBoardEl(playerCount === 2 ? currentPlayer : prevLaneFocus.player);
+        const nextBtn = targetBoard.querySelector(`.dobbel-lane-btn[data-lane-index="${prevLaneFocus.lane}"]:not(:disabled)`)
+          || targetBoard.querySelector('.dobbel-lane-btn:not(:disabled)');
+        if (nextBtn) nextBtn.focus({ preventScroll: true });
+      }
     }
 
     /* ========================================================================
@@ -929,6 +1001,9 @@
 
       const afterArrival = () => {
         incomingSlot = null;
+        if (actorMatches.length < 2 || prefersReducedMotion()) {
+          renderAll();
+        }
         animateStreakWave({
           actorIdx,
           laneIdx,
@@ -989,6 +1064,7 @@
       clearPendingTimers();
       setBackgroundScreensInert(false);
       boards = [[[], [], []], [[], [], []]];
+      resetDisplayedScores();
       currentPlayer = 0;
       lastPlaced = null;
       incomingSlot = null;
